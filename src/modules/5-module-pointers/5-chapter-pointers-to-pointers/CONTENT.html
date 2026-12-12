@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.5 — Pointers to Pointers, and const · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 5 of 5</p>
+    <h1>Pointers to Pointers, and <code>const</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why one star is sometimes not enough</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#double-pointer">A pointer to a pointer</a></li>
+            <li><a href="#change-pointer">Changing the caller's pointer</a></li>
+            <li><a href="#const-kinds"><code>const</code> data and <code>const</code> pointers</a></li>
+            <li><a href="#const-params"><code>const</code> in parameters</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from pointers to building your own types</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned that an array's name turns into a pointer to its first element,
+    and that <code>a[i]</code> means <code>*(a + i)</code>. You also found out why the size gets
+    lost. This chapter has two finishing touches: pointers to pointers, and the word
+    <code>const</code>.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why one star is sometimes not enough</h2>
+    <p>To let a function change your <code>int</code>, you pass a pointer to it. What if the
+    thing you want changed <strong>is</strong> a pointer? Say you have an arrow that points into
+    some text, and you want a function to move it along.</p>
+
+    <p>The same rule applies. Pass its address. The address of a pointer is a pointer to a
+    pointer, and it has two stars.</p>
+
+    <p>Then there is the opposite wish. Sometimes you hand over an address and want to promise
+    that nothing will change. <code>const</code> writes that promise into the code, and the
+    compiler keeps you to it.</p>
+  </section>
+
+  <section class="core-idea">
+    A pointer is a variable too, so it has an address of its own, and you can point at it.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="double-pointer">A pointer to a pointer</h3>
+    <div class="stepper">
+      <div class="code" data-file="two_stars.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a = 5;
+    int b = 8;
+    int *p = &amp;a;
+    int **pp = &amp;p;
+
+    **pp = 6;
+    *pp = &amp;b;
+    printf("%d %d %d\n", a, b, *p);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"a": {"value": "5", "at": "1000"}, "b": {"value": "8", "at": "1004"}}, "out": "", "say": "Two plain boxes."},
+  {"line": 6, "vars": {"a": {"value": "5", "at": "1000"}, "b": {"value": "8", "at": "1004"}, "p": {"value": "1000", "at": "2000", "to": "a"}}, "out": "", "say": "`p` points to `a`. Its own address is 2000."},
+  {"line": 7, "vars": {"a": {"value": "5", "at": "1000"}, "b": {"value": "8", "at": "1004"}, "p": {"value": "1000", "at": "2000", "to": "a"}, "pp": {"value": "2000", "at": "3000", "to": "p"}}, "out": "", "say": "`pp` holds 2000. It points to `p`, and `p` points to `a`."},
+  {"line": 9, "vars": {"a": {"value": "6", "at": "1000"}, "b": {"value": "8", "at": "1004"}, "p": {"value": "1000", "at": "2000", "to": "a"}, "pp": {"value": "2000", "at": "3000", "to": "p"}}, "out": "", "say": "Two stars, two steps. From `pp` to `p`, and from `p` to `a`. So `a` becomes 6.", "ask": {"q": "Line 10 is *pp = &b, with one star. What changes?", "options": [{"text": "p, which now points to b", "correct": true, "why": "One step from `pp` lands on `p`. So this moves `p`'s arrow."}, {"text": "a, which becomes 8", "correct": false, "why": "Reaching `a` takes two steps. One star stops at `p`."}, {"text": "pp, which now points to b", "correct": false, "why": "With no star, `pp = ...` would change `pp`. One star goes one step further."}]}},
+  {"line": 10, "vars": {"a": {"value": "6", "at": "1000"}, "b": {"value": "8", "at": "1004"}, "p": {"value": "1004", "at": "2000", "to": "b"}, "pp": {"value": "2000", "at": "3000", "to": "p"}}, "out": "", "say": "`p` points to `b` now. `pp` did not move."},
+  {"line": 11, "vars": {"a": {"value": "6", "at": "1000"}, "b": {"value": "8", "at": "1004"}, "p": {"value": "1004", "at": "2000", "to": "b"}, "pp": {"value": "2000", "at": "3000", "to": "p"}}, "out": "6 8 8\n", "say": "It prints `a`, `b`, and what `p` points to."}
+] }
+      </script>
+    </div>
+
+    <p>Read <code>int **pp</code> from right to left: "<code>pp</code> is a pointer to a pointer
+    to an <code>int</code>". Each star is one step along the arrows.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Write</th><th>Steps</th><th>You get</th></tr></thead>
+      <tbody>
+          <tr><td><code>pp</code></td><td>0</td><td>the address of <code>p</code></td></tr>
+          <tr><td><code>*pp</code></td><td>1</td><td><code>p</code>, which is the address of some <code>int</code></td></tr>
+          <tr><td><code>**pp</code></td><td>2</td><td>that <code>int</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>There is nothing new to learn about three stars, and you will almost never need them.</p>
+
+    <p>You have met another pointer to pointers without its name. A list of words is an array of
+    <code>char *</code>, and each one points to a string:</p>
+
+    <div class="code" data-file="words.c">
+<pre><code>const char *words[] = {"red", "green", "blue"};</code></pre>
+    </div>
+
+    <p><code>words</code> is an array of pointers. Pass it to a function, and it turns into a
+    pointer to its first element, and that is a <code>char **</code>.</p>
+
+    <h3 id="change-pointer">Changing the caller's pointer</h3>
+    <p>Here is the most common use. This function moves the caller's pointer past any
+    spaces:</p>
+
+    <div class="code" data-file="skip.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void skip_spaces(char **s) {
+    while (**s == ' ') {
+        (*s)++;
+    }
+}
+
+int main(void) {
+    char line[] = "   hello";
+    char *p = line;
+
+    skip_spaces(&amp;p);
+    printf("[%s]\n", p);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror skip.c -o skip
+<span class="prompt">$</span> ./skip
+[hello]</pre>
+    </div>
+
+    <p>Take it apart:</p>
+
+    <ul>
+      <li><code>s</code> is the address of the caller's <code>p</code>.</li>
+      <li><code>*s</code> is the caller's <code>p</code> itself.</li>
+      <li><code>**s</code> is the character that <code>p</code> points to.</li>
+    </ul>
+
+    <p>With a plain <code>char *s</code>, the function would get a <strong>copy</strong> of the
+    arrow. It could move the copy, and the caller's <code>p</code> would stay where it was. It
+    is the broken swap from chapter 5.2 again, one level up.</p>
+
+    <div class="gotcha">
+      <p>Write <code>(*s)++</code>, not <code>*s++</code>. The second one moves <code>s</code>
+      itself, and then ignores the value. The <code>( )</code> say "the caller's pointer, plus
+      one".</p>
+    </div>
+
+    <details class="predict">
+      <summary>A function should make the caller's <code>int *best</code> point to a different
+      <code>int</code>. What type is its parameter?</summary>
+      <p><code>int **</code>. The thing to change is an <code>int *</code>, so you pass its
+      address, which adds one star.</p>
+    </details>
+
+    <h3 id="const-kinds"><code>const</code> data and <code>const</code> pointers</h3>
+    <p><code>const</code> means "this may not be changed". With a pointer, there are two things
+    that could change: the arrow, and the box at the end of it. Where you put <code>const</code>
+    decides which one is locked.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Write</th><th>Can you move the arrow?</th><th>Can you change the value through it?</th></tr></thead>
+      <tbody>
+          <tr><td><code>int *p</code></td><td>yes</td><td>yes</td></tr>
+          <tr><td><code>const int *p</code></td><td>yes</td><td><strong>no</strong></td></tr>
+          <tr><td><code>int *const p</code></td><td><strong>no</strong></td><td>yes</td></tr>
+          <tr><td><code>const int *const p</code></td><td><strong>no</strong></td><td><strong>no</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>There is a trick for reading these. Go <strong>right to left</strong>, and say "pointer
+    to" for the star.</p>
+
+    <ul>
+      <li><code>const int *p</code>: "<code>p</code> is a pointer to an <code>int</code> that is
+      constant".</li>
+      <li><code>int *const p</code>: "<code>p</code> is a constant pointer to an
+      <code>int</code>".</li>
+    </ul>
+
+    <p>So <code>const</code> before the star locks the <strong>value</strong>.
+    <code>const</code> after the star locks the <strong>arrow</strong>. The first kind is the
+    one you will see every day.</p>
+
+    <div class="code" data-file="locked.c" data-check="fails">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a = 1;
+    const int *p = &amp;a;
+
+    *p = 2;
+    printf("%d\n", a);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror locked.c -o locked
+locked.c:7:8: error: read-only variable is not assignable</pre>
+    </div>
+
+    <div class="gotcha">
+      <p><code>const int *p</code> does not freeze the variable. It only says you may not change
+      it <strong>through <code>p</code></strong>. The line <code>a = 2;</code> still works.
+      Think of it as a window that you can look through but not reach through.</p>
+    </div>
+
+    <h3 id="const-params"><code>const</code> in parameters</h3>
+    <p>When a function takes a pointer and only wants to look, say so:</p>
+
+    <div class="code" data-file="two_promises.c">
+<pre><code>int total(const int *a, int size);      /* only reads your array */
+void clear(int *a, int size);           /* changes your array */</code></pre>
+    </div>
+
+    <p>This helps three people. <strong>The caller</strong> can read that line alone and know
+    that the array is safe. <strong>You</strong> get an error if you change it by accident.
+    <strong>The next programmer</strong> knows what the function is for.</p>
+
+    <p>It also lets you pass things that really are constant, such as text in quotes.
+    <code>"hello"</code> may not be changed. Trying to is a bug that often crashes. A function
+    that takes <code>const char *</code> can accept it safely.</p>
+
+    <p>The rule: <strong>if a function does not change what a pointer points to, make it
+    <code>const</code>.</strong> All the functions in <code>&lt;string.h&gt;</code> do.
+    <code>strcpy</code> has one of each: <code>char *to, const char *from</code>.</p>
+
+    <p>A plain <code>int</code> parameter does not need it. The function has its own copy, so
+    your variable is safe already.</p>
+
+    <details class="predict">
+      <summary>You have <code>const int *p</code> and pass <code>p</code> to <code>void
+      clear(int *a, int size)</code>. What does the compiler do?</summary>
+      <p>It stops you. <code>clear</code> did not promise to leave the values alone, and
+      <code>p</code> says they must not be changed.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and fix one program. For the functions, work out the stars
+    first: what is the thing you want to change, and what is its type?</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/5-chapter-pointers-to-pointers</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from pointers to building your own types</h2>
+    <p>That completes Module 5. It is the module where many people give up on C, and you got
+    through it. You can take an address, follow it, walk an array with it, and hand it to a
+    function to change something. You can read <code>const</code> in the right place. Every
+    module from here on uses these.</p>
+
+    <p>A pointer can point to an <code>int</code> or a <code>char</code>. Soon you will want it
+    to point to something bigger, like a player with a name <strong>and</strong> a score
+    <strong>and</strong> a position. Module 6 begins with <strong>Structs</strong>, which let
+    you build a type of your own.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/pointer">pointer</a> page covers every kind,
+  and its <a href="https://en.cppreference.com/w/c/language/const">const</a> page goes into
+  detail on <code>const</code>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-pointers-and-arrays/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C5%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

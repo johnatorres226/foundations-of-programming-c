@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.1 Homework — What a Pointer Is · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 5 · Chapter 1 of 5 · Homework</p>
+    <h1>Homework: What a Pointer Is</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises with <code>&amp;</code>, <code>*</code>, and <code>NULL</code>. For each
+    one, draw the boxes first: one for the value, one for the pointer, and an arrow.</p>
+  </section>
+
+  <section>
+    <h2 id="value-at"><code>exercises/01_value_at.c</code></h2>
+    <p>Write <code>int value_at(int *p, int fallback)</code>. Return the number that
+    <code>p</code> points to. If <code>p</code> is <code>NULL</code>, return
+    <code>fallback</code>.</p>
+
+    <p>Which check has to come <a href="../CONTENT.html#null">first</a>?</p>
+  </section>
+
+  <section>
+    <h2 id="add-them"><code>exercises/02_add_them.c</code></h2>
+    <p>Write <code>int add_them(int *a, int *b)</code>. Both are pointers to numbers. Return the
+    sum of the two <strong>numbers</strong>.</p>
+
+    <div class="gotcha">
+      <p><code>a + b</code> would add two addresses, and C does not allow that. <a
+      href="../CONTENT.html#following">Follow them</a> first.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="same-box"><code>exercises/03_same_box.c</code></h2>
+    <p>Write two functions. <code>int same_box(int *a, int *b)</code> returns <code>1</code> if
+    both point to the <strong>same variable</strong>. <code>int same_number(int *a, int
+    *b)</code> returns <code>1</code> if the <strong>numbers</strong> they point to are
+    equal.</p>
+
+    <p>Two different boxes can hold the same number. One of these functions needs stars, and the
+    other does not.</p>
+  </section>
+
+  <section>
+    <h2 id="one-pointer"><code>exercises/04_one_pointer.c</code></h2>
+    <p>Write a whole program. Make <code>int tea = 1;</code>, <code>int milk = 2;</code>, and
+    one pointer. Using <strong>only the pointer</strong>, change <code>tea</code> to
+    <code>10</code> and then <code>milk</code> to <code>20</code>. Then print both by name:</p>
+
+    <div class="terminal">
+<pre>tea 10
+milk 20</pre>
+    </div>
+
+    <p>You will need to <a href="../CONTENT.html#following">move the arrow</a> once. Which line
+    has a star, and which does not?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/1-chapter-what-a-pointer-is</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

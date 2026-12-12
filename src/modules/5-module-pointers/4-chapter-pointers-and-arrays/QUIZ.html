@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.4 Quiz — Pointers and Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 4 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../5-chapter-pointers-to-pointers/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "You pass an array to a function, and the function changes `a[0]`. Why does the caller's array change?",
+      "options": [
+        {
+          "text": "Arrays are always global",
+          "correct": false,
+          "why": "An array made in `main` is local. The function reaches it because it was told where it is."
+        },
+        {
+          "text": "The function got the address of the real first element",
+          "correct": true,
+          "why": "Right. Nothing was copied except an address."
+        },
+        {
+          "text": "The function copies the array back when it returns",
+          "correct": false,
+          "why": "No copy is made in either direction."
+        }
+      ]
+    },
+    {
+      "q": "`int *p = a + 1;`. What is `p[2]`?",
+      "options": [
+        {
+          "text": "`a[2]`",
+          "correct": false,
+          "why": "Brackets count from where `p` points, and that is not the start."
+        },
+        {
+          "text": "`a[1]`",
+          "correct": false,
+          "why": "That is `p[0]`."
+        },
+        {
+          "text": "`a[3]`",
+          "correct": true,
+          "why": "Right. One step to reach `p`, and two more from there."
+        }
+      ]
+    },
+    {
+      "q": "What is another way to write `a[i]`?",
+      "options": [
+        {
+          "text": "`*(a + i)`",
+          "correct": true,
+          "why": "Right. Move `i` elements along, then follow."
+        },
+        {
+          "text": "`*a + i`",
+          "correct": false,
+          "why": "That takes the first element and adds `i` to its value."
+        },
+        {
+          "text": "`&a + i`",
+          "correct": false,
+          "why": "That is an address, and it is not even the one you want."
+        }
+      ]
+    },
+    {
+      "q": "In `main`, `sizeof(a)` is 40. In a function that takes `int a[]`, it is 8. Why?",
+      "options": [
+        {
+          "text": "The function received only the first two elements",
+          "correct": false,
+          "why": "It can reach all ten. It does not know how many there are."
+        },
+        {
+          "text": "`sizeof` is less exact inside functions",
+          "correct": false,
+          "why": "`sizeof` is always exact. It is measuring something different here."
+        },
+        {
+          "text": "In the function, `a` is only an address",
+          "correct": true,
+          "why": "Right. 8 bytes is the size of an address. The array itself is still in `main`."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

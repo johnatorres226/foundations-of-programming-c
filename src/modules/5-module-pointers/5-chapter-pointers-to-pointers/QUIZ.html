@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.5 Quiz — Pointers to Pointers, and const · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 5 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C5+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`int **pp` points to `p`, and `p` points to `n`. What does `*pp = &m;` do?",
+      "options": [
+        {
+          "text": "It puts the value of `m` into `n`",
+          "correct": false,
+          "why": "That would be `**pp = m;`, with two stars on the left."
+        },
+        {
+          "text": "It makes `p` point to `m`",
+          "correct": true,
+          "why": "Right. One star is one step, and that lands on `p`."
+        },
+        {
+          "text": "It makes `pp` point to `m`",
+          "correct": false,
+          "why": "`pp` itself changes only when there is no star. It also has the wrong type to point to an `int`."
+        }
+      ]
+    },
+    {
+      "q": "A function must make the caller's `char *name` point somewhere else. What should its parameter be?",
+      "options": [
+        {
+          "text": "`char *name`",
+          "correct": false,
+          "why": "The function would get a copy of the arrow. Moving the copy leaves the caller's arrow alone."
+        },
+        {
+          "text": "`const char *name`",
+          "correct": false,
+          "why": "`const` only locks the text. It is still a copy of the arrow."
+        },
+        {
+          "text": "`char **name`",
+          "correct": true,
+          "why": "Right. To change a `char *`, pass its address."
+        }
+      ]
+    },
+    {
+      "q": "Which one lets you move the pointer but not change the value through it?",
+      "options": [
+        {
+          "text": "`const int *p`",
+          "correct": true,
+          "why": "Right. The `const` is before the star, so the value is locked."
+        },
+        {
+          "text": "`int *const p`",
+          "correct": false,
+          "why": "This one locks the arrow and leaves the value open."
+        },
+        {
+          "text": "`const int *const p`",
+          "correct": false,
+          "why": "Both are locked here."
+        }
+      ]
+    },
+    {
+      "q": "Why write `const` in `int total(const int *a, int size)`?",
+      "options": [
+        {
+          "text": "It makes a safe copy of the array first",
+          "correct": false,
+          "why": "Nothing is copied. The function reads the caller's real array."
+        },
+        {
+          "text": "It promises the caller that the array will not change",
+          "correct": true,
+          "why": "Right. The compiler holds the function to that promise."
+        },
+        {
+          "text": "It stops other functions from using the array",
+          "correct": false,
+          "why": "It limits only this function, and only through this pointer."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.4 — Pointers and Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 4 of 5</p>
+    <h1>Pointers and Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why arrays were never copied</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#decay">An array turns into a pointer</a></li>
+            <li><a href="#brackets"><code>a[i]</code> and <code>*(a + i)</code></a></li>
+            <li><a href="#sizeof-trap">Why <code>sizeof</code> changes inside a function</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from rows to pointers that point to pointers</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you moved pointers along an array, and saw that <code>p + 1</code> steps by
+    one whole element. You also saw <code>*(p + 2)</code> and <code>a[2]</code> do the same job.
+    This chapter explains why, and what it means when you pass an array to a function.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why arrays were never copied</h2>
+    <p>Two things from Module 4 were left hanging. When you passed an <code>int</code> to a
+    function, it got a copy. When you passed an <strong>array</strong>, the function changed the
+    real one. Why?</p>
+
+    <p>And there was a warning: <code>sizeof</code> gives a wrong size for an array inside a
+    function. Why?</p>
+
+    <p>Both have the same answer. Copying a huge array for every call would be slow. So C does
+    not do it. It passes the address of the first element, and lets the function find the
+    rest.</p>
+  </section>
+
+  <section class="core-idea">
+    When you use an array's name, C nearly always turns it into a pointer to the first element.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="decay">An array turns into a pointer</h3>
+    <p>Write an array's name with no brackets, and you get the address of its first element.
+    This is called <span class="vocab">array decay</span>. <code>a</code> and
+    <code>&amp;a[0]</code> mean the same thing.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="decay.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void zero_first(int *p) {
+    *p = 0;
+}
+
+int main(void) {
+    int a[3] = {7, 8, 9};
+
+    zero_first(a);
+    printf("%d %d %d\n", a[0], a[1], a[2]);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 8, "vars": {"a[0]": {"value": "7", "at": "1000"}, "a[1]": {"value": "8", "at": "1004"}, "a[2]": {"value": "9", "at": "1008"}}, "out": "", "say": "An array in `main`.", "trace": false, "ask": {"q": "Line 10 passes a to the function. What is sent?", "options": [{"text": "The address of a[0]", "correct": true, "why": "The name `a` turns into a pointer to the first element."}, {"text": "A copy of all three numbers", "correct": false, "why": "Copying a big array for each call would be slow, so C never does it."}, {"text": "Only the value of a[0]", "correct": false, "why": "That would be `a[0]`, with brackets. With no brackets, you get its address."}]}},
+  {"line": 4, "vars": {"a[0]": {"value": "0", "at": "1000"}, "a[1]": {"value": "8", "at": "1004"}, "a[2]": {"value": "9", "at": "1008"}, "p": {"value": "1000", "at": "2000", "to": "a[0]"}}, "out": "", "say": "`p` points at the real `a[0]`, so this changes `main`'s array. Nothing was copied.", "trace": false},
+  {"line": 11, "vars": {"a[0]": {"value": "0", "at": "1000"}, "a[1]": {"value": "8", "at": "1004"}, "a[2]": {"value": "9", "at": "1008"}}, "out": "0 8 9\n", "say": "The change is still there."}
+] }
+      </script>
+    </div>
+
+    <p>So arrays follow the same rule as everything else. C passes a copy of the value. For an
+    array, that value is an address.</p>
+
+    <p>It also means that these two lines are <strong>exactly</strong> the same:</p>
+
+    <div class="code" data-file="same_thing.c">
+<pre><code>int total(int a[], int size);
+int total(int *a, int size);</code></pre>
+    </div>
+
+    <p>In a parameter, <code>int a[]</code> is another way to write <code>int *a</code>. Many
+    people use <code>[]</code> to tell the reader "this is a row of them, and not a single one".
+    Even <code>int a[10]</code> means <code>int *a</code> there. C ignores the 10.</p>
+
+    <div class="gotcha">
+      <p>An array is not a pointer. It is the row of boxes. It only <strong>turns into</strong>
+      a pointer when you use its name. That is why you cannot write <code>a = other;</code>.
+      There is no arrow to move.</p>
+    </div>
+
+    <h3 id="brackets"><code>a[i]</code> and <code>*(a + i)</code></h3>
+    <p>Now the secret of the brackets. C has no special rule for <code>a[i]</code>. It is short
+    for this: <strong>start at <code>a</code>, move <code>i</code> elements, and
+    follow.</strong> In other words, <code>*(a + i)</code>.</p>
+
+    <div class="code" data-file="brackets.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+
+    printf("%d %d\n", a[2], *(a + 2));
+    printf("%d %d\n", p[2], *(p + 2));
+    p++;
+    printf("%d\n", p[2]);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror brackets.c -o brackets
+<span class="prompt">$</span> ./brackets
+30 30
+30 30
+40</pre>
+    </div>
+
+    <p>All four on the first two lines are the same element. Brackets work on a pointer as well
+    as on an array, because they were about pointers all along.</p>
+
+    <p>Look at the last line. After <code>p++</code>, the arrow is at box 1. So
+    <code>p[2]</code> is two further along, at box 3. Brackets count from <strong>where the
+    pointer is</strong>, not from the start of the array.</p>
+
+    <p>This also explains why indexes start at 0. The first element is 0 steps from the
+    start.</p>
+
+    <p>You can use it to hand over <strong>part</strong> of an array. <code>total(a + 1,
+    2)</code> gives the function a pointer to box 1 and tells it there are 2 elements. The
+    function never finds out that there was more.</p>
+
+    <details class="predict">
+      <summary>With the array above, what does <code>total(a + 1, 2)</code> add up?</summary>
+      <p>20 + 30, which is 50. It starts at <code>a[1]</code> and takes two elements.</p>
+    </details>
+
+    <h3 id="sizeof-trap">Why <code>sizeof</code> changes inside a function</h3>
+    <p><code>sizeof</code> is one of the few places where an array does <strong>not</strong>
+    turn into a pointer. In the function that made it, <code>sizeof(a)</code> is the whole
+    row.</p>
+
+    <p>In any other function there is no array. There is only a parameter, and that is a
+    pointer. Its size is the size of an address, usually 8 bytes.</p>
+
+    <div class="code" data-file="shrinks.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+void show(int *a) {
+    printf("in show: %zu\n", sizeof(a));
+}
+
+int main(void) {
+    int a[10] = {0};
+
+    printf("in main: %zu\n", sizeof(a));
+    show(a);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror shrinks.c -o shrinks
+<span class="prompt">$</span> ./shrinks
+in main: 40
+in show: 8</pre>
+    </div>
+
+    <p>So <code>sizeof(a) / sizeof(a[0])</code> gives 10 in <code>main</code>, and 2 in
+    <code>show</code>. The 2 has nothing to do with your array. It is 8 divided by 4.</p>
+
+    <p>Write the parameter as <code>int a[]</code>, and the compiler sees what you are trying to
+    do:</p>
+
+    <div class="code" data-file="trap.c" data-check="fails">
+<pre><code>#include &lt;stdio.h&gt;
+
+int count(int a[]) {
+    return sizeof(a) / sizeof(a[0]);
+}
+
+int main(void) {
+    int a[10] = {0};
+
+    printf("%d\n", count(a));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror trap.c -o trap
+trap.c:4:18: error: sizeof on array function parameter will return size of 'int *' instead of 'int[]' [-Werror,-Wsizeof-array-argument]</pre>
+    </div>
+
+    <p>There is no way to recover the size. A pointer says where a row starts, and nothing about
+    where it ends. That is why every function in Module 4 had a <code>size</code> parameter, and
+    why strings need their <code>'\0'</code>.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and fix one broken program. Try writing at least one of
+    them twice: once with brackets, and once with a star.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/4-chapter-pointers-and-arrays</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from rows to pointers that point to pointers</h2>
+    <p>The two loose ends are tied up. Arrays are not copied, because the name turns into an
+    address. The size is lost for the same reason. And <code>a[i]</code> was pointer arithmetic
+    from the first day.</p>
+
+    <p>A pointer can point to an <code>int</code>, a <code>char</code>, or a
+    <code>double</code>. Could it point to another pointer? Next chapter, <strong>Pointers to
+    Pointers, and <code>const</code></strong>, says yes, and shows when that is useful.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Arrays_and_Pointers">Arrays
+  and Pointers</a> lesson runs in your browser. cppreference's <a
+  href="https://en.cppreference.com/w/c/language/array">array</a> page covers the conversion to
+  a pointer in full.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-pointer-arithmetic/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

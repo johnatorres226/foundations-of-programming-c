@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.3 Homework — Pointer Arithmetic · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 5 · Chapter 3 of 5 · Homework</p>
+    <h1>Homework: Pointer Arithmetic</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions that walk memory with a pointer. Do not use <code>[ ]</code> inside them.
+    <code>const int *p</code> means you can look through <code>p</code> but not change what is
+    there.</p>
+  </section>
+
+  <section>
+    <h2 id="sum-between"><code>exercises/01_sum_between.c</code></h2>
+    <p>Write <code>int sum_between(const int *first, const int *end)</code>. Add up every number
+    from <code>first</code> up to, but not including, <code>end</code>. If they are the same
+    place, the sum is <code>0</code>.</p>
+
+    <p>This is the loop from the <a href="../CONTENT.html#walking">stepper</a>, as a
+    function.</p>
+  </section>
+
+  <section>
+    <h2 id="text-length"><code>exercises/02_text_length.c</code></h2>
+    <p>Write <code>int text_length(const char *s)</code>. Walk a second pointer to the
+    <code>'\0'</code>. Then <a href="../CONTENT.html#distance">subtract</a> to get the length.
+    Do not use a counter.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Keep the start. <code>const char *p = s;</code> gives you a pointer that can move while
+      <code>s</code> stays put. Put <code>(int)</code> in front of the result.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="find-first"><code>exercises/03_find_first.c</code></h2>
+    <p>Write <code>int *find_first(int *first, int *end, int wanted)</code>. Return a
+    <strong>pointer to</strong> the first element that equals <code>wanted</code>. If there is
+    none, return <code>NULL</code>.</p>
+
+    <p>The test changes the array through the pointer you return. That works only if you return
+    the place, and not a copy.</p>
+  </section>
+
+  <section>
+    <h2 id="steps-and-bytes"><code>exercises/04_steps_and_bytes.c</code></h2>
+    <p>Write two functions for pointers into one array of <code>double</code>s. <code>int
+    steps_between(const double *a, const double *b)</code> returns how many
+    <strong>elements</strong> lie from <code>a</code> to <code>b</code>. <code>int
+    bytes_between(...)</code> takes the same two and returns how many
+    <strong>bytes</strong>.</p>
+
+    <p>How are the two answers related? <a
+    href="../CONTENT.html#step-size"><code>sizeof</code></a> has the missing number. The test
+    does not assume that a <code>double</code> is 8 bytes.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/3-chapter-pointer-arithmetic</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

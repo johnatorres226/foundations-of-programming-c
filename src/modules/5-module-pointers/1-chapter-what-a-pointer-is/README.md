@@ -1,6 +1,6 @@
 # 5.1 — What a Pointer Is
 
-**Status:** 🚧 Not yet written · **Module 5 — Pointers** · **Exercises:** 4
+**Status:** ✅ Written · **Module 5 — Pointers** · **Exercises:** 4
 
 ## Outcome
 
