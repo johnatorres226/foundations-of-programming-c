@@ -1,6 +1,6 @@
 # 10.2 — Header Files
 
-**Status:** 🚧 Not yet written · **Module 10 — Multi-File Projects** · **Exercises:** 4
+**Status:** ✅ Written · **Module 10 — Multi-File Projects** · **Exercises:** 4
 
 ## Outcome
 

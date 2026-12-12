@@ -8,7 +8,7 @@
 | **Exercises** | 18 |
 | **Tags** | headers, preprocessor, make, linking |
 | **Prerequisites** | Module 9 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -31,6 +31,11 @@ Discharges the Module 10 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 10._
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/multifile-projects.html) (beej.us), in 10.1, 10.4
+- [source file inclusion](https://en.cppreference.com/w/c/preprocessor/include) (cppreference.com), in 10.2
+- [replacing text macros](https://en.cppreference.com/w/c/preprocessor/replace) (cppreference.com), in 10.3
+- [conditional inclusion](https://en.cppreference.com/w/c/preprocessor/conditional) (cppreference.com), in 10.3
+- [storage duration and linkage](https://en.cppreference.com/w/c/language/storage_duration) (cppreference.com), in 10.4
+- [GNU make manual](https://www.gnu.org/software/make/manual/html_node/Introduction.html) (gnu.org), in 10.5

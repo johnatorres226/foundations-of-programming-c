@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.5 — Writing a Makefile · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 5 of 5</p>
+    <h1>Writing a Makefile</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why typing <code>make</code> is enough</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#rules">Targets, prerequisites, and recipes</a></li>
+            <li><a href="#rebuild">Rebuilding only what changed</a></li>
+            <li><a href="#variables">Variables for flags</a></li>
+            <li><a href="#patterns">Pattern rules and <code>clean</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from building a project to finding its bugs</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you compiled files one at a time into <code>.o</code> files, linked them,
+    and learned to read the linker's two complaints. It was a lot of typing. This chapter gives
+    that work to a tool you have been using since chapter 1.1.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why typing <code>make</code> is enough</h2>
+    <p>You have typed <code>make check-mine</code> dozens of times. Behind it is a plain text
+    file named <code>Makefile</code>. It lists what can be made, and how. Now you will write
+    your own.</p>
+
+    <p>A makefile remembers your long commands, so that you do not have to. It also does
+    something smarter. It looks at <strong>which files changed</strong>, and redoes only the
+    work that depends on them. In a big project, that is the difference between two seconds and
+    twenty minutes.</p>
+  </section>
+
+  <section class="core-idea">
+    A makefile says what each file is made from and how to make it, and <code>make</code> does
+    only the steps that are needed.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="rules">Targets, prerequisites, and recipes</h3>
+    <p>A makefile is a list of <span class="vocab">rules</span>. Here is one:</p>
+
+    <div class="code" data-file="Makefile">
+<pre><code>app: main.o shapes.o
+	cc main.o shapes.o -o app</code></pre>
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Part</th><th>Here</th><th>Meaning</th></tr></thead>
+      <tbody>
+          <tr><td><span class="vocab">target</span></td><td><code>app</code></td><td>what this rule makes</td></tr>
+          <tr><td><span class="vocab">prerequisites</span></td><td><code>main.o shapes.o</code></td><td>what it is made from</td></tr>
+          <tr><td><span class="vocab">recipe</span></td><td><code>cc main.o ...</code></td><td>the command that makes it</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Read it as: "to make <code>app</code>, I need <code>main.o</code> and
+    <code>shapes.o</code>. Then run this."</p>
+
+    <p>And where do those two come from? They have rules of their own:</p>
+
+    <div class="code" data-file="Makefile">
+<pre><code>app: main.o shapes.o
+	cc main.o shapes.o -o app
+
+main.o: main.c shapes.h
+	cc -c main.c
+
+shapes.o: shapes.c shapes.h
+	cc -c shapes.c</code></pre>
+    </div>
+
+    <p>Type <code>make</code>. It starts with the <strong>first</strong> target,
+    <code>app</code>, and works its way back:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> make
+cc -c main.c
+cc -c shapes.c
+cc main.o shapes.o -o app</pre>
+    </div>
+
+    <div class="gotcha">
+      <p>A recipe must begin with a <strong>tab</strong>, not with spaces. If you see
+      <code>missing separator</code>, that is why. Many editors turn tabs into spaces, so check
+      yours.</p>
+    </div>
+
+    <h3 id="rebuild">Rebuilding only what changed</h3>
+    <p>Type <code>make</code> again, and change nothing:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> make
+make: `app' is up to date.</pre>
+    </div>
+
+    <p>Now change <code>shapes.c</code>, and type it once more:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> make
+cc -c shapes.c
+cc main.o shapes.o -o app</pre>
+    </div>
+
+    <p><code>main.c</code> was not compiled again. How did <code>make</code> know? It compares
+    <strong>times</strong>. Every file has the time of its last change. If a prerequisite is
+    newer than its target, the target is out of date, and the recipe runs.</p>
+
+    <p>That is why the headers are in the list. If you change <code>shapes.h</code>, both object
+    files depend on it, and both are made again.</p>
+
+    <details class="predict">
+      <summary>You leave <code>shapes.h</code> out of the rule for <code>main.o</code>. Then you
+      add a field to a struct in <code>shapes.h</code>. What goes wrong?</summary>
+      <p><code>make</code> does not rebuild <code>main.o</code>. Now the two files disagree
+      about how big the struct is. The program builds, and then does strange things. This is a
+      nasty bug, and it is why the list must be complete.</p>
+    </details>
+
+    <h3 id="variables">Variables for flags</h3>
+    <p>The course flags belong in every compile command. Put them in a variable:</p>
+
+    <div class="code" data-file="Makefile">
+<pre><code>CC = cc
+CFLAGS = -std=c17 -Wall -Wextra -Werror -g
+
+main.o: main.c shapes.h
+	$(CC) $(CFLAGS) -c main.c</code></pre>
+    </div>
+
+    <p><code>$(CFLAGS)</code> is swapped for the text. Those two names are used by nearly
+    everybody, so use them too.</p>
+
+    <p>You can also change one from the terminal, for a single run: <code>make
+    CC=clang</code>.</p>
+
+    <h3 id="patterns">Pattern rules and <code>clean</code></h3>
+    <p>The rules for <code>main.o</code> and <code>shapes.o</code> are almost the same. A <span
+    class="vocab">pattern rule</span> writes them once:</p>
+
+    <div class="code" data-file="Makefile">
+<pre><code>CC = cc
+CFLAGS = -std=c17 -Wall -Wextra -Werror -g
+
+app: main.o shapes.o
+	$(CC) $(CFLAGS) $^ -o $@
+
+%.o: %.c shapes.h
+	$(CC) $(CFLAGS) -c $&lt; -o $@
+
+.PHONY: clean
+clean:
+	rm -f app *.o</code></pre>
+    </div>
+
+    <p><code>%</code> stands for any name. So this says how to make <strong>any</strong>
+    <code>.o</code> from the <code>.c</code> with the same name. The short symbols save
+    typing:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Symbol</th><th>Stands for</th></tr></thead>
+      <tbody>
+          <tr><td><code>$@</code></td><td>the target</td></tr>
+          <tr><td><code>$&lt;</code></td><td>the first prerequisite</td></tr>
+          <tr><td><code>$^</code></td><td>all the prerequisites</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><code>clean</code> is different. It does not make a file called <code>clean</code>. It is
+    a name for a job: remove everything that can be built again. <code>.PHONY</code> tells
+    <code>make</code> about that. Without it, a file that happens to be called
+    <code>clean</code> would stop the rule from ever running.</p>
+
+    <p>This file is enough for most small projects. Copy it, and change the names.</p>
+
+    <details class="predict">
+      <summary>What does <code>$^</code> stand for in the rule for <code>app</code>?</summary>
+      <p><code>main.o shapes.o</code>. Those are all its prerequisites.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Each of these exercises has a project with a makefile to write or mend. Go into the
+    folder and type <code>make</code>. Watch which commands it runs.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/5-chapter-writing-a-makefile</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from building a project to finding its bugs</h2>
+    <p>That completes Module 10. You can divide a program by subject, share it through headers,
+    read the linker's messages, and build it all with one word. That is how real C projects are
+    put together.</p>
+
+    <p>Bigger programs have better hiding places for bugs, and <code>printf</code> takes you
+    only so far. Module 11 is about the tools that let you look inside a program while it runs.
+    It starts with <strong>Using a Debugger</strong>.</p>
+  </section>
+
+  <p>Go deeper: the <a
+  href="https://www.gnu.org/software/make/manual/html_node/Introduction.html">GNU make
+  manual</a> is the full reference. Its introduction is easy to read.</p>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-compiling-and-linking/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C5%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

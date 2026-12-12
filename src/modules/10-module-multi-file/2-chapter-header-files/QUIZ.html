@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.2 Quiz — Header Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 2 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-the-preprocessor/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does `#include \"shapes.h\"` do?",
+      "options": [
+        {
+          "text": "It links the code in `shapes.c` to your program",
+          "correct": false,
+          "why": "That is the linker's job, when you name `shapes.c` in the command."
+        },
+        {
+          "text": "It copies the text of that file to this spot",
+          "correct": true,
+          "why": "Right. It is as plain as that."
+        },
+        {
+          "text": "It runs the header when the program starts",
+          "correct": false,
+          "why": "A header is text for the compiler. Nothing in it runs."
+        }
+      ]
+    },
+    {
+      "q": "What does an include guard prevent?",
+      "options": [
+        {
+          "text": "Other people reading your header",
+          "correct": false,
+          "why": "Anyone can read it. That is what it is for."
+        },
+        {
+          "text": "Two files with the same name",
+          "correct": false,
+          "why": "Guards work on the contents and not on file names."
+        },
+        {
+          "text": "The same header being read twice in one file",
+          "correct": true,
+          "why": "Right. The second time, everything in it is skipped."
+        }
+      ]
+    },
+    {
+      "q": "Where does the body of a function go?",
+      "options": [
+        {
+          "text": "In a `.c` file",
+          "correct": true,
+          "why": "Right. The header has only its prototype."
+        },
+        {
+          "text": "In the header, so that everyone can use it",
+          "correct": false,
+          "why": "Each file that includes it would get a copy, and the linker would complain."
+        },
+        {
+          "text": "In both, so that they match",
+          "correct": false,
+          "why": "They match when the `.c` file includes its own header. Two copies are trouble."
+        }
+      ]
+    },
+    {
+      "q": "What does `static` do in front of a function?",
+      "options": [
+        {
+          "text": "It makes the function keep its values between calls",
+          "correct": false,
+          "why": "That is what it does for a variable inside a function."
+        },
+        {
+          "text": "It hides the function from other files",
+          "correct": true,
+          "why": "Right. Use it for every helper that is not in the header."
+        },
+        {
+          "text": "It makes the function run faster",
+          "correct": false,
+          "why": "Sometimes it lets the compiler do more, but that is not its meaning."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

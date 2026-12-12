@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.2 Homework — Header Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 10 · Chapter 2 of 5 · Homework</p>
+    <h1>Homework: Header Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four folders. In each one, open all the files before you type anything. Ask which file
+    makes the promise, and which one does the work.</p>
+  </section>
+
+  <section>
+    <h2 id="write-the-header"><code>exercises/01_write_the_header/</code></h2>
+    <p><code>main.c</code> and <code>temperature.c</code> are finished, and both include
+    <code>temperature.h</code>. That file is there, but it is nearly empty. Fill it in: one
+    <code>struct</code>, two <a href="../CONTENT.html#goes-in">prototypes</a>, and a guard.</p>
+
+    <p><code>struct reading</code> has an <code>int hour</code> and a <code>double
+    degrees</code>. For the prototypes, look at the functions in <code>temperature.c</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="no-guard"><code>exercises/02_no_guard/</code></h2>
+    <p>This project does not compile. The message says that something is defined twice, though
+    it is written only once. Which header is included two times, and by whom?</p>
+
+    <p>Fix the <a href="../CONTENT.html#guards">cause</a> in the header. Do not remove any
+    <code>#include</code>. The output should be <code>Room of 12 tiles</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="make-it-private"><code>exercises/03_make_it_private/</code></h2>
+    <p><code>counter.c</code> has a variable and a helper that any file could reach. Make both
+    <a href="../CONTENT.html#private">private</a>. The functions in <code>counter.h</code> must
+    stay public.</p>
+
+    <p>The check builds <code>counter.c</code> together with another file that uses the same
+    names for its own things. Today, they clash.</p>
+  </section>
+
+  <section>
+    <h2 id="stack-module"><code>exercises/04_stack_module/</code></h2>
+    <p>Read <code>stack.h</code> first. It is the <a href="../CONTENT.html#goes-in">menu</a>,
+    and it is finished. Write the three functions in <code>stack.c</code>.</p>
+
+    <p>A stack is a pile. You put things on top, and you take them from the top. The last one in
+    is the first one out. Any helper you add should be <code>static</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/2-chapter-header-files</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

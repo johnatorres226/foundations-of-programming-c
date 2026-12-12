@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.4 Quiz — Compiling and Linking Many Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 4 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../5-chapter-writing-a-makefile/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does `cc -c shapes.c` make?",
+      "options": [
+        {
+          "text": "`shapes.o`, which cannot run yet",
+          "correct": true,
+          "why": "Right. It is one piece, and the linker has not joined it with the others."
+        },
+        {
+          "text": "A program called `shapes`",
+          "correct": false,
+          "why": "With `-c`, the linking step is left out."
+        },
+        {
+          "text": "Nothing, because it only checks for errors",
+          "correct": false,
+          "why": "It checks, and it also writes the object file."
+        }
+      ]
+    },
+    {
+      "q": "\"Undefined symbol: area\". What is the most likely cause?",
+      "options": [
+        {
+          "text": "`area` has a bug in it",
+          "correct": false,
+          "why": "The linker does not look inside functions. It only matches names."
+        },
+        {
+          "text": "`area` is defined twice",
+          "correct": false,
+          "why": "That would be a \"duplicate symbol\"."
+        },
+        {
+          "text": "You left the file with `area` out of the command",
+          "correct": true,
+          "why": "Right. Look there first."
+        }
+      ]
+    },
+    {
+      "q": "You put a function with its body in a header, and two `.c` files include it. What happens?",
+      "options": [
+        {
+          "text": "The include guard removes the second copy",
+          "correct": false,
+          "why": "The guard works inside one `.c` file. Here there are two."
+        },
+        {
+          "text": "The linker reports a duplicate symbol",
+          "correct": true,
+          "why": "Right. Each object file has its own copy."
+        },
+        {
+          "text": "It works, and it runs twice",
+          "correct": false,
+          "why": "The program is never built."
+        }
+      ]
+    },
+    {
+      "q": "What does `extern int score;` in a header say?",
+      "options": [
+        {
+          "text": "There is a variable named `score`, defined in some `.c` file",
+          "correct": true,
+          "why": "Right. It is a promise, like a prototype."
+        },
+        {
+          "text": "Make a new `score` in every file that includes this",
+          "correct": false,
+          "why": "That is what `int score = 0;` in a header would do, and the linker would object."
+        },
+        {
+          "text": "`score` cannot be changed from outside",
+          "correct": false,
+          "why": "It is the other way around. `extern` is how you let others in."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

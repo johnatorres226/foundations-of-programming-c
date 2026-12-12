@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.3 Quiz — The Preprocessor · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 3 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-compiling-and-linking/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`#define HALF(x) x / 2`. What does `HALF(6 + 4)` become?",
+      "options": [
+        {
+          "text": "`(6 + 4) / 2`",
+          "correct": false,
+          "why": "Only if you write the brackets yourself."
+        },
+        {
+          "text": "`6 + 4 / 2`",
+          "correct": true,
+          "why": "Right. The text is pasted as it is, and that gives 8 and not 5."
+        },
+        {
+          "text": "`5`",
+          "correct": false,
+          "why": "The preprocessor does not calculate. It pastes."
+        }
+      ]
+    },
+    {
+      "q": "What happens to the lines inside `#ifdef DEBUG` when `DEBUG` is not defined?",
+      "options": [
+        {
+          "text": "The compiler never sees them",
+          "correct": true,
+          "why": "Right. They are removed before it starts."
+        },
+        {
+          "text": "They run, but print nothing",
+          "correct": false,
+          "why": "They are not in the program at all."
+        },
+        {
+          "text": "The compiler gives an error",
+          "correct": false,
+          "why": "Leaving them out is exactly what you asked for."
+        }
+      ]
+    },
+    {
+      "q": "You need a short calculation in many places. What should you write?",
+      "options": [
+        {
+          "text": "A macro, because it is faster",
+          "correct": false,
+          "why": "Compilers paste short functions in by themselves, so there is no gain."
+        },
+        {
+          "text": "The same code in each place",
+          "correct": false,
+          "why": "Then a bug in it has to be fixed everywhere."
+        },
+        {
+          "text": "A function",
+          "correct": true,
+          "why": "Right. It checks types, and it works out each argument once."
+        }
+      ]
+    },
+    {
+      "q": "Why is `assert` a macro and not a function?",
+      "options": [
+        {
+          "text": "Functions cannot end a program",
+          "correct": false,
+          "why": "They can, by calling `abort` or `exit`."
+        },
+        {
+          "text": "It has to know the line where it was used",
+          "correct": true,
+          "why": "Right. `__LINE__` in a macro gives the line of the call."
+        },
+        {
+          "text": "Macros are safer",
+          "correct": false,
+          "why": "They have more traps than functions. This one is worth it."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

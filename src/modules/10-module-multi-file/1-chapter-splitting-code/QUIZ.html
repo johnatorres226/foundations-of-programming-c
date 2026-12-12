@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.1 Quiz — Splitting Code Into Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 1 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-header-files/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What should decide which file a function goes in?",
+      "options": [
+        {
+          "text": "Its length, so that all the files are the same size",
+          "correct": false,
+          "why": "Then related functions would end up far apart."
+        },
+        {
+          "text": "What it is about",
+          "correct": true,
+          "why": "Right. Keep the code for one subject in one file."
+        },
+        {
+          "text": "The first letter of its name",
+          "correct": false,
+          "why": "That would help nobody find the code for a subject."
+        }
+      ]
+    },
+    {
+      "q": "`main.c` calls `area`, which is in `shapes.c`. What does the compiler need while it reads `main.c`?",
+      "options": [
+        {
+          "text": "A prototype for `area`",
+          "correct": true,
+          "why": "Right. It needs the name, the parameters, and the return type."
+        },
+        {
+          "text": "The whole of `shapes.c`",
+          "correct": false,
+          "why": "It reads one file at a time. The linker joins them later."
+        },
+        {
+          "text": "Nothing, because it searches the folder",
+          "correct": false,
+          "why": "It looks only at the files you name, and at what they include."
+        }
+      ]
+    },
+    {
+      "q": "Which command builds a program made of `main.c` and `shapes.c`?",
+      "options": [
+        {
+          "text": "`cc main.c -o app`",
+          "correct": false,
+          "why": "The linker would not find the functions in `shapes.c`."
+        },
+        {
+          "text": "`cc main.c < shapes.c -o app`",
+          "correct": false,
+          "why": "`<` sends a file to the program's input. It does not add code."
+        },
+        {
+          "text": "`cc main.c shapes.c -o app`",
+          "correct": true,
+          "why": "Right. Name every `.c` file."
+        }
+      ]
+    },
+    {
+      "q": "Your program is 50 lines long. Should you split it?",
+      "options": [
+        {
+          "text": "Yes, every function should have its own file",
+          "correct": false,
+          "why": "Then you would spend your day opening files."
+        },
+        {
+          "text": "Probably not, because one file is easy to read at that size",
+          "correct": true,
+          "why": "Right. Split when you can see separate subjects."
+        },
+        {
+          "text": "No, a program should always be one file",
+          "correct": false,
+          "why": "Large programs need more than one. It would be very hard to work on otherwise."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

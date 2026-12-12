@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.4 — Compiling and Linking Many Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 4 of 5</p>
+    <h1>Compiling and Linking Many Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why the last step has its own errors</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#one-at-a-time">Compiling one file at a time</a></li>
+            <li><a href="#undefined">"Undefined symbol"</a></li>
+            <li><a href="#duplicate">"Duplicate symbol"</a></li>
+            <li><a href="#extern">Sharing one variable with <code>extern</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from long commands to a tool that remembers them</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you saw the preprocessor edit your text before the compiler reads it, and
+    why a function beats a macro for calculations. Now we follow the code through the rest of
+    the build, to the step that joins the files.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why the last step has its own errors</h2>
+    <p>You fixed every compiler error. Then, at the very end, comes a message with no line
+    number, about a "symbol". Many people lose an hour the first time.</p>
+
+    <p>It is not a worse kind of error. It comes from a different tool, the
+    <strong>linker</strong>. The linker does not see your C code. It sees only the pieces that
+    the compiler made. Once you know the two complaints it can make, you can fix either in a
+    minute.</p>
+  </section>
+
+  <section class="core-idea">
+    The compiler turns each file into an object file on its own, and then the linker joins them
+    by matching names.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="one-at-a-time">Compiling one file at a time</h3>
+    <p><code>-c</code> means "compile, and do not link". It makes an <span class="vocab">object
+    file</span>, with a name ending in <code>.o</code>. That is machine code with some holes in
+    it.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -c main.c
+<span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -c shapes.c
+<span class="prompt">$</span> cc main.o shapes.o -o app
+<span class="prompt">$</span> ./app
+20</pre>
+    </div>
+
+    <p>Each object file has two lists of names, called <span class="vocab">symbols</span>:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>File</th><th>Has</th><th>Needs</th></tr></thead>
+      <tbody>
+          <tr><td><code>main.o</code></td><td><code>main</code></td><td><code>area</code>, <code>printf</code></td></tr>
+          <tr><td><code>shapes.o</code></td><td><code>area</code></td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The linker goes through every "needs" and looks for one matching "has". <code>area</code>
+    is in <code>shapes.o</code>. <code>printf</code> is in the C library, which is always
+    added.</p>
+
+    <p>Why work in two steps? Suppose a project has 500 files, and you change one. You compile
+    that one again, and link. The other 499 object files are still good.</p>
+
+    <h3 id="undefined">"Undefined symbol"</h3>
+    <p><strong>Somebody needs a name, and nobody has it.</strong></p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc main.c -o app
+Undefined symbols for architecture arm64:
+  "_area", referenced from:
+      _main in main-8d5088.o
+ld: symbol(s) not found for architecture arm64</pre>
+    </div>
+
+    <p>Read it like this: <code>main</code> uses <code>area</code>, and there is no
+    <code>area</code> anywhere. (On a Mac, the names get an extra <code>_</code> in front. On
+    Linux, the message says `<code>undefined reference to </code>area'``.)</p>
+
+    <p>There are three usual causes:</p>
+
+    <ol>
+      <li>You <strong>left a file out</strong> of the command. This is the most common one.</li>
+      <li>The name is spelled differently in the prototype and in the function.</li>
+      <li>The function is <code>static</code> in the other file, so it is not on the list.</li>
+    </ol>
+
+    <details class="predict">
+      <summary>The message says that <code>_mian</code> is needed, or that <code>_main</code> is
+      missing. What happened?</summary>
+      <p>There is no function named <code>main</code>. Perhaps it is misspelled as
+      <code>mian</code>, or the file with <code>main</code> is not in the command.</p>
+    </details>
+
+    <h3 id="duplicate">"Duplicate symbol"</h3>
+    <p><strong>Two files have the same name.</strong></p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc main.c shapes.c other.c -o app
+duplicate symbol '_area' in:
+    other-622c33.o
+    shapes-d84952.o
+ld: 1 duplicate symbols</pre>
+    </div>
+
+    <p>The linker does not know which <code>area</code> you want, so it stops. (Linux says
+    `<code>multiple definition of </code>area'``.)</p>
+
+    <p>Again, there are three usual causes:</p>
+
+    <ol>
+      <li>A <strong>function body in a header</strong>. Each file that includes it gets a copy.
+      Move the body to a <code>.c</code> file.</li>
+      <li>Two helpers happen to have the same name. Make them <code>static</code>.</li>
+      <li>Somebody wrote <code>#include "shapes.c"</code>.</li>
+    </ol>
+
+    <details class="predict">
+      <summary><code>utils.h</code> contains <code>int limit = 10;</code>, and three files
+      include it. What happens?</summary>
+      <p>Each of the three has its own <code>limit</code>. The linker reports a duplicate
+      symbol. An include guard does not help, because these are three separate files.</p>
+    </details>
+
+    <h3 id="extern">Sharing one variable with <code>extern</code></h3>
+    <p>Sometimes two files do need the same global variable. A prototype is the promise of a
+    function. For a variable, the promise is written with <code>extern</code>:</p>
+
+    <div class="code" data-file="settings.h">
+<pre><code>#ifndef SETTINGS_H
+#define SETTINGS_H
+
+extern int volume;   /* a promise: it exists somewhere */
+
+#endif</code></pre>
+    </div>
+
+    <div class="code" data-file="settings.c">
+<pre><code>#include "settings.h"
+
+int volume = 5;      /* here it is, in exactly one file */</code></pre>
+    </div>
+
+    <p>Every file that includes <code>settings.h</code> can now use <code>volume</code>, and
+    they all share <strong>one</strong> variable.</p>
+
+    <p>Think twice before you do this. Any file can change it at any time. In chapter 3.3, you
+    saw why that makes bugs hard to find. Two functions, <code>get_volume</code> and
+    <code>set_volume</code>, with a <code>static</code> variable behind them, are usually
+    better.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Three projects here do not link, and the fourth needs a variable of its own. Read the
+    linker's message, and ask: is a name missing, or is it there twice?</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/4-chapter-compiling-and-linking</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from long commands to a tool that remembers them</h2>
+    <p>You can now read both of the linker's complaints: nobody has the name, or two files do.
+    Nearly every one of its messages is one of these.</p>
+
+    <p>Building in steps saves time, but it is a lot to type. And you have to remember which
+    files you changed. A computer is better at both. Next chapter, <strong>Writing a
+    Makefile</strong>, hands the job over.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/storage_duration">storage duration and
+  linkage</a> page covers <code>extern</code> and <code>static</code>. <a
+  href="https://beej.us/guide/bgc/html/split/multifile-projects.html">Beej's Guide to C</a>
+  shows <code>extern</code> in a project.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-the-preprocessor/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

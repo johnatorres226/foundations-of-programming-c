@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.1 Homework — Splitting Code Into Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 10 · Chapter 1 of 5 · Homework</p>
+    <h1>Homework: Splitting Code Into Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three exercises. Each is a folder, and all the <code>.c</code> files in it are compiled
+    together. Open the whole folder in your editor. To try one by hand, go into it and run
+    <code>cc *.c -o try</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="two-files"><code>exercises/01_two_files/</code></h2>
+    <p><code>main.c</code> is finished. It calls <code>to_fahrenheit</code>, and has a <a
+    href="../CONTENT.html#across">prototype</a> for it. Write the function in
+    <code>temperature.c</code>.</p>
+
+    <p>Fahrenheit is Celsius times 9, divided by 5, plus 32. Do not change
+    <code>main.c</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="split-it"><code>exercises/02_split_it/</code></h2>
+    <p>This program works, but everything is in <code>main.c</code>. Move the two functions
+    about text, <code>count_char</code> and <code>shout</code>, into a new file,
+    <code>text.c</code>. Leave <code>main</code> where it is, and give it the two
+    prototypes.</p>
+
+    <p>The output must not change. The check also looks at where the functions are. Which
+    <code>#include</code> does <a href="../CONTENT.html#across">each file</a> need now?</p>
+  </section>
+
+  <section>
+    <h2 id="broken-promise"><code>exercises/03_broken_promise/</code></h2>
+    <p>Each file here compiles. Together, they do not build. The linker says that a function is
+    missing. The prototype in <code>main.c</code> <a href="../CONTENT.html#across">promises</a>
+    a name that nobody wrote.</p>
+
+    <p>Read the message, and look for that name in <code>scores.c</code>. The output should be
+    <code>Best: 95</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/1-chapter-splitting-code</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

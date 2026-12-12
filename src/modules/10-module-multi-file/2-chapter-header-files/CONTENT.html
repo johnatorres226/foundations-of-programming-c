@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.2 — Header Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 2 of 5</p>
+    <h1>Header Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a shared file needs a menu</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#goes-in">What goes in a header</a></li>
+            <li><a href="#guards">Include guards</a></li>
+            <li><a href="#h-or-c"><code>.h</code> or <code>.c</code>?</a></li>
+            <li><a href="#private">Keeping things private with <code>static</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from a plain copy to the tool that does the copying</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you split a program by subject, and called a function in another file by
+    writing its prototype at the top. Every file that calls it needs that prototype. This
+    chapter puts the prototypes in one place.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a shared file needs a menu</h2>
+    <p>In a restaurant, you do not walk into the kitchen to see what there is. You read the
+    menu. It lists what you can order, and it leaves out how the food is made.</p>
+
+    <p>A <strong>header file</strong> is the menu of a <code>.c</code> file. It lists the
+    functions that other files may call, and the types they need. You have used headers from the
+    first day. <code>#include &lt;stdio.h&gt;</code> brings in the menu for
+    <code>printf</code>.</p>
+  </section>
+
+  <section class="core-idea">
+    A header file holds the promises that other files need, so that each promise is written down
+    only once.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="goes-in">What goes in a header</h3>
+    <div class="code" data-file="shapes.h">
+<pre><code>#ifndef SHAPES_H
+#define SHAPES_H
+
+struct box {
+    int width;
+    int height;
+};
+
+int area(struct box b);
+
+#endif</code></pre>
+    </div>
+
+    <div class="code" data-file="shapes.c">
+<pre><code>#include "shapes.h"
+
+int area(struct box b) {
+    return b.width * b.height;
+}</code></pre>
+    </div>
+
+    <div class="code" data-file="use_shapes.c" data-with="shapes.h shapes.c">
+<pre><code>#include "shapes.h"
+
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    struct box b = {4, 5};
+
+    printf("%d\n", area(b));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror use_shapes.c shapes.c -o use_shapes
+<span class="prompt">$</span> ./use_shapes
+20</pre>
+    </div>
+
+    <p><code>#include</code> is simple. It <strong>copies the text</strong> of that file to this
+    spot. Use <code>" "</code> for your own headers, and <code>&lt; &gt;</code> for those that
+    come with C.</p>
+
+    <p>Notice that <code>shapes.c</code> includes its own header. That way, the compiler sees
+    the promise <strong>and</strong> the function, and it tells you if they do not match.</p>
+
+    <p>In the build command, name only the <code>.c</code> files. The headers come in through
+    <code>#include</code>.</p>
+
+    <h3 id="guards">Include guards</h3>
+    <p>Suppose <code>main.c</code> includes <code>shapes.h</code>, and also <code>room.h</code>,
+    which includes <code>shapes.h</code> itself. Now the text is pasted <strong>twice</strong>,
+    and the compiler sees <code>struct box</code> two times:</p>
+
+    <div class="terminal">
+<pre>shapes.h:1:8: error: redefinition of 'box'</pre>
+    </div>
+
+    <p>The three odd lines in the header prevent this. They are an <span class="vocab">include
+    guard</span>:</p>
+
+    <div class="code" data-file="the_guard.h">
+<pre><code>#ifndef SHAPES_H   /* if nobody has defined SHAPES_H yet ... */
+#define SHAPES_H   /* ... define it, and read what follows */
+
+/* everything in the header */
+
+#endif             /* the end of the "if" */</code></pre>
+    </div>
+
+    <p>The first time, <code>SHAPES_H</code> is not defined, so everything is read. The second
+    time it is, so the compiler skips to the end.</p>
+
+    <p>Use the name of the file, in capitals. Put a guard in <strong>every</strong> header, even
+    if you do not need it today.</p>
+
+    <h3 id="h-or-c"><code>.h</code> or <code>.c</code>?</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>In the header (<code>.h</code>)</th><th>In the code (<code>.c</code>)</th></tr></thead>
+      <tbody>
+          <tr><td>prototypes</td><td>the functions themselves</td></tr>
+          <tr><td>types that others use</td><td>types that only this file uses</td></tr>
+          <tr><td><code>#define</code> values that others use</td><td>all variables</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The rule behind the table: a header says what <strong>exists</strong>. The
+    <code>.c</code> file makes it.</p>
+
+    <p>If you put a whole function in a header, each file that includes it gets its own copy.
+    The linker then finds the same function twice, and complains. Chapter 10.4 shows that
+    message.</p>
+
+    <details class="predict">
+      <summary><code>#define MAX_PETS 100</code> is used in <code>pets.c</code> and in
+      <code>main.c</code>. Where does it go?</summary>
+      <p>In <code>pets.h</code>. Both files include it, so they can never disagree about the
+      number.</p>
+    </details>
+
+    <h3 id="private">Keeping things private with <code>static</code></h3>
+    <p>Some functions are nobody else's business. They are helpers, used in one file only. Write
+    <code>static</code> in front of them:</p>
+
+    <div class="code" data-file="counter.c">
+<pre><code>#include "counter.h"
+
+static int count = 0;
+
+static int at_limit(void) {
+    return count &gt;= 10;
+}
+
+void counter_add(void) {
+    if (!at_limit()) {
+        count++;
+    }
+}</code></pre>
+    </div>
+
+    <p>In front of a function or a global, <code>static</code> means <strong>only this file can
+    see it</strong>. (Inside a function, it has another meaning, which you met in chapter 3.4:
+    the variable keeps its value.)</p>
+
+    <p>This helps in two ways. Another file can have its own <code>at_limit</code>, with no
+    clash. And you can change or delete a <code>static</code> function without asking who else
+    uses it, because nobody can.</p>
+
+    <p>So make every function <code>static</code>, unless its prototype is in the header.</p>
+
+    <div class="gotcha">
+      <p>Do not put a <code>static</code> function's prototype in the header. The header would
+      promise something that others cannot reach.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write a header, add a guard that is missing, and hide what should be private.
+    All four exercises are folders.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/2-chapter-header-files</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from a plain copy to the tool that does the copying</h2>
+    <p>You now know the shape of nearly every C project: pairs of files, with the promises in
+    the <code>.h</code> and the work in the <code>.c</code>. Open the code of any big C program,
+    and this is what you will see.</p>
+
+    <p><code>#include</code>, <code>#ifndef</code>, and <code>#define</code> all start with
+    <code>#</code>. They are not quite C. They belong to a small tool that edits your text
+    before the compiler sees it. Next chapter, <strong>The Preprocessor</strong>, looks at what
+    else it can do, and where it bites.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/preprocessor/include">source file inclusion</a> page
+  covers <code>#include</code>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-splitting-code/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>
