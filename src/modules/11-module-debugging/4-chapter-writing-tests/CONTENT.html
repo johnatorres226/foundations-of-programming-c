@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.4 — Writing Tests for C · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 4 of 4</p>
+    <h1>Writing Tests for C</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why you should write your own checks</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#assert">Testing with <code>assert</code></a></li>
+            <li><a href="#cases">Picking the right cases</a></li>
+            <li><a href="#harness">A small harness</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one thing at a time to several at once</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you ran finished programs under valgrind, and learned when to use it and
+    when to use a sanitizer. Each of these tools finds only what happens while it watches. This
+    chapter is about making the right things happen.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why you should write your own checks</h2>
+    <p>Since chapter 1.1, you have typed <code>make check-mine</code>, and somebody else's tests
+    told you whether your code was right. Out in the world, nobody will have written them for
+    you.</p>
+
+    <p>A test is a small program that uses your code and checks the answer. You write it once.
+    Then you can run it a hundred times, after each change, in a second. That is what lets
+    people change old code without fear.</p>
+  </section>
+
+  <section class="core-idea">
+    A test calls your code with input you chose, and stops with a message if the answer is not
+    what you expected.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="assert">Testing with <code>assert</code></h3>
+    <p>You have read many of these by now:</p>
+
+    <div class="code" data-file="count_test.c">
+<pre><code>#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+static int count_char(const char *text, char wanted) {
+    int count = 0;
+
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (text[i] == wanted) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int main(void) {
+    assert(count_char("banana", 'a') == 3);
+    assert(count_char("banana", 'x') == 0);
+    assert(count_char("", 'a') == 0);
+    printf("all passed\n");
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror count_test.c -o count_test
+<span class="prompt">$</span> ./count_test
+all passed</pre>
+    </div>
+
+    <p>If a condition is false, <code>assert</code> prints the file, the line, and the
+    condition, and it stops the program. If all are true, you hear nothing.</p>
+
+    <p>In a real project, the function and its test are in two files. That is why this course's
+    exercises have no <code>main</code>: the test brings its own.</p>
+
+    <div class="gotcha">
+      <p>Never put real work inside an <code>assert</code>, as in <code>assert(save(list) ==
+      1);</code> in your <strong>program</strong>. When people build with <code>-DNDEBUG</code>,
+      every <code>assert</code> disappears, and the saving goes with it. In a test, it is
+      fine.</p>
+    </div>
+
+    <h3 id="cases">Picking the right cases</h3>
+    <p>You cannot try every input. So choose the ones where mistakes like to hide:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Kind</th><th>For a function that finds the largest in an array</th></tr></thead>
+      <tbody>
+          <tr><td>An ordinary one</td><td><code>{3, 9, 4}</code></td></tr>
+          <tr><td>The edges</td><td>the largest is first, or it is last</td></tr>
+          <tr><td>The smallest input</td><td>an array with one element</td></tr>
+          <tr><td>Nothing at all</td><td>a count of 0</td></tr>
+          <tr><td>Odd values</td><td>all negative, or all the same</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Each one is there to catch a <strong>certain</strong> mistake. A list of all negative
+    numbers catches <code>largest = 0</code> at the start. The largest at the end catches a loop
+    that stops too early. If you cannot say which mistake a case would catch, you may not need
+    it.</p>
+
+    <p>When you find a bug, write a test for it <strong>first</strong>, and watch it fail. Then
+    fix it. Now that bug can never come back without you knowing.</p>
+
+    <details class="predict">
+      <summary><code>int is_leap(int year)</code> says whether a year is a leap year. The rule:
+      divisible by 4, but not by 100, unless by 400. Which four years would you test?</summary>
+      <p>2023 (no), 2024 (yes), 1900 (no, by 100), and 2000 (yes, by 400). Each one checks a
+      different part of the rule.</p>
+    </details>
+
+    <h3 id="harness">A small harness</h3>
+    <p><code>assert</code> stops at the first failure. With fifty checks, you would like to see
+    <strong>all</strong> that fail. The macro you wrote in chapter 10.3 does that:</p>
+
+    <div class="code" data-file="harness.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+static int checks = 0;
+static int failures = 0;
+
+#define CHECK(condition) \
+    do { \
+        checks++; \
+        if (!(condition)) { \
+            printf("line %d: %s\n", __LINE__, #condition); \
+            failures++; \
+        } \
+    } while (0)
+
+int main(void) {
+    CHECK(2 + 2 == 4);
+    CHECK(strlen("tea") == 4);
+    CHECK(10 / 3 == 3);
+    printf("%d checks, %d failed\n", checks, failures);
+    return failures != 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror harness.c -o harness
+<span class="prompt">$</span> ./harness
+line 18: strlen("tea") == 4
+3 checks, 1 failed</pre>
+    </div>
+
+    <p>Look at the last line. A program that returns anything but 0 tells the terminal that it
+    failed. <code>make</code> listens to that. So you can put your tests in a makefile:</p>
+
+    <div class="code" data-file="Makefile">
+<pre><code>.PHONY: test
+test: list_test
+	./list_test</code></pre>
+    </div>
+
+    <p>Now <code>make test</code> builds and runs them, and stops if one fails.</p>
+
+    <p>You need nothing more than this. There are big testing tools for C, and they do the same
+    three things: run the checks, count them, and say where it went wrong.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>This time the roles are reversed. You write the tests, and the course checks
+    <strong>them</strong>. It runs your test against a good version of the code, and against
+    some broken ones. A good test passes the first and catches all the others.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/4-chapter-writing-tests</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one thing at a time to several at once</h2>
+    <p>That completes Module 11. You can look inside a program, read the reports of three tools,
+    and write tests that keep it honest. You now have what most working C programmers use every
+    day.</p>
+
+    <p>Until now, your programs have done one thing after another. Module 12 changes that. Two
+    parts of your program will run at the <strong>same time</strong>. It opens up a lot, and it
+    brings a kind of bug that tests can miss. It starts with <strong>Why Do Two Things at
+    Once?</strong></p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/error/assert">assert</a>
+  page.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-valgrind/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

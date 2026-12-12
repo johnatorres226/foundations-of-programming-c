@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.2 — Sanitizers in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 2 of 4</p>
+    <h1>Sanitizers in Depth</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a watchman beats a lucky crash</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#asan">Reading an AddressSanitizer report</a></li>
+            <li><a href="#ubsan">Undefined behavior: UndefinedBehaviorSanitizer</a></li>
+            <li><a href="#blind-spots">What sanitizers cannot see</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from the stack and the heap to lost memory</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned to stop a program with a debugger, look at its variables, and
+    walk through it. That works when you know roughly where to look. This chapter is about tools
+    that watch the whole program for you.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a watchman beats a lucky crash</h2>
+    <p>Many memory bugs make no noise. The program reads one element too many, gets some number,
+    and goes on. You find out much later, somewhere else, if at all.</p>
+
+    <p>A <span class="vocab">sanitizer</span> changes your program while it is being compiled.
+    It adds a small check around every use of memory, and every calculation that could go wrong.
+    At the first mistake, the program stops and writes a report. <code>make check-mine</code>
+    has used them from the start. Now you will learn to read what they say.</p>
+  </section>
+
+  <section class="core-idea">
+    A sanitizer stops your program at the moment of the mistake, and its report tells you what,
+    where, and whose memory it was.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="asan">Reading an AddressSanitizer report</h3>
+    <div class="code" data-file="too_far.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+static int sum(const int *scores, int count) {
+    int total = 0;
+
+    for (int i = 0; i &lt;= count; i++) {
+        total += scores[i];
+    }
+    return total;
+}
+
+int main(void) {
+    int scores[3] = {70, 80, 90};
+
+    printf("%d\n", sum(scores, 3));
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Build with <code>-g -fsanitize=address,undefined</code>. The report is long, and you need
+    only a few lines of it:</p>
+
+    <div class="terminal">
+<pre>==96977==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ff7b657880c
+READ of size 4 at 0x7ff7b657880c thread T0
+    #0 in sum too_far.c:7
+    #1 in main too_far.c:15
+
+  This frame has 1 object(s):
+    [32, 44) 'scores' (line 13) &lt;== Memory access at offset 44 overflows this variable</pre>
+    </div>
+
+    <p>Ask it three questions:</p>
+
+    <ol>
+      <li><strong>What?</strong> The first line. <code>stack-buffer-overflow</code> means
+      outside an array on the stack. The next line says <code>READ of size 4</code>, so somebody
+      read an <code>int</code>.</li>
+      <li><strong>Where?</strong> The first line of the list that names <strong>your</strong>
+      file. Here it is <code>too_far.c:7</code>.</li>
+      <li><strong>Whose memory?</strong> Near the end: it was <code>scores</code>, from line 13.
+      It covers 32 to 44, and the program was at 44. That is right behind the end.</li>
+    </ol>
+
+    <p>Now you know that line 7 reads one element after the end of <code>scores</code>. Look at
+    the loop, and there is the <code>&lt;=</code>.</p>
+
+    <p>Skip the block of numbers called "Shadow bytes". It is for people who work on the
+    sanitizer.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>First line says</th><th>It means</th></tr></thead>
+      <tbody>
+          <tr><td><code>stack-buffer-overflow</code></td><td>outside a local array</td></tr>
+          <tr><td><code>heap-buffer-overflow</code></td><td>outside a block from <code>malloc</code></td></tr>
+          <tr><td><code>global-buffer-overflow</code></td><td>outside a global, or text in quotes</td></tr>
+          <tr><td><code>heap-use-after-free</code></td><td>used after <code>free</code></td></tr>
+          <tr><td><code>stack-use-after-scope</code></td><td>used a local after its block ended</td></tr>
+          <tr><td><code>attempting double-free</code></td><td>freed twice</td></tr>
+          <tr><td><code>SEGV on unknown address</code></td><td>a wild pointer, or <code>NULL</code></td></tr>
+          <tr><td><code>stack-overflow</code></td><td>recursion that does not stop</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>For a block from the heap, the third part is even better. It shows <strong>three</strong>
+    places: where it was used, where it was freed, and where it was allocated.</p>
+
+    <details class="predict">
+      <summary>A report says <code>heap-buffer-overflow</code>, <code>WRITE of size 1</code>,
+      and "0 bytes after 5-byte region". What probably happened?</summary>
+      <p>Somebody wrote one <code>char</code> right behind a 5-byte block. It is the missing
+      byte for <code>'\0'</code>. Perhaps <code>malloc(strlen("hello"))</code>.</p>
+    </details>
+
+    <h3 id="ubsan">Undefined behavior: UndefinedBehaviorSanitizer</h3>
+    <p>This one watches calculations, and it keeps its reports short:</p>
+
+    <div class="code" data-file="odd_sums.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int big = 2147483647;
+    int days = 33;
+
+    printf("%d\n", big + 1);
+    printf("%d\n", 1 &lt;&lt; days);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre>odd_sums.c:7:24: runtime error: signed integer overflow: 2147483647 + 1 cannot be
+    represented in type 'int'
+odd_sums.c:8:22: runtime error: shift exponent 33 is too large for 32-bit type 'int'</pre>
+    </div>
+
+    <p>You get the file, the line, the column, and what is wrong, with the real numbers in
+    it.</p>
+
+    <p>By default, it reports and <strong>goes on</strong>. So a program can finish, print its
+    answer, and still have told you that the answer cannot be trusted. Read what is on
+    <code>stderr</code>, even if the output looks right.</p>
+
+    <h3 id="blind-spots">What sanitizers cannot see</h3>
+    <p>They are very good, and they are not magic.</p>
+
+    <p><strong>Code that did not run.</strong> A sanitizer watches the program while it runs. If
+    your test never takes a path, the mistake on it stays hidden. So give your program strange
+    input: nothing at all, too much, the wrong kind.</p>
+
+    <p><strong>Variables without a value.</strong> Neither of these two notices that you read a
+    variable before you set it. <code>valgrind</code> does. It is in the next chapter.</p>
+
+    <p><strong>Wrong answers.</strong> If you add where you should subtract, no rule of C is
+    broken. Only a test can find that.</p>
+
+    <p><strong>Landing in someone else's memory.</strong> If a bad index jumps far enough, it
+    can land inside <strong>another</strong> array that is yours. The sanitizer sees a good
+    address, and says nothing.</p>
+
+    <p>And there is a cost. The program runs about two times slower, and needs more memory. So
+    use sanitizers while you write and test, and leave them out of what you give to others.</p>
+
+    <details class="predict">
+      <summary>A program passes every test, with both sanitizers on. Then it crashes for a user
+      who types an empty name. How can that be?</summary>
+      <p>No test had an empty name. The bad code never ran while the sanitizer was watching.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Four programs with a mistake that a sanitizer can name. Before you touch the code, say
+    what, where, and whose memory.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/2-chapter-sanitizers</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from the stack and the heap to lost memory</h2>
+    <p>You can read the reports now. What, where, whose. With those three answers, most memory
+    bugs take a minute.</p>
+
+    <p>Two things slip through: variables with no value, and, on a Mac, memory that is never
+    freed. There is an older tool that finds both. Next chapter, <strong>Valgrind</strong>, is
+    about that one, and about what Macs use in its place.</p>
+  </section>
+
+  <p>Go deeper: Clang's pages on <a
+  href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a> and <a
+  href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">UndefinedBehaviorSanitizer</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-using-a-debugger/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.3 — Valgrind and Memory Profiling · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 3 of 4</p>
+    <h1>Valgrind and Memory Profiling</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why an older tool still earns its place</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#running">Running valgrind</a></li>
+            <li><a href="#reading">Reading a valgrind report</a></li>
+            <li><a href="#which">Valgrind or a sanitizer?</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from finding bugs to stopping them early</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned to read sanitizer reports: what went wrong, where, and whose
+    memory it was. Two kinds of mistake slipped through: variables that have no value yet, and
+    leaks on a Mac. This chapter is about the tool that finds both.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why an older tool still earns its place</h2>
+    <p>Sanitizers work by changing your program when it is built. So you need the source code,
+    and you have to build it again.</p>
+
+    <p><code>valgrind</code> goes another way. It takes the <strong>finished</strong> program
+    and runs it on a pretend computer. On that computer, it can see every single byte being read
+    and written. That is slow, often twenty times slower or more. But it knows which bytes have
+    never been given a value, and it knows every block that was never freed.</p>
+  </section>
+
+  <section class="core-idea">
+    Valgrind runs your finished program on a pretend computer that keeps track of every byte.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="running">Running valgrind</h3>
+    <p><strong>On Linux and in WSL:</strong> install it once, with <code>sudo apt install
+    valgrind</code>. Build your program with <code>-g</code>, and <strong>without</strong> the
+    sanitizers, because the two do not work together:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -g lost.c -o lost
+<span class="prompt">$</span> valgrind --leak-check=full ./lost</pre>
+    </div>
+
+    <p><strong>On a Mac:</strong> valgrind does not run on Macs with an Apple chip. Use the
+    Mac's own tool, <code>leaks</code>, as in chapter 7.4:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> leaks -quiet --atExit -- ./lost</pre>
+    </div>
+
+    <p><code>leaks</code> finds only leaks. For variables with no value, the best defense on a
+    Mac is the habit you already have: <strong>give every variable a value when you make
+    it.</strong></p>
+
+    <p>Read on, even if you have a Mac. You will meet valgrind reports in every C project, and
+    on every Linux server.</p>
+
+    <h3 id="reading">Reading a valgrind report</h3>
+    <div class="code" data-file="lost.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *scores = malloc(3 * sizeof(*scores));
+
+    if (scores == NULL) {
+        return 1;
+    }
+    scores[0] = 70;
+    scores[1] = 80;
+    if (scores[2] &gt; 50) {
+        printf("pass\n");
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>It has two bugs, and the compiler saw neither. Valgrind puts the same number in front of
+    each line, which is the number of the process. We left out some lines here:</p>
+
+    <div class="terminal">
+<pre>==4711== Conditional jump or move depends on uninitialised value(s)
+==4711==    at 0x1091A3: main (lost.c:12)
+==4711==
+==4711== HEAP SUMMARY:
+==4711==     in use at exit: 12 bytes in 1 blocks
+==4711==   total heap usage: 1 allocs, 0 frees, 12 bytes allocated
+==4711==
+==4711== 12 bytes in 1 blocks are definitely lost in loss record 1 of 1
+==4711==    at 0x4846828: malloc
+==4711==    by 0x109171: main (lost.c:5)
+==4711==
+==4711== ERROR SUMMARY: 2 errors from 2 contexts</pre>
+    </div>
+
+    <p><strong>First bug.</strong> "Conditional jump" means an <code>if</code> or a loop. It
+    "depends on uninitialised values": on line 12, the program decided something by looking at a
+    value that nobody had set. That is <code>scores[2]</code>.</p>
+
+    <p><strong>Second bug.</strong> 12 bytes are "definitely lost". Line 5 asked for them, and
+    nobody freed them. <code>1 allocs, 0 frees</code> tells the same story.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>It says</th><th>It means</th></tr></thead>
+      <tbody>
+          <tr><td><code>Invalid read of size 4</code></td><td>reading memory that is not yours</td></tr>
+          <tr><td><code>Invalid write of size 1</code></td><td>writing to memory that is not yours</td></tr>
+          <tr><td><code>uninitialised value</code></td><td>a value that nobody set</td></tr>
+          <tr><td><code>definitely lost</code></td><td>a leak, and nothing points to the block anymore</td></tr>
+          <tr><td><code>indirectly lost</code></td><td>lost because its owner is lost, like the nodes of a lost list</td></tr>
+          <tr><td><code>still reachable</code></td><td>not freed, but you could still reach it</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Fix the <strong>first</strong> error first. The ones after it are often caused by it.</p>
+
+    <details class="predict">
+      <summary>A linked list of 10 nodes is never freed. Valgrind says "1 block definitely lost,
+      9 indirectly lost". How many bugs do you have to fix?</summary>
+      <p>One. Free the whole list, from its head. The other nine hang from the first.</p>
+    </details>
+
+    <h3 id="which">Valgrind or a sanitizer?</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Sanitizers</th><th>Valgrind</th></tr></thead>
+      <tbody>
+          <tr><td>Speed</td><td>about 2 times slower</td><td>20 times slower, or more</td></tr>
+          <tr><td>You need to build again</td><td>yes</td><td>no</td></tr>
+          <tr><td>Bad index on the heap</td><td>yes</td><td>yes</td></tr>
+          <tr><td>Bad index on the <strong>stack</strong></td><td>yes</td><td>no</td></tr>
+          <tr><td>Values nobody set</td><td>no</td><td>yes</td></tr>
+          <tr><td>Leaks</td><td>on Linux</td><td>yes</td></tr>
+          <tr><td>Runs on newer Macs</td><td>yes</td><td>no</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Use the sanitizers every day. They are fast, and they see more of the common mistakes.
+    Reach for valgrind when the sanitizers are silent and something is still wrong, or when all
+    you have is the finished program.</p>
+
+    <details class="predict">
+      <summary>A program gives a different answer on each run. The sanitizers say nothing. What
+      do you suspect, and which tool do you use?</summary>
+      <p>A variable without a value. Use valgrind, and look for "uninitialised value".</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Three programs with mistakes of the kind that the sanitizers miss. Use valgrind if you
+    have it, or <code>leaks</code> and sharp eyes if you do not.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/3-chapter-valgrind</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from finding bugs to stopping them early</h2>
+    <p>You have three kinds of tools now. The debugger lets you look. The sanitizers watch the
+    rules. Valgrind keeps track of every byte.</p>
+
+    <p>They all have one thing in common: they can only find a mistake that
+    <strong>happens</strong> while they are watching. Somebody has to make it happen. Next
+    chapter, <strong>Writing Tests</strong>, is about doing that on purpose.</p>
+  </section>
+
+  <p>Go deeper: the <a href="https://valgrind.org/docs/manual/quick-start.html">Valgrind quick
+  start</a>, and its list of <a href="https://valgrind.org/info/platforms.html">supported
+  platforms</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-sanitizers/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

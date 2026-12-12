@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.4 Homework — Writing Tests for C · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 11 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Writing Tests for C</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>In the first three, you write a <strong>test</strong>, in <code>my_test.c</code>. The
+    check builds it with one good version of the function, and then with some broken ones that
+    you do not see. For the broken ones, your test has to fail.</p>
+  </section>
+
+  <section>
+    <h2 id="test-largest"><code>exercises/01_test_largest/</code></h2>
+    <p><code>int largest(const int *a, int count)</code> returns the biggest number in the
+    array. <code>count</code> is at least 1. Write a <code>main</code> with enough
+    <code>assert</code> calls to catch every version that is wrong.</p>
+
+    <p>The <a href="../CONTENT.html#cases">table</a> of kinds is nearly all you need.</p>
+  </section>
+
+  <section>
+    <h2 id="test-leap"><code>exercises/02_test_leap/</code></h2>
+    <p><code>int is_leap(int year)</code> returns <code>1</code> for a leap year and
+    <code>0</code> for any other. A year is one if it is divisible by 4. If it is divisible by
+    100, it is not. If it is divisible by 400, it is one after all.</p>
+
+    <p>Each part of the rule needs <a href="../CONTENT.html#cases">a case of its own</a>.</p>
+  </section>
+
+  <section>
+    <h2 id="test-trim-end"><code>exercises/03_test_trim_end/</code></h2>
+    <p><code>int trim_end(char *text)</code> removes the spaces at the end of <code>text</code>,
+    and returns how many it removed. Spaces in front and in the middle stay. An empty string is
+    allowed.</p>
+
+    <p>Check the text <strong>and</strong> the return value. What should happen if the text is
+    nothing but spaces?</p>
+  </section>
+
+  <section>
+    <h2 id="summary"><code>exercises/04_summary/</code></h2>
+    <p>Write <code>void check(const char *name, int ok)</code> and <code>int
+    summary(void)</code>. For a check that is not ok, print <code>FAIL</code> and the name.
+    <code>summary</code> prints how many passed, like this: <code>2 of 3 passed</code>. It
+    returns <code>0</code> if all passed, and <code>1</code> if not.</p>
+
+    <p>Keep the two counts in <a href="../CONTENT.html#harness"><code>static</code>
+    variables</a>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/4-chapter-writing-tests</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

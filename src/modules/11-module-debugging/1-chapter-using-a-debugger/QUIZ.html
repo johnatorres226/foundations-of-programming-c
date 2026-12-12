@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.1 Quiz — Using a Debugger Properly · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-sanitizers/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "The debugger has stopped, and it shows line 12. Has line 12 run?",
+      "options": [
+        {
+          "text": "Yes, it stops after the line",
+          "correct": false,
+          "why": "Then you could not see things as they were before it."
+        },
+        {
+          "text": "No, it is the next one to run",
+          "correct": true,
+          "why": "Right. Type `next`, and then look at what changed."
+        },
+        {
+          "text": "Only the first half of it",
+          "correct": false,
+          "why": "Debuggers stop between lines."
+        }
+      ]
+    },
+    {
+      "q": "What is the difference between `next` and `step`?",
+      "options": [
+        {
+          "text": "`next` goes forward one line, and `step` goes back one",
+          "correct": false,
+          "why": "Neither goes back. Put a breakpoint earlier, and run again."
+        },
+        {
+          "text": "`next` runs one line, and `step` runs ten",
+          "correct": false,
+          "why": "Both run one line."
+        },
+        {
+          "text": "`step` goes into functions, and `next` does not",
+          "correct": true,
+          "why": "Right. Use `next` when you trust the function."
+        }
+      ]
+    },
+    {
+      "q": "A global variable has a wrong value at the end, and you do not know why. What is the quickest way to find out?",
+      "options": [
+        {
+          "text": "A watchpoint on that variable",
+          "correct": true,
+          "why": "Right. The program stops at every line that changes it."
+        },
+        {
+          "text": "A breakpoint on every line of the program",
+          "correct": false,
+          "why": "That works, but you would be there all day."
+        },
+        {
+          "text": "`bt` at the end of the program",
+          "correct": false,
+          "why": "It shows who called whom right now. It cannot tell you about the past."
+        }
+      ]
+    },
+    {
+      "q": "`bt` shows that the crash was in `strlen`, called by your `print_name`. Where do you look first?",
+      "options": [
+        {
+          "text": "In the code of `strlen`",
+          "correct": false,
+          "why": "It is far more likely that it was given something bad."
+        },
+        {
+          "text": "At what `print_name` passed to it",
+          "correct": true,
+          "why": "Right. Then go further down the list, if that came from somewhere else."
+        },
+        {
+          "text": "At the last line of `main`",
+          "correct": false,
+          "why": "The list tells you where to look, so there is no need to guess."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

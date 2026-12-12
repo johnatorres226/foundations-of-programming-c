@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11 Project — Bug Hunt · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Project</p>
+    <h1>Project: Bug Hunt</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>This project is different. The program is written already. It is a small to-do list, and
+    it has <strong>five bugs</strong>. Find them all, with the tools from this module, and write
+    a test that would have caught them.</p>
+  </section>
+
+  <section>
+    <h2>The program</h2>
+    <p><code>todo</code> reads commands and keeps a list of tasks in memory:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./todo
+add buy milk
+add call mum
+done 1
+list
+1 [x] buy milk
+2 [ ] call mum
+1 of 2 done
+remove 1
+list
+1 [ ] call mum
+0 of 1 done
+quit</pre>
+    </div>
+
+    <p>The code is in three files. <code>list.h</code> is the menu, and there is nothing wrong
+    with it. Read it first, because it says what each function <strong>should</strong> do. The
+    bugs are in <code>list.c</code>. <code>main.c</code> is fine.</p>
+  </section>
+
+  <section>
+    <h2>How to hunt</h2>
+    <ol>
+      <li>Build it yourself, with sanitizers and <code>-g</code>. Play with it for a few
+      minutes. Write down everything that looks odd.</li>
+      <li>For each oddity, make it as small as you can. Which is the shortest list of commands
+      that shows it?</li>
+      <li>Find the cause. If a sanitizer speaks, start there. If not, use the debugger.</li>
+      <li>Write a check in your test that fails because of it. Then fix it.</li>
+    </ol>
+
+    <p>Do not fix anything you have not seen go wrong. And do not rewrite the program. Each bug
+    is a small slip, and each cure is one or two lines.</p>
+  </section>
+
+  <section>
+    <h2>What kinds of bugs?</h2>
+    <p>There is one of each:</p>
+
+    <ul>
+      <li>one that AddressSanitizer reports</li>
+      <li>one that makes the answer wrong by one</li>
+      <li>one that loses memory</li>
+      <li>one that appears only with an empty list, or at its edge</li>
+      <li>one variable that never gets its first value</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_todo</code></strong> is a folder with the whole program. Fix
+    <code>list.c</code> there. The check plays several sessions, and looks for leaks.</p>
+
+    <p><strong><code>02_list_test</code></strong> is your test, in <code>my_test.c</code>. It
+    needs a <code>main</code>, and it uses <code>list.h</code>. The check builds it with a good
+    <code>list.c</code>, and then with five versions that have one bug each. It must pass the
+    first and fail on the others. For the leak and the overflow, the sanitizer does the failing,
+    as long as your test goes there. On a Mac, the check uses <code>leaks</code> for that
+    one.</p>
+  </section>
+
+  <section>
+    <h2>Keep a log</h2>
+    <p>For each bug, write three lines in a comment at the top of <code>list.c</code>: what you
+    saw, what caused it, and how you found it. People who do this find their next bug
+    faster.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/11-module-debugging/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=11-module-debugging/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-writing-tests/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

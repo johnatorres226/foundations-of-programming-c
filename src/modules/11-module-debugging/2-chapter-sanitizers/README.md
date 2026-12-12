@@ -1,6 +1,6 @@
 # 11.2 — Sanitizers in Depth
 
-**Status:** 🚧 Not yet written · **Module 11 — Debugging & Tooling** · **Exercises:** 4
+**Status:** ✅ Written · **Module 11 — Debugging & Tooling** · **Exercises:** 4
 
 ## Outcome
 

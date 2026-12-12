@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.2 Homework — Sanitizers in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 11 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: Sanitizers in Depth</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four programs. Run <code>make check-mine</code> on one, and read its report. Write down
+    <a href="../CONTENT.html#asan">the three answers</a> before you open the code.</p>
+  </section>
+
+  <section>
+    <h2 id="name-tag"><code>exercises/01_name_tag.c</code></h2>
+    <p>The report says that this program writes behind the end of a block from
+    <code>malloc</code>. How big is the block? How many characters go in, with the marker?</p>
+
+    <p>Change the size, and not the text. The output should be <code>[ Ann ]</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="freed-too-soon"><code>exercises/02_freed_too_soon.c</code></h2>
+    <p>This program frees a list, and uses each node a moment after it is gone. The report shows
+    three places. Which line <strong>uses</strong> it, and which line <strong>freed</strong>
+    it?</p>
+
+    <p>You can fix it with one more variable. The output should be <code>freed 3</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="seconds"><code>exercises/03_seconds/</code></h2>
+    <p>The program prints a number that makes no sense. <a
+    href="../CONTENT.html#ubsan">UBSan</a> reports the line and the two numbers.</p>
+
+    <p>Which type is big enough? Make sure the multiplication itself uses it, and not only the
+    result. You met this in chapter 2.1. The output should be <code>3155760000 seconds in 100
+    years</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="hidden-path"><code>exercises/04_hidden_path.c</code></h2>
+    <p>This program reads words, and prints the last letter of each line. It works for
+    <code>tea</code> and for <code>cake</code>. The check gives it something that the author <a
+    href="../CONTENT.html#blind-spots">did not think of</a>.</p>
+
+    <p>Try some lines by hand until you see the report. For a line with nothing on it, the
+    program should print <code>-</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/2-chapter-sanitizers</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

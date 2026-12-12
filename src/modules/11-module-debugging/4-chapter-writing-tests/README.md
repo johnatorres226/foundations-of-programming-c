@@ -1,6 +1,6 @@
 # 11.4 — Writing Tests for C
 
-**Status:** 🚧 Not yet written · **Module 11 — Debugging & Tooling** · **Exercises:** 4
+**Status:** ✅ Written · **Module 11 — Debugging & Tooling** · **Exercises:** 4
 
 ## Outcome
 

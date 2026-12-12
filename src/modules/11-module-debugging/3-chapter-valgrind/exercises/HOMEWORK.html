@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.3 Homework — Valgrind and Memory Profiling · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 11 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Valgrind and Memory Profiling</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three programs. The output of the first two looks right, so the check runs a leak tool
+    for you. On a Mac, that is <code>leaks</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="lost-line"><code>exercises/01_lost_line/</code></h2>
+    <p>This program makes a copy of each word, prints it, and moves on. Each copy is <a
+    href="../CONTENT.html#reading">lost</a>. One more line fixes it. Where does it go, inside
+    the loop or after it?</p>
+  </section>
+
+  <section>
+    <h2 id="owner-lost"><code>exercises/02_owner_lost/</code></h2>
+    <p><code>free_pet</code> frees the pet. The pet owned something else, and that is lost with
+    it. Valgrind would show <a href="../CONTENT.html#reading">one block</a> for each pet.</p>
+
+    <p>In which order do the two <code>free</code> calls have to go?</p>
+  </section>
+
+  <section>
+    <h2 id="never-set"><code>exercises/03_never_set.c</code></h2>
+    <p>This program adds up the items in a cart. One field of one struct <a
+    href="../CONTENT.html#reading">never gets a value</a>. The sanitizers do not say so, and the
+    total is nonsense.</p>
+
+    <p>Follow <code>add_item</code> line by line. Does it set everything? The output should be
+    <code>Total: 60</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/3-chapter-valgrind</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>
