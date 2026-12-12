@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.4 Homework — Unions and typedef · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 6 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Unions and <code>typedef</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions and one repair. Two of them use a tagged union.</p>
+  </section>
+
+  <section>
+    <h2 id="midpoint"><code>exercises/01_midpoint.c</code></h2>
+    <p>Write <code>Point midpoint(Point a, Point b)</code>. Each part of the answer is the
+    average of the two. Halfway between (0, 0) and (4, 10) is (2, 5).</p>
+
+    <p><code>Point</code> is a <a href="../CONTENT.html#typedef"><code>typedef</code></a>, so
+    you do not write <code>struct</code>. The fields are <code>double</code>, so there is no
+    trouble with halves.</p>
+  </section>
+
+  <section>
+    <h2 id="shape-area"><code>exercises/02_shape_area.c</code></h2>
+    <p>Write <code>double shape_area(const struct shape *s)</code>. A shape is either a circle
+    or a rectangle, and <code>kind</code> says which. A circle's area is 3.0 times the radius
+    times the radius. (Real circles need 3.14159. We use 3.0 so the answers are easy to
+    check.)</p>
+
+    <p>Use a <code>switch</code> on <a href="../CONTENT.html#tagging">the tag</a>. Then read
+    only the member that matches.</p>
+  </section>
+
+  <section>
+    <h2 id="add-numbers"><code>exercises/03_add_numbers.c</code></h2>
+    <p>Write <code>double add_numbers(const struct number *list, int count)</code>. Each element
+    holds an <code>int</code> or a <code>double</code>. Add them all up.</p>
+
+    <p>What would happen if you read <code>as.real</code> from an element that holds an
+    <code>int</code>? Check <a href="../CONTENT.html#tagging">the tag</a> every time around the
+    loop.</p>
+  </section>
+
+  <section>
+    <h2 id="stale-tag"><code>exercises/04_stale_tag.c</code></h2>
+    <p>This program stores a number, prints it, then changes the same setting to text and prints
+    it again. The second line comes out as a strange number.</p>
+
+    <p>The bug is in <code>set_text</code>. It breaks the rule from <a
+    href="../CONTENT.html#tagging">this section</a>. Add the missing line. The output should be
+    <code>80</code>, then <code>loud</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/4-chapter-unions-and-typedef</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

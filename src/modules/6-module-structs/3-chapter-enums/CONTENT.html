@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.3 — Enums · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 3 of 4</p>
+    <h1>Enums</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a number should have a name</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#defining-enums">Defining an enum</a></li>
+            <li><a href="#enum-switch">Enums with <code>switch</code></a></li>
+            <li><a href="#why-enums">Why they beat bare integers</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from naming choices to values that can be more than one type</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you passed pointers to structs and reached their fields with
+    <code>-&gt;</code>. Structs give names to the parts of your data. This chapter gives names
+    to the <strong>values</strong>.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a number should have a name</h2>
+    <p>You open some code and see this: <code>if (state == 2)</code>. What is 2? You would have
+    to search the whole program to find out. And if someone writes 3 where they meant 2, nothing
+    looks wrong.</p>
+
+    <p>Now read this: <code>if (state == PAUSED)</code>. No one has to explain it. An <span
+    class="vocab">enum</span> gives names like this to a small set of choices.</p>
+  </section>
+
+  <section class="core-idea">
+    An enum is a type made of a short list of named choices, and each name stands for a whole
+    number.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="defining-enums">Defining an enum</h3>
+    <div class="code" data-file="light.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+enum light { RED, YELLOW, GREEN };
+
+int main(void) {
+    enum light now = GREEN;
+
+    if (now == GREEN) {
+        printf("Go.\n");
+    }
+    printf("%d %d %d\n", RED, YELLOW, GREEN);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror light.c -o light
+<span class="prompt">$</span> ./light
+Go.
+0 1 2</pre>
+    </div>
+
+    <p>C numbers the names for you, starting at 0. You can choose the numbers yourself:
+    <code>enum size { SMALL = 10, MEDIUM, LARGE };</code> makes them 10, 11, and 12. Pick your
+    own numbers only when they mean something outside your program.</p>
+
+    <p>By habit, the names are in capitals, so a reader can spot them.</p>
+
+    <details class="predict">
+      <summary><code>enum day { MON = 1, TUE, WED };</code>. What number is
+      <code>WED</code>?</summary>
+      <ol>
+        <li>The count goes on from 1.</li>
+      </ol>
+    </details>
+
+    <h3 id="enum-switch">Enums with <code>switch</code></h3>
+    <p>An enum and a <code>switch</code> fit together well. There is one case for each name:</p>
+
+    <div class="code" data-file="next.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+enum light { RED, YELLOW, GREEN };
+
+const char *advice(enum light now) {
+    switch (now) {
+    case RED:
+        return "Stop.";
+    case YELLOW:
+        return "Slow down.";
+    case GREEN:
+        return "Go.";
+    }
+    return "Unknown light.";
+}
+
+int main(void) {
+    printf("%s\n", advice(YELLOW));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror next.c -o next
+<span class="prompt">$</span> ./next
+Slow down.</pre>
+    </div>
+
+    <p>Notice that there is no <code>default</code>. That is on purpose. Suppose you add
+    <code>FLASHING</code> to the enum next month and forget this <code>switch</code>. The
+    compiler tells you: "enumeration value 'FLASHING' not handled in switch". With a
+    <code>default</code>, it would stay silent.</p>
+
+    <p>This is also how you print an enum. C does not keep the names when the program runs, so
+    <code>printf</code> can show only the number. A function like <code>advice</code> turns it
+    into words.</p>
+
+    <h3 id="why-enums">Why they beat bare integers</h3>
+    <ul>
+      <li><strong>They explain themselves.</strong> <code>PAUSED</code> says more than
+      <code>2</code>.</li>
+      <li><strong>They live in one place.</strong> Add a choice to the list, and everyone can
+      use it.</li>
+      <li><strong>The compiler can help.</strong> It spots a forgotten <code>case</code>.</li>
+    </ul>
+
+    <p><code>#define PAUSED 2</code> would give you the name too. But it does not tie the
+    choices together, and you have to number them yourself. Use an enum for a set of choices.
+    Use <code>#define</code> for a lone value, such as <code>MAX_NAME</code>.</p>
+
+    <div class="gotcha">
+      <p>An enum is still a number. C lets you write <code>enum light now = 7;</code>, and no
+      one will stop you. If the number came from a file or from a person, check that it is one
+      of your choices.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions that use enums. Use the names everywhere. There should be
+    no bare 0, 1, or 2 in your code for a choice.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/3-chapter-enums</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from naming choices to values that can be more than one type</h2>
+    <p>Your code can now say what it means. A reader sees <code>GREEN</code> and
+    <code>PAUSED</code> where there used to be 2 and 1. And when the list changes, the compiler
+    shows you what to fix.</p>
+
+    <p>Sometimes one value could be one of several <strong>types</strong>: a setting might be a
+    number or some text. Next chapter, <strong>Unions and <code>typedef</code></strong>, shows
+    how to store that, and an enum will say which one it is.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/enum">enumerations</a> page has every rule.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-structs-and-pointers/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

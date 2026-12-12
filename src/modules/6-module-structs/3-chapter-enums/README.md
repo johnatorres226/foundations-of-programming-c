@@ -1,6 +1,6 @@
 # 6.3 — Enums
 
-**Status:** 🚧 Not yet written · **Module 6 — Structs, Enums, Unions** · **Exercises:** 3
+**Status:** ✅ Written · **Module 6 — Structs, Enums, Unions** · **Exercises:** 3
 
 ## Outcome
 

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.1 — Structs · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 1 of 4</p>
+    <h1>Structs</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why some values belong together</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#defining">Defining a struct</a></li>
+            <li><a href="#fields">Setting and reading fields</a></li>
+            <li><a href="#copying">Copying a struct</a></li>
+            <li><a href="#array-of-structs">An array of structs</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one kind of box to boxes you design</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 5 was all about pointers, and it ended with pointers to pointers and
+    <code>const</code>. Until now, every variable has held one number, one letter, or a row of
+    the same kind of thing. This chapter lets you group <strong>different</strong> kinds of
+    things into one.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why some values belong together</h2>
+    <p>A player in a game has a name, a score, and a number of lives. You could keep three
+    separate variables. For ten players, you could keep three arrays and make sure the positions
+    always match. The Module 4 project did that.</p>
+
+    <p>It works until you sort one array and forget the other two. Then Ann has Bo's score.</p>
+
+    <p>A <span class="vocab">struct</span> puts the parts in one box with one name. Move the
+    box, and everything inside moves with it.</p>
+  </section>
+
+  <section class="core-idea">
+    A struct is a type you design yourself, made of named parts that belong together.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="defining">Defining a struct</h3>
+    <p>First you describe the type. Then you can make variables of it.</p>
+
+    <div class="code" data-file="player.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct player {
+    char name[20];
+    int score;
+    int lives;
+};
+
+int main(void) {
+    struct player p = {"Ann", 0, 3};
+
+    printf("%s has %d lives\n", p.name, p.lives);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror player.c -o player
+<span class="prompt">$</span> ./player
+Ann has 3 lives</pre>
+    </div>
+
+    <p>Lines 3 to 7 make no variable. They are a plan, like a blank form. Each part is called a
+    <span class="vocab">field</span> or a member. Line 10 fills in one copy of the form.</p>
+
+    <p>The values in <code>{ }</code> go in the same order as the fields. You can also use
+    names, and then the order does not matter:</p>
+
+    <div class="code" data-file="by_name.c">
+<pre><code>struct player p = {.name = "Ann", .lives = 3};</code></pre>
+    </div>
+
+    <p>Any field you leave out becomes 0. Here <code>score</code> is 0.</p>
+
+    <div class="gotcha">
+      <p>The plan ends with <code>};</code>. Forget that semicolon, and the compiler complains
+      about the line <strong>after</strong> it.</p>
+    </div>
+
+    <h3 id="fields">Setting and reading fields</h3>
+    <p>A dot reaches a field: <code>p.score</code>. After that, it is an ordinary variable. You
+    can read it, change it, print it, or take its address.</p>
+
+    <div class="code" data-file="use_a_field.c">
+<pre><code>p.score = p.score + 10;
+scanf("%d", &amp;p.lives);</code></pre>
+    </div>
+
+    <h3 id="copying">Copying a struct</h3>
+    <p>Arrays cannot be copied with <code>=</code>. Structs can. Every field is copied, even an
+    array inside.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="copy.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct point {
+    int x;
+    int y;
+};
+
+int main(void) {
+    struct point a = {1, 2};
+    struct point b = a;
+
+    b.x = 9;
+    printf("%d %d\n", a.x, b.x);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 9, "vars": {"a.x": "1", "a.y": "2"}, "out": "", "say": "One variable with two parts."},
+  {"line": 10, "vars": {"a.x": "1", "a.y": "2", "b.x": "1", "b.y": "2"}, "out": "", "say": "`b = a` copies every field. Now there are two separate structs.", "ask": {"q": "Line 12 changes b.x. Does a.x change?", "options": [{"text": "No", "correct": true, "why": "`b` is its own copy, as it would be with a plain `int`."}, {"text": "Yes", "correct": false, "why": "That would happen if `b` were a pointer to `a`. It is not."}]}},
+  {"line": 12, "vars": {"a.x": "1", "a.y": "2", "b.x": "9", "b.y": "2"}, "out": "", "say": "Only `b.x` changed."},
+  {"line": 13, "vars": {"a.x": "1", "a.y": "2", "b.x": "9", "b.y": "2"}, "out": "1 9\n", "say": "It prints both."}
+] }
+      </script>
+    </div>
+
+    <p>A function that takes a struct gets a copy too, and a function can return one. So this
+    works the way you would hope:</p>
+
+    <div class="code" data-file="moved.c">
+<pre><code>struct point moved(struct point p, int dx, int dy) {
+    p.x += dx;
+    p.y += dy;
+    return p;
+}</code></pre>
+    </div>
+
+    <div class="gotcha">
+      <p>You cannot compare two structs with <code>==</code>. The compiler refuses. Compare the
+      fields one by one.</p>
+    </div>
+
+    <h3 id="array-of-structs">An array of structs</h3>
+    <p>A struct is a type, so you can have an array of them.</p>
+
+    <div class="code" data-file="team.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct player {
+    char name[20];
+    int score;
+};
+
+int main(void) {
+    struct player team[] = {{"Ann", 40}, {"Bo", 75}, {"Cy", 60}};
+    int best = 0;
+
+    for (int i = 1; i &lt; 3; i++) {
+        if (team[i].score &gt; team[best].score) {
+            best = i;
+        }
+    }
+    printf("%s\n", team[best].name);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror team.c -o team
+<span class="prompt">$</span> ./team
+Bo</pre>
+    </div>
+
+    <p>Read <code>team[i].score</code> from left to right: the team, player <code>i</code>, that
+    player's score. If you sort this array, each name stays with its own score.</p>
+
+    <details class="predict">
+      <summary>How do you write the first <strong>letter</strong> of the second player's
+      name?</summary>
+      <p><code>team[1].name[0]</code>. Player 1, then the name, then its first character.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and one program that use structs. The test file has the
+    same struct plan as your file, so leave the plan as it is.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/1-chapter-structs</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one kind of box to boxes you design</h2>
+    <p>You can now build a type that fits your problem. A program about pets can have a
+    <code>struct pet</code>, and a program about books can have a <code>struct book</code>. Code
+    gets easier to read when its types match the things it is about.</p>
+
+    <p>Copying a small struct is fine. Copying a big one for every call is wasteful, and a copy
+    cannot change the original. Next chapter, <strong>Structs and Pointers</strong>, brings back
+    the arrow.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Structures">Structures
+  lesson</a> runs in your browser. Now that you know pointers, <a
+  href="https://beej.us/guide/bgc/html/split/structs.html">Beej's Guide to C</a> is a friendly
+  second explanation.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../5-module-pointers/5-chapter-pointers-to-pointers/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

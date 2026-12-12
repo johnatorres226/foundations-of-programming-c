@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.3 Homework — Enums · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 6 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Enums</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions with enums. Use the names from the enum and not their numbers.</p>
+  </section>
+
+  <section>
+    <h2 id="is-weekend"><code>exercises/01_is_weekend.c</code></h2>
+    <p>Write <code>int is_weekend(enum day d)</code>. Return <code>1</code> for <code>SAT</code>
+    and <code>SUN</code>, and <code>0</code> for the others.</p>
+
+    <p>You can do this with one line and an <code>||</code>. Or use a <a
+    href="../CONTENT.html#enum-switch"><code>switch</code></a>. Which is easier to read?</p>
+  </section>
+
+  <section>
+    <h2 id="next-light"><code>exercises/02_next_light.c</code></h2>
+    <p>Write <code>enum light next_light(enum light now)</code>. Red goes to green, green goes
+    to yellow, and yellow goes to red.</p>
+
+    <div class="gotcha">
+      <p>Adding 1 does not work here. Look at the order of the names in the enum, and at the
+      order of the lights.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="parse-command"><code>exercises/03_parse_command.c</code></h2>
+    <p>Write <code>enum command parse_command(const char *word)</code>. <code>"go"</code> gives
+    <code>GO</code>, <code>"stop"</code> gives <code>STOP</code>, and <code>"help"</code> gives
+    <code>HELP</code>. Anything else gives <code>UNKNOWN</code>.</p>
+
+    <p>This is the other direction from <a href="../CONTENT.html#enum-switch">printing a
+    name</a>. Programs do it where text comes in, so that the rest of the code can use the enum.
+    A <code>switch</code> cannot compare text. What can?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/3-chapter-enums</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

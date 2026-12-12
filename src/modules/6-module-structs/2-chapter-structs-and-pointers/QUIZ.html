@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.2 Quiz — Structs and Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-enums/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`struct pet *p` points to a pet. How do you read its age?",
+      "options": [
+        {
+          "text": "`p.age`",
+          "correct": false,
+          "why": "A dot needs a struct on the left. `p` is a pointer, so the compiler stops."
+        },
+        {
+          "text": "`p->age`",
+          "correct": true,
+          "why": "Right. Follow the pointer, then pick the field."
+        },
+        {
+          "text": "`*p.age`",
+          "correct": false,
+          "why": "The dot goes first, so C reads this as `*(p.age)`. You would need `(*p).age`."
+        }
+      ]
+    },
+    {
+      "q": "Which function can change the caller's struct?",
+      "options": [
+        {
+          "text": "`void f(struct pet p)`",
+          "correct": false,
+          "why": "It gets a copy. Changes are lost when it ends."
+        },
+        {
+          "text": "`void f(const struct pet *p)`",
+          "correct": false,
+          "why": "It can reach the real one, but `const` forbids changing it."
+        },
+        {
+          "text": "`void f(struct pet *p)`",
+          "correct": true,
+          "why": "Right. It has the address, and no promise to leave it alone."
+        }
+      ]
+    },
+    {
+      "q": "A struct has 50 fields, and a function only prints them. What is the best parameter?",
+      "options": [
+        {
+          "text": "The struct itself, since nothing is changed",
+          "correct": false,
+          "why": "It would work, but every call copies all 50 fields."
+        },
+        {
+          "text": "A `const` pointer to it",
+          "correct": true,
+          "why": "Right. There is no big copy, and the caller knows it is safe."
+        },
+        {
+          "text": "A plain pointer, because `const` is slower",
+          "correct": false,
+          "why": "`const` costs nothing when the program runs. It is a promise that the compiler checks."
+        }
+      ]
+    },
+    {
+      "q": "What happens with `p->score = 1;` when `p` is `NULL`?",
+      "options": [
+        {
+          "text": "The program usually crashes",
+          "correct": true,
+          "why": "Right. The arrow follows the pointer, and there is nothing at the other end."
+        },
+        {
+          "text": "Nothing, because C skips the line",
+          "correct": false,
+          "why": "C never checks for you. It tries to write there."
+        },
+        {
+          "text": "A new struct is made to hold the score",
+          "correct": false,
+          "why": "A pointer does not come with a struct. You have to point it at one."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

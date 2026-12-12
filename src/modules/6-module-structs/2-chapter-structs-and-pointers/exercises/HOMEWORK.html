@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.2 Homework — Structs and Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 6 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: Structs and Pointers</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions that take pointers to structs. Use <code>-&gt;</code> inside them.
+    <code>const</code> on a parameter means that one is only for reading.</p>
+  </section>
+
+  <section>
+    <h2 id="birthday"><code>exercises/01_birthday.c</code></h2>
+    <p>Write <code>void birthday(struct person *p)</code>. Add 1 to the age. If the caller
+    passes <code>NULL</code>, do nothing.</p>
+
+    <p>This is the <a href="../CONTENT.html#arrow">stepper</a>, with one more check.</p>
+  </section>
+
+  <section>
+    <h2 id="transfer"><code>exercises/02_transfer.c</code></h2>
+    <p>Write <code>int transfer(struct account *from, struct account *to, int amount)</code>.
+    Move the money and return <code>1</code>. If <code>from</code> does not have enough, or the
+    amount is not more than 0, change nothing and return <code>0</code>.</p>
+
+    <div class="gotcha">
+      <p>Check everything <strong>before</strong> you change anything. If you take the money
+      first and then find a problem, it is gone.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="same-date"><code>exercises/03_same_date.c</code></h2>
+    <p>Write two functions. <code>same_date</code> returns <code>1</code> if both dates are
+    equal. <code>is_earlier</code> returns <code>1</code> if <code>a</code> comes before
+    <code>b</code>.</p>
+
+    <p><code>==</code> does not work on whole structs, so compare <a
+    href="../CONTENT.html#const-struct">the fields</a>. For <code>is_earlier</code>, look at the
+    year first. When do the month and the day matter?</p>
+  </section>
+
+  <section>
+    <h2 id="find-book"><code>exercises/04_find_book.c</code></h2>
+    <p>Write <code>struct book *find_book(struct book *books, int count, const char
+    *title)</code>. Return a pointer to the book with that title. If there is none, return
+    <code>NULL</code>.</p>
+
+    <p>The test changes the book through your pointer. So return the <a
+    href="../CONTENT.html#value-or-pointer">address</a> of the one in the array, and not of a
+    copy.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/2-chapter-structs-and-pointers</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

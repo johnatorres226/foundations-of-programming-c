@@ -1,6 +1,6 @@
 # 6.4 — Unions and typedef
 
-**Status:** 🚧 Not yet written · **Module 6 — Structs, Enums, Unions** · **Exercises:** 4
+**Status:** ✅ Written · **Module 6 — Structs, Enums, Unions** · **Exercises:** 4
 
 ## Outcome
 
