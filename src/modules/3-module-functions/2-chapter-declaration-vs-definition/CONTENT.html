@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.2 — Declaration vs Definition · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 2 of 4</p>
+    <h1>Declaration vs Definition</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why C reads your file only once</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#order">Why order matters</a></li>
+            <li><a href="#prototypes">Prototypes: declaration and definition</a></li>
+            <li><a href="#implicit-declaration">Reading the "implicit declaration" error</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from telling C about functions to telling it about variables</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you defined functions with parameters and return values, and saw that C
+    hands them copies. Every function sat above the code that used it. This chapter explains
+    why, and how to get around it.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why C reads your file only once</h2>
+    <p>The C compiler reads your file from top to bottom, one time. It does not look ahead. When
+    it meets a name, it must already know what that name is.</p>
+
+    <p>That made sense in the 1970s, when computers had very little memory. It is still the rule
+    today. Once you know it, one of C's most common errors stops being a mystery.</p>
+  </section>
+
+  <section class="core-idea">
+    C must be told about a function before you use it, and a prototype is a short way to tell
+    it.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="order">Why order matters</h3>
+    <div class="code" data-file="too_late.c" data-check="fails">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("%d\n", twice(21));
+    return 0;
+}
+
+int twice(int n) {
+    return n * 2;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror too_late.c -o too_late
+too_late.c:4:20: error: call to undeclared function 'twice'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]</pre>
+    </div>
+
+    <p><code>twice</code> is right there in the file. But on line 4, the compiler has not
+    reached it yet.</p>
+
+    <p>One fix is to move <code>twice</code> above <code>main</code>. That works for small
+    files. It stops working when two functions call each other, because they cannot both come
+    first.</p>
+
+    <h3 id="prototypes">Prototypes: declaration and definition</h3>
+    <p>The other fix is a promise. You tell the compiler the function's name, what it takes, and
+    what it returns. This line is called a <span class="vocab">prototype</span>.</p>
+
+    <div class="code" data-file="promise.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int twice(int n);
+
+int main(void) {
+    printf("%d\n", twice(21));
+    return 0;
+}
+
+int twice(int n) {
+    return n * 2;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror promise.c -o promise
+<span class="prompt">$</span> ./promise
+42</pre>
+    </div>
+
+    <p>Line 3 is a <span class="vocab">declaration</span>. It says "this exists". Lines 10 to 12
+    are the <span class="vocab">definition</span>. It says "here is what it does".</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Declaration</th><th>Definition</th></tr></thead>
+      <tbody>
+          <tr><td>Ends with</td><td><code>;</code></td><td>a block in <code>{ }</code></td></tr>
+          <tr><td>Says</td><td>what goes in and out</td><td>what the steps are</td></tr>
+          <tr><td>How many</td><td>as many as you like</td><td>exactly one</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Many C files list their prototypes at the top, then <code>main</code>, then the rest. A
+    reader sees what the program does before seeing how.</p>
+
+    <details class="predict">
+      <summary>You write the prototype and forget the definition. Which of the four build jobs
+      complains?</summary>
+      <p>Link. The compiler trusts your promise. The linker goes looking for <code>twice</code>,
+      and it is not there.</p>
+    </details>
+
+    <div class="gotcha">
+      <p>The two must match. If the prototype says <code>int</code> and the definition says
+      <code>double</code>, the compiler stops with "conflicting types".</p>
+    </div>
+
+    <p>This is also what <code>#include &lt;stdio.h&gt;</code> is for. That file is full of
+    prototypes, and one of them is for <code>printf</code>.</p>
+
+    <h3 id="implicit-declaration">Reading the "implicit declaration" error</h3>
+    <p>Look at the error again: "call to undeclared function". On Linux, GCC says "implicit
+    declaration of function". They mean the same thing: <strong>you used a name I have not been
+    told about.</strong></p>
+
+    <p>It has three usual causes:</p>
+
+    <ol>
+      <li>The function is further down the file. Add a prototype.</li>
+      <li>You forgot an <code>#include</code>. <code>printf</code> needs
+      <code>&lt;stdio.h&gt;</code>.</li>
+      <li>You spelled the name wrong. C cares about capitals, so <code>Printf</code> is not
+      <code>printf</code>.</li>
+    </ol>
+
+    <p>Very old C let this pass and guessed that the function returned an <code>int</code>. That
+    guess was often wrong, and the program misbehaved later. Today it is an error, which is much
+    kinder.</p>
+
+    <details class="predict">
+      <summary>The compiler says <code>call to undeclared function 'sqrt'</code>. You spelled it
+      right. What is the likely cause?</summary>
+      <p>A missing <code>#include</code>. <code>sqrt</code> is a library function, and its
+      prototype is in <code>&lt;math.h&gt;</code>.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Two of these exercises are files that do not compile yet. Your job is to make the
+    compiler happy without moving the functions around.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=3-module-functions/2-chapter-declaration-vs-definition</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from telling C about functions to telling it about variables</h2>
+    <p>You now know the difference between saying that something exists and saying what it does.
+    That split runs through all of C. In Module 10, prototypes move into files of their own, and
+    many source files share them.</p>
+
+    <p>A prototype makes a function's name known from that line on. Variables have a "known from
+    here to there" too. Next chapter, <strong>Scope and Lifetime</strong>, is about where a
+    variable can be seen and how long it lasts.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/function_declaration">function declaration</a>
+  page is for looking things up.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-writing-functions/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

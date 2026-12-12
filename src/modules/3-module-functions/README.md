@@ -8,7 +8,7 @@
 | **Exercises** | 15 |
 | **Tags** | functions, scope, stack, recursion |
 | **Prerequisites** | Module 2 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,12 @@ Discharges the Module 3 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 3._
+- [Functions lesson](https://www.learn-c.org/en/Functions) (learn-c.org), in 3.1
+- [functions](https://en.cppreference.com/w/c/language/functions) (cppreference.com), in 3.1
+- [function declaration](https://en.cppreference.com/w/c/language/function_declaration) (cppreference.com), in 3.2
+- [scope](https://en.cppreference.com/w/c/language/scope) (cppreference.com), in 3.3
+- [storage and lifetime](https://en.cppreference.com/w/c/language/storage_duration) (cppreference.com), in 3.3
+- [Static lesson](https://www.learn-c.org/en/Static) (learn-c.org), in 3.3
+- [Recursion lesson](https://www.learn-c.org/en/Recursion) (learn-c.org), in 3.4

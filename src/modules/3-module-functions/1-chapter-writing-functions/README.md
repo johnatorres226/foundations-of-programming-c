@@ -1,6 +1,6 @@
 # 3.1 — Writing Your Own Functions
 
-**Status:** 🚧 Not yet written · **Module 3 — Functions & Scope** · **Exercises:** 4
+**Status:** ✅ Written · **Module 3 — Functions & Scope** · **Exercises:** 4
 
 ## Outcome
 

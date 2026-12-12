@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.3 Homework — Scope and Lifetime · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 3 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Scope and Lifetime</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises about who can see a variable and how long it lasts. The second file is
+    broken on purpose, so it says <code>FAIL</code> until you fix it.</p>
+  </section>
+
+  <section>
+    <h2 id="next-id"><code>exercises/01_next_id.c</code></h2>
+    <p>Write <code>int next_id(void)</code>. The first call returns <code>1</code>, the next
+    returns <code>2</code>, and so on. Do not use a global variable.</p>
+
+    <p>Which <a href="../CONTENT.html#static">word</a> makes a local variable keep its
+    value?</p>
+  </section>
+
+  <section>
+    <h2 id="hidden-total"><code>exercises/02_hidden_total.c</code></h2>
+    <p>This program adds 1 to 4 and should print <code>Total: 10</code>. It prints 0. It
+    compiles with no warning at all.</p>
+
+    <p>Find the <a href="../CONTENT.html#shadowing">second box</a> with the same name. The fix
+    is to remove three letters.</p>
+  </section>
+
+  <section>
+    <h2 id="no-globals"><code>exercises/03_no_globals.c</code></h2>
+    <p>Write <code>int add_points(int score, int points)</code>. Return the new score, and never
+    let it go above 100. <code>add_points(95, 10)</code> gives <code>100</code>.</p>
+
+    <p>A global <code>score</code> would make this shorter. Explain to yourself <a
+    href="../CONTENT.html#globals">why that would be worse</a>. The test keeps two players'
+    scores at the same time.</p>
+  </section>
+
+  <section>
+    <h2 id="click-counter"><code>exercises/04_click_counter.c</code></h2>
+    <p>Write three functions that share a counter. <code>void click(void)</code> adds one.
+    <code>int clicks(void)</code> returns the count. <code>void reset_clicks(void)</code> sets
+    it back to 0.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>A <code>static</code> local can be seen by one function only. Three functions need one
+      variable <strong>outside</strong> all of them. Put <code>static</code> in front, so other
+      files cannot touch it.</p>
+    </details>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=3-module-functions/3-chapter-scope-and-lifetime</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 3.2 — Declaration vs Definition
 
-**Status:** 🚧 Not yet written · **Module 3 — Functions & Scope** · **Exercises:** 3
+**Status:** ✅ Written · **Module 3 — Functions & Scope** · **Exercises:** 3
 
 ## Outcome
 

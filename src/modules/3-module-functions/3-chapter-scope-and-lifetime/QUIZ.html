@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.3 Quiz — Scope and Lifetime · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-recursion/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is the difference between scope and lifetime?",
+      "options": [
+        {
+          "text": "Scope is for functions and lifetime is for variables",
+          "correct": false,
+          "why": "Both describe variables. One is about the code, and the other is about time."
+        },
+        {
+          "text": "Scope is where a name can be seen, and lifetime is how long its box exists",
+          "correct": true,
+          "why": "Right. A `static` local shows they can differ: it is seen in one function but lasts for the whole run."
+        },
+        {
+          "text": "They are the same thing, since a variable you cannot see no longer exists",
+          "correct": false,
+          "why": "A `static` local is out of sight between calls, and it is still there with its value."
+        }
+      ]
+    },
+    {
+      "q": "A function has `static int n = 0; n++; return n;`. You call it three times. What does the third call return?",
+      "options": [
+        {
+          "text": "1, because n is set to 0 at the start of each call",
+          "correct": false,
+          "why": "That describes a normal local. `static` sets the value once, before the program starts."
+        },
+        {
+          "text": "0, because static means the value cannot change",
+          "correct": false,
+          "why": "That would be `const`. A `static` variable can change, and it remembers the change."
+        },
+        {
+          "text": "3, because n keeps its value between calls",
+          "correct": true,
+          "why": "Right. There is one box for the whole run, and each call adds one to it."
+        }
+      ]
+    },
+    {
+      "q": "Why are global variables risky?",
+      "options": [
+        {
+          "text": "They use much more memory than local ones",
+          "correct": false,
+          "why": "One `int` is the same size wherever it lives. The trouble is about who can change it."
+        },
+        {
+          "text": "Any function can change them, so a bug could come from anywhere",
+          "correct": true,
+          "why": "Right. To know what a global holds, you may have to read every function in the program."
+        },
+        {
+          "text": "They disappear as soon as main calls another function",
+          "correct": false,
+          "why": "They last for the whole run. Lasting a long time is part of the problem."
+        }
+      ]
+    },
+    {
+      "q": "A loop contains `int total = total_so_far + i;`, and the `total` outside the loop never changes. Why?",
+      "options": [
+        {
+          "text": "The word int made a new variable inside the loop",
+          "correct": true,
+          "why": "Right. The inner `total` hides the outer one. Remove the `int` to use the outer box."
+        },
+        {
+          "text": "Loops are not allowed to change outside variables",
+          "correct": false,
+          "why": "They can, and they often do. Here the loop is changing a different variable."
+        },
+        {
+          "text": "The compiler removed the line because it has no effect",
+          "correct": false,
+          "why": "The line runs. It changes a box that ends at the closing brace."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

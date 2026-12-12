@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.4 — Recursion · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 4 of 4</p>
+    <h1>Recursion</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a function would call itself</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#two-cases">Base case and recursive case</a></li>
+            <li><a href="#call-stack">The call stack</a></li>
+            <li><a href="#no-base-case">When there is no base case</a></li>
+            <li><a href="#or-a-loop">Recursion or a loop?</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from functions to lists of things</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned where a variable can be seen and how long it lasts. You saw that
+    each call to a function gets its own fresh local variables. This chapter puts that to work:
+    a function that calls itself.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a function would call itself</h2>
+    <p>You are in a long line and want to know your place in it. You ask the person in front,
+    "What number are you?" They do not know either, so they ask the person in front of them. At
+    the very front, someone says "I am number 1". Then the answers come back, each person adding
+    one.</p>
+
+    <p>Everyone did the same small job. No one had to count the whole line. That is <span
+    class="vocab">recursion</span>: solving a problem by handing a smaller version of it to the
+    same function.</p>
+
+    <p>Some problems have this shape all the way through. A folder holds folders, which hold
+    folders. Later modules will meet more of them.</p>
+  </section>
+
+  <section class="core-idea">
+    A recursive function solves a small case directly, and hands every other case to itself in a
+    smaller form.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="two-cases">Base case and recursive case</h3>
+    <p>The factorial of 4 is 4 × 3 × 2 × 1. Look closely: after the 4, the rest is the factorial
+    of 3. So:</p>
+
+    <ul>
+      <li>The factorial of 1 is 1. This is the <span class="vocab">base case</span>. It needs no
+      more calls.</li>
+      <li>The factorial of <code>n</code> is <code>n</code> times the factorial of <code>n -
+      1</code>. This is the <span class="vocab">recursive case</span>.</li>
+    </ul>
+
+    <div class="code" data-file="factorial.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int factorial(int n) {
+    if (n &lt;= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    printf("%d\n", factorial(4));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror factorial.c -o factorial
+<span class="prompt">$</span> ./factorial
+24</pre>
+    </div>
+
+    <p>When you write one, ask two questions:</p>
+
+    <ol>
+      <li>What is the smallest case, the one I can answer right away?</li>
+      <li>If someone gave me the answer to a slightly smaller case, how would I finish?</li>
+    </ol>
+
+    <p>Then trust the smaller call. You do not need to follow it all the way down in your
+    head.</p>
+
+    <details class="predict">
+      <summary>Write the two cases for "the sum of the numbers 1 to n".</summary>
+      <p>Base case: the sum up to 0 is 0. Recursive case: the sum up to <code>n</code> is
+      <code>n</code> plus the sum up to <code>n - 1</code>.</p>
+    </details>
+
+    <h3 id="call-stack">The call stack</h3>
+    <p>Where do all those unfinished calls wait? Each call gets its own <span
+    class="vocab">stack frame</span>, a piece of memory for its parameters and locals. Frames
+    pile up like plates. The newest is on top, and it has to finish first. The pile is the <span
+    class="vocab">call stack</span>.</p>
+
+    <p>Here the same function does its work on two lines, so you can watch each answer come
+    back:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="stack.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int factorial(int n) {
+    if (n &lt;= 1) {
+        return 1;
+    }
+    int smaller = factorial(n - 1);
+    return n * smaller;
+}
+
+int main(void) {
+    printf("%d\n", factorial(3));
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"n, 1st call": "3"}, "out": "", "say": "`main` asks for `factorial(3)`. A frame is made, with `n` set to 3."},
+  {"line": 7, "vars": {"n, 1st call": "3"}, "out": "", "say": "3 is more than 1, so this call needs `factorial(2)` first. It stops here and waits.", "trace": false},
+  {"line": 4, "vars": {"n, 1st call": "3", "n, 2nd call": "2"}, "out": "", "say": "A second frame goes on top, with its own `n`. The first `n` is still 3."},
+  {"line": 7, "vars": {"n, 1st call": "3", "n, 2nd call": "2"}, "out": "", "say": "It needs `factorial(1)`. Now two calls are waiting.", "trace": false},
+  {"line": 4, "vars": {"n, 1st call": "3", "n, 2nd call": "2", "n, 3rd call": "1"}, "out": "", "say": "A third frame, with `n` set to 1.", "ask": {"q": "What happens in the third call?", "options": [{"text": "It returns 1 with no more calls", "correct": true, "why": "This is the base case. The pile stops growing here."}, {"text": "It calls factorial(0)", "correct": false, "why": "`n <= 1` is true, so it returns before it reaches line 7."}, {"text": "It returns 3 x 2 x 1 to main", "correct": false, "why": "It knows only its own `n`, which is 1. The calls below it do the multiplying."}]}},
+  {"line": 5, "vars": {"n, 1st call": "3", "n, 2nd call": "2", "n, 3rd call": "1"}, "out": "", "say": "Base case. It returns 1, and its frame comes off the top."},
+  {"line": 7, "vars": {"n, 1st call": "3", "n, 2nd call": "2", "smaller, 2nd call": "1"}, "out": "", "say": "The second call wakes up. Its `smaller` is 1."},
+  {"line": 8, "vars": {"n, 1st call": "3", "n, 2nd call": "2", "smaller, 2nd call": "1"}, "out": "", "say": "It returns 2 × 1, which is 2. Its frame comes off."},
+  {"line": 7, "vars": {"n, 1st call": "3", "smaller, 1st call": "2"}, "out": "", "say": "The first call wakes up. Its `smaller` is 2.", "ask": {"q": "What will the first call return?", "options": [{"text": "6", "correct": true, "why": "3 × 2 is 6, and that goes back to `main`."}, {"text": "2", "correct": false, "why": "2 is what it was given. It still has to multiply by its own `n`, which is 3."}]}},
+  {"line": 8, "vars": {"n, 1st call": "3", "smaller, 1st call": "2"}, "out": "", "say": "It returns 3 × 2."},
+  {"line": 12, "vars": {}, "out": "6\n", "say": "The pile is empty again, and `main` prints 6."}
+] }
+      </script>
+    </div>
+
+    <p>Going down, calls wait. Coming back up, answers are put together.</p>
+
+    <h3 id="no-base-case">When there is no base case</h3>
+    <p>Forget the base case and the calls never stop. Each one adds a frame. The space set aside
+    for the stack is limited, often about 8 megabytes, so it soon runs out. This is a <span
+    class="vocab">stack overflow</span>, and the program crashes.</p>
+
+    <div class="code" data-file="forever.c" data-check="fails">
+<pre><code>int factorial(int n) {
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    return factorial(3);
+}</code></pre>
+    </div>
+
+    <p>On a Mac, the compiler sees that this can never end and refuses to build it. Do not count
+    on that. It catches only the clearest cases.</p>
+
+    <p>A base case that is there but never reached is as bad. <code>if (n == 1)</code> works for
+    3, 2, 1. Call it with 0, and it goes -1, -2, -3, and never hits 1. Write <code>n &lt;=
+    1</code>.</p>
+
+    <div class="gotcha">
+      <p>Every recursive call must move <strong>toward</strong> the base case. Calling
+      <code>factorial(n)</code> from inside <code>factorial(n)</code> never gets any closer.</p>
+    </div>
+
+    <h3 id="or-a-loop">Recursion or a loop?</h3>
+    <p>Anything you can do with recursion, you can do with a loop, and the other way around.
+    Here is factorial as a loop:</p>
+
+    <div class="code" data-file="with_a_loop.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int factorial(int n) {
+    int result = 1;
+
+    for (int i = 2; i &lt;= n; i++) {
+        result = result * i;
+    }
+    return result;
+}
+
+int main(void) {
+    printf("%d\n", factorial(4));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror with_a_loop.c -o with_a_loop
+<span class="prompt">$</span> ./with_a_loop
+24</pre>
+    </div>
+
+    <p>For counting up or down, use the loop. It needs one frame instead of many, and there is
+    nothing to overflow.</p>
+
+    <p>Recursion pays off when a problem splits into <strong>several</strong> smaller ones, like
+    folders inside folders. A loop would have to keep track of everything still to do. The call
+    stack does that for you.</p>
+
+    <details class="predict">
+      <summary>You need to add up 1,000,000 numbers. Loop or recursion?</summary>
+      <p>A loop. Recursion would need a million frames, and that can overflow the stack.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four recursive functions. Loops would pass the tests too, but the point is
+    to practice the two cases, so no loops this time.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=3-module-functions/4-chapter-recursion</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from functions to lists of things</h2>
+    <p>That completes Module 3. You can write functions, declare them, control what they can
+    see, and have them call themselves. You also met the stack. Module 8 comes back to it,
+    because knowing what lives there explains many bugs.</p>
+
+    <p>So far each variable has held one value. Real programs handle hundreds of them: scores,
+    names, days. Module 4 starts with <strong>Arrays</strong>, which hold many values under one
+    name.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Recursion">Recursion
+  lesson</a> runs in your browser.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-scope-and-lifetime/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

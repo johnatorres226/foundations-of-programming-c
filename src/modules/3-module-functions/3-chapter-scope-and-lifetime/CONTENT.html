@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.3 — Scope and Lifetime · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 3 of 4</p>
+    <h1>Scope and Lifetime</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why not every variable should be seen everywhere</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#locals">Local variables and where they end</a></li>
+            <li><a href="#globals">Globals, and why they are risky</a></li>
+            <li><a href="#static"><code>static</code></a></li>
+            <li><a href="#shadowing">Shadowing</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from how long a variable lives to functions that call themselves</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you wrote prototypes, so that C knows about a function before you use it.
+    Names have a place where they begin to count. This chapter asks the same question about
+    variables: where can you see one, and how long does it last?</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why not every variable should be seen everywhere</h2>
+    <p>Imagine a school where every student is called "Sam". Inside one classroom there is no
+    confusion. Across the whole school there would be.</p>
+
+    <p>Programs work the same way. Two functions can both have a variable named <code>i</code>
+    without a fight, because each one can see only its own. Small, private variables are what
+    let you change one function without breaking another.</p>
+  </section>
+
+  <section class="core-idea">
+    Scope is where in the code a variable can be seen, and lifetime is how long it exists while
+    the program runs.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="locals">Local variables and where they end</h3>
+    <p>A variable made inside <code>{ }</code> is <span class="vocab">local</span>. Its <span
+    class="vocab">scope</span> is the part of the code that can see it: from the line that makes
+    it to the closing <code>}</code>.</p>
+
+    <p>Its <span class="vocab">lifetime</span> is how long the box exists. For a local, the box
+    is made when C enters the block and is gone when C leaves.</p>
+
+    <div class="code" data-file="out_of_sight.c" data-check="fails">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    for (int i = 0; i &lt; 3; i++) {
+        int twice = i * 2;
+        printf("%d\n", twice);
+    }
+    printf("%d\n", twice);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror out_of_sight.c -o out_of_sight
+out_of_sight.c:8:20: error: use of undeclared identifier 'twice'</pre>
+    </div>
+
+    <p><code>twice</code> ended at the <code>}</code> on line 7. If you need it later, make it
+    before the loop.</p>
+
+    <h3 id="globals">Globals, and why they are risky</h3>
+    <p>A variable made outside every function is <span class="vocab">global</span>. Every
+    function below it can see it and change it. It lasts for the whole run, and it starts at
+    0.</p>
+
+    <p>That sounds handy, and it causes trouble:</p>
+
+    <div class="code" data-file="who_changed_it.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int count = 0;
+
+void print_stars(int n) {
+    for (count = 0; count &lt; n; count++) {
+        printf("*");
+    }
+    printf("\n");
+}
+
+int main(void) {
+    count = 10;
+    print_stars(3);
+    printf("%d\n", count);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror who_changed_it.c -o who_changed_it
+<span class="prompt">$</span> ./who_changed_it
+***
+3</pre>
+    </div>
+
+    <p><code>main</code> stored 10 and got 3 back. Nothing in <code>print_stars(3)</code> warned
+    you. When any function can change a variable, you have to read all of them to know what it
+    holds.</p>
+
+    <p>So pass values in, and return values out. Keep globals for things that never change.</p>
+
+    <details class="predict">
+      <summary>You make <code>count</code> inside <code>print_stars</code> instead: <code>for
+      (int count = 0; ...)</code>. What does <code>main</code> print now?</summary>
+      <p><code>10</code>. The loop has its own <code>count</code>, and the global one is left
+      alone.</p>
+    </details>
+
+    <h3 id="static"><code>static</code></h3>
+    <p>Sometimes a function needs to remember something between calls. A normal local starts
+    fresh each time. Add <code>static</code> and the box stays.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="ticket.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int next_ticket(void) {
+    static int number = 0;
+    number++;
+    return number;
+}
+
+int main(void) {
+    int first = next_ticket();
+    int second = next_ticket();
+
+    printf("%d %d\n", first, second);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"number": "1"}, "out": "", "say": "First call. `number` was set to 0 once, before the program began. Now it goes up to 1."},
+  {"line": 10, "vars": {"number (static)": "1", "first": "1"}, "out": "", "say": "The function is over, but the box is not gone. It is out of sight, still holding 1.", "ask": {"q": "What will the second call return?", "options": [{"text": "2", "correct": true, "why": "`static` means the box is made once and kept. Line 4 does not set it back to 0."}, {"text": "1", "correct": false, "why": "That would be true for a normal local, which starts over at 0 each time."}]}},
+  {"line": 5, "vars": {"number": "2"}, "out": "", "say": "Second call. The same box goes from 1 to 2."},
+  {"line": 11, "vars": {"number (static)": "2", "first": "1", "second": "2"}, "out": "", "say": "`second` gets 2."},
+  {"line": 13, "vars": {"first": "1", "second": "2"}, "out": "1 2\n", "say": "Two calls, two different answers."}
+] }
+      </script>
+    </div>
+
+    <p>So a <code>static</code> local has a local's scope and a global's lifetime. Only
+    <code>next_ticket</code> can see <code>number</code>, but it lasts for the whole run.</p>
+
+    <div class="gotcha">
+      <p><code>static</code> has a second meaning. On a function or a global, it means "only
+      this file can see it". Module 10 uses that one.</p>
+    </div>
+
+    <h3 id="shadowing">Shadowing</h3>
+    <p>If an inner block makes a variable with the same name as an outer one, the inner one
+    wins. The outer one is still there, but hidden. This is called <span
+    class="vocab">shadowing</span>.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="shadow.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int total = 100;
+
+    for (int i = 1; i &lt;= 2; i++) {
+        int total = 0;
+        total = total + i;
+    }
+    printf("%d\n", total);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"outer total": "100"}, "out": "", "say": "The outer `total` is 100."},
+  {"line": 7, "vars": {"outer total": "100", "inner total": "0"}, "out": "", "say": "The word `int` makes a new box. It happens to have the same name."},
+  {"line": 8, "vars": {"outer total": "100", "inner total": "1"}, "out": "", "say": "The inner one goes up to 1.", "ask": {"q": "The loop ends. What will line 10 print?", "options": [{"text": "100", "correct": true, "why": "Only the inner box changed, and it is gone. The outer one never moved."}, {"text": "3", "correct": false, "why": "That is what the writer wanted. But the `int` on line 7 made a new box on each trip."}]}},
+  {"line": 10, "vars": {"outer total": "100"}, "out": "100\n", "say": "It prints 100. The work in the loop was lost."}
+] }
+      </script>
+    </div>
+
+    <p>C allows this, and the compiler often says nothing. If a total refuses to change, look
+    for an extra <code>int</code> in front of its name.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write two functions that remember, fix one that shadows, and write one that does
+    its job without a global.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=3-module-functions/3-chapter-scope-and-lifetime</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from how long a variable lives to functions that call themselves</h2>
+    <p>You can now say, for any variable, who can see it and when it goes away. Keep both
+    questions in mind. In Module 8, using a box after its lifetime has ended turns out to be one
+    of the worst bugs in C.</p>
+
+    <p>Each call to a function gets its own fresh set of locals. That has a surprising use. Next
+    chapter, <strong>Recursion</strong>, has a function call itself, with a new set of boxes
+    every time.</p>
+  </section>
+
+  <p>Go deeper: cppreference has pages on <a
+  href="https://en.cppreference.com/w/c/language/scope">scope</a> and on <a
+  href="https://en.cppreference.com/w/c/language/storage_duration">storage and lifetime</a>.
+  learn-c.org has a short <a href="https://www.learn-c.org/en/Static">Static lesson</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-declaration-vs-definition/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

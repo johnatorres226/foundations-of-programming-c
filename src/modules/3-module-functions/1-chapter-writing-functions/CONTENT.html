@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.1 — Writing Your Own Functions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 1 of 4</p>
+    <h1>Writing Your Own Functions</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why programs are built from small pieces</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#define-and-call">Defining and calling a function</a></li>
+            <li><a href="#parameters">Parameters</a></li>
+            <li><a href="#return">Returning a value</a></li>
+            <li><a href="#by-value">C passes a copy</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from writing functions to putting them in order</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 2 gave you every tool for deciding what runs: <code>if</code>,
+    <code>switch</code>, three kinds of loop, <code>break</code>, and <code>continue</code>. All
+    of it has lived inside <code>main</code>, or inside a function someone else set up. Now you
+    write whole functions yourself.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why programs are built from small pieces</h2>
+    <p>Think of a recipe that says "make the sauce" in four places. It does not print the sauce
+    steps four times. It writes them once, gives them a name, and points to that name.</p>
+
+    <p>A <span class="vocab">function</span> does the same for code. You write some steps once
+    and name them. Then you use the name wherever you need the steps. If there is a mistake, you
+    fix it in one place.</p>
+
+    <p>Functions also let you think about one small problem at a time. That matters more than
+    saving typing.</p>
+  </section>
+
+  <section class="core-idea">
+    A function is a named piece of code that takes values in, does one job, and can hand a value
+    back.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="define-and-call">Defining and calling a function</h3>
+    <p>To <span class="vocab">define</span> a function is to write it. To <span
+    class="vocab">call</span> it is to use it.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="greet.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void greet(void) {
+    printf("Hello!\n");
+}
+
+int main(void) {
+    greet();
+    greet();
+    printf("Bye.\n");
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 7, "vars": {}, "out": "", "say": "The program starts at `main`, even though `greet` is higher up in the file."},
+  {"line": 8, "vars": {}, "out": "", "say": "This is a call. C leaves `main` and jumps into `greet`.", "trace": false},
+  {"line": 4, "vars": {}, "out": "Hello!\n", "say": "The steps inside `greet` run.", "ask": {"q": "Where does C go when greet ends?", "options": [{"text": "Back to line 9, after the call", "correct": true, "why": "C remembers where it left, and carries on from there."}, {"text": "To the end of the program", "correct": false, "why": "Only `main` ending does that. A function hands control back to whoever called it."}, {"text": "To the top of main", "correct": false, "why": "It picks up where it left off. It does not start again."}]}},
+  {"line": 9, "vars": {}, "out": "Hello!\n", "say": "A second call. The same steps run again.", "trace": false},
+  {"line": 4, "vars": {}, "out": "Hello!\nHello!\n", "say": "One definition, used twice."},
+  {"line": 10, "vars": {}, "out": "Hello!\nHello!\nBye.\n", "say": "C comes back and finishes `main`."}
+] }
+      </script>
+    </div>
+
+    <p><code>void</code> in front means "hands nothing back". <code>(void)</code> means "takes
+    nothing in".</p>
+
+    <h3 id="parameters">Parameters</h3>
+    <p>A function that always does the same thing is not very useful. A <span
+    class="vocab">parameter</span> lets the caller send in a value.</p>
+
+    <div class="code" data-file="row.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void print_row(int width) {
+    for (int i = 0; i &lt; width; i++) {
+        printf("*");
+    }
+    printf("\n");
+}
+
+int main(void) {
+    print_row(3);
+    print_row(6);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror row.c -o row
+<span class="prompt">$</span> ./row
+***
+******</pre>
+    </div>
+
+    <p><code>width</code> is the parameter. The value you send, such as 3, is called the <span
+    class="vocab">argument</span>. Each call gets its own <code>width</code>.</p>
+
+    <p>A function can have several parameters. Separate them with commas, and give each one its
+    own type: <code>int area(int width, int height)</code>.</p>
+
+    <div class="gotcha">
+      <p>C matches arguments by position, not by name. <code>area(2, 5)</code> puts 2 in the
+      first parameter and 5 in the second.</p>
+    </div>
+
+    <h3 id="return">Returning a value</h3>
+    <p><code>return</code> hands a value back to the caller. The type in front of the name says
+    what kind.</p>
+
+    <div class="code" data-file="area.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int area(int width, int height) {
+    return width * height;
+}
+
+int main(void) {
+    int room = area(4, 5);
+    int hall = area(2, 9);
+
+    printf("%d\n", room + hall);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror area.c -o area
+<span class="prompt">$</span> ./area
+38</pre>
+    </div>
+
+    <p>Think of <code>area(4, 5)</code> as turning into the number 20. You can store it, print
+    it, or use it in a sum.</p>
+
+    <p><code>return</code> also ends the function at once. Nothing after it runs.</p>
+
+    <div class="gotcha">
+      <p>Printing and returning are different. <code>printf</code> shows a value to a person.
+      <code>return</code> gives a value to your program. A function that prints an answer has
+      not given you anything to add up.</p>
+    </div>
+
+    <details class="predict">
+      <summary>You call <code>area(4, 5);</code> and do nothing with the result. What
+      happens?</summary>
+      <p>C works out 20 and throws it away. Nothing is printed and nothing is stored.</p>
+    </details>
+
+    <h3 id="by-value">C passes a copy</h3>
+    <p>What if a function changes its parameter? Does the caller's variable change?</p>
+
+    <div class="stepper">
+      <div class="code" data-file="copy.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void add_ten(int n) {
+    n = n + 10;
+}
+
+int main(void) {
+    int score = 5;
+
+    add_ten(score);
+    printf("%d\n", score);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 8, "vars": {"score": "5"}, "out": "", "say": "`main` has a box called `score` with 5 in it."},
+  {"line": 3, "vars": {"score in main": "5", "n in add_ten": "5"}, "out": "", "say": "The call makes a new box, `n`, and copies the 5 into it.", "ask": {"q": "add_ten will change n to 15. What will score be?", "options": [{"text": "5", "correct": true, "why": "`n` is a separate box that held a copy. `score` was never touched."}, {"text": "15", "correct": false, "why": "It would be if they were the same box. They are not. C copied the value, not the box."}]}},
+  {"line": 4, "vars": {"score in main": "5", "n in add_ten": "15"}, "out": "", "say": "`n` is 15. Look at `score`."},
+  {"line": 11, "vars": {"score": "5"}, "out": "5\n", "say": "`add_ten` is over and its box is gone. `score` still holds 5."}
+] }
+      </script>
+    </div>
+
+    <p>This is called <span class="vocab">pass by value</span>. A function gets copies, so it
+    cannot change your variables by accident. If you want the new number, return it and store
+    it:</p>
+
+    <div class="code" data-file="keep_the_answer.c">
+<pre><code>score = add_ten(score);</code></pre>
+    </div>
+
+    <p>Sometimes you do want a function to change your variable. Module 5 shows how.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four exercises. In one of them, a function calls another function you
+    wrote.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=3-module-functions/1-chapter-writing-functions</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from writing functions to putting them in order</h2>
+    <p>You can now break a big job into small named pieces. Each piece takes values in, does one
+    thing, and hands back an answer. Good C programs are mostly short functions calling other
+    short functions.</p>
+
+    <p>Every example here put the function above <code>main</code>. What if you put it below?
+    Next chapter, <strong>Declaration vs Definition</strong>, answers that, and explains an
+    error you are sure to meet.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Functions">Functions
+  lesson</a> runs in your browser. cppreference's <a
+  href="https://en.cppreference.com/w/c/language/functions">functions</a> page is for looking
+  things up.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../2-module-control-flow/4-chapter-choosing-many-paths/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

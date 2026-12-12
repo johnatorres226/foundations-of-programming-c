@@ -1,6 +1,6 @@
 # 3.3 — Scope and Lifetime
 
-**Status:** 🚧 Not yet written · **Module 3 — Functions & Scope** · **Exercises:** 4
+**Status:** ✅ Written · **Module 3 — Functions & Scope** · **Exercises:** 4
 
 ## Outcome
 
