@@ -1,6 +1,6 @@
 # 14.1 — Bit Manipulation
 
-**Status:** 🚧 Not yet written · **Module 14 — Advanced** · **Exercises:** 5
+**Status:** ✅ Written · **Module 14 — Advanced** · **Exercises:** 5
 
 ## Outcome
 

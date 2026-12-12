@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.2 Quiz — Function Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 2 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-undefined-behavior/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does `int (*f)(int);` declare?",
+      "options": [
+        {
+          "text": "A function that returns a pointer to an `int`",
+          "correct": false,
+          "why": "That would be `int *f(int);`, without the brackets."
+        },
+        {
+          "text": "A pointer to a function",
+          "correct": true,
+          "why": "Right. Read it from the name outward."
+        },
+        {
+          "text": "A pointer to an `int`, multiplied by an `int`",
+          "correct": false,
+          "why": "Nothing is calculated here."
+        }
+      ]
+    },
+    {
+      "q": "`op = add;` and `op = add();`. What is the difference?",
+      "options": [
+        {
+          "text": "Only the second one calls `add`",
+          "correct": true,
+          "why": "Right. Brackets mean \"run it now\"."
+        },
+        {
+          "text": "There is none",
+          "correct": false,
+          "why": "Without the brackets, nothing is called."
+        },
+        {
+          "text": "The first one does not compile, for want of brackets",
+          "correct": false,
+          "why": "It is the usual way to set a function pointer."
+        }
+      ]
+    },
+    {
+      "q": "What is a callback?",
+      "options": [
+        {
+          "text": "A function that calls itself",
+          "correct": false,
+          "why": "That is recursion."
+        },
+        {
+          "text": "A function that always returns to the place where it was called from",
+          "correct": false,
+          "why": "Every function does that."
+        },
+        {
+          "text": "A function you pass to another one, so that it can call it",
+          "correct": true,
+          "why": "Right. `qsort` calls yours for each comparison."
+        }
+      ]
+    },
+    {
+      "q": "When is a dispatch table better than a `switch`?",
+      "options": [
+        {
+          "text": "Always, because it is faster",
+          "correct": false,
+          "why": "The speed is about the same. It is about how easily the code grows."
+        },
+        {
+          "text": "When new commands are added often",
+          "correct": true,
+          "why": "Right. One new function, and one new line."
+        },
+        {
+          "text": "When there are only two cases",
+          "correct": false,
+          "why": "Then an `if` is clearer than either."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.1 Homework — Bit Manipulation · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 14 · Chapter 1 of 5 · Homework</p>
+    <h1>Homework: Bit Manipulation</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Five functions on <code>unsigned int</code>. Each one fits in a few lines.</p>
+  </section>
+
+  <section>
+    <h2 id="bit-tools"><code>exercises/01_bit_tools.c</code></h2>
+    <p>Write <code>bit_on</code>, <code>bit_off</code>, <code>bit_flip</code>, and
+    <code>bit_is_on</code>. Each takes a number and the place of a bit, from 0 to 31. The first
+    three return the changed number. <code>bit_is_on</code> returns <code>1</code> or
+    <code>0</code>.</p>
+
+    <p>Make the mask with <code>1u &lt;&lt; n</code>. The <a
+    href="../CONTENT.html#flags">table</a> does the rest.</p>
+  </section>
+
+  <section>
+    <h2 id="count-bits"><code>exercises/02_count_bits.c</code></h2>
+    <p>Write <code>int count_bits(unsigned int x)</code>. For 13, the answer is 3.</p>
+
+    <p>Look at the last bit with <code>x &amp; 1u</code>, and then <a
+    href="../CONTENT.html#shifting">shift</a> everything one place to the right. When can you
+    stop?</p>
+  </section>
+
+  <section>
+    <h2 id="to-binary"><code>exercises/03_to_binary.c</code></h2>
+    <p>Write <code>void to_binary(unsigned int x, char *out)</code>. Fill <code>out</code> with
+    eight characters, <code>'0'</code> or <code>'1'</code>, and then the marker.
+    <code>out</code> has room for 9. The highest of the eight, bit 7, comes first.</p>
+
+    <p>For 13, the text is <code>00001101</code>. You can use it to look at your own bits in the
+    other exercises.</p>
+  </section>
+
+  <section>
+    <h2 id="color"><code>exercises/04_color.c</code></h2>
+    <p>A color on a screen is red, green, and blue, each from 0 to 255. Write <code>unsigned int
+    pack_color(unsigned int r, unsigned int g, unsigned int b)</code>. Red goes in bits 16 to
+    23, green in 8 to 15, and blue in 0 to 7.</p>
+
+    <p>Then write <code>red_of</code>, <code>green_of</code>, and <code>blue_of</code>, which
+    get one back. Shift it down, and keep the last eight bits with <a
+    href="../CONTENT.html#shifting">a mask</a> of <code>0xFF</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="days"><code>exercises/05_days.c</code></h2>
+    <p>Each day of the week is a bit: Monday is bit 0, and Sunday is bit 6. <code>struct</code>
+    and arrays are not needed here. One number holds the whole week.</p>
+
+    <p>Write <code>unsigned int both_free(unsigned int a, unsigned int b)</code>. It returns the
+    days on which both people are free. Then write <code>int first_day(unsigned int
+    days)</code>. It returns the place of the lowest bit that is on, or <code>-1</code> if there
+    is none. Which <a href="../CONTENT.html#operators">operator</a> does the first one need?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/1-chapter-bit-manipulation</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

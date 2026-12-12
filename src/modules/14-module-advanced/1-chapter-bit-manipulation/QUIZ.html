@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.1 Quiz — Bit Manipulation · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 1 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-function-pointers/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is binary 1010 in our usual numbers?",
+      "options": [
+        {
+          "text": "5",
+          "correct": false,
+          "why": "That is 0101. Check the places again: 8, 4, 2, 1."
+        },
+        {
+          "text": "10",
+          "correct": true,
+          "why": "Right. 8 + 2."
+        },
+        {
+          "text": "1010",
+          "correct": false,
+          "why": "Each place is worth two times the one to its right, and not ten times."
+        }
+      ]
+    },
+    {
+      "q": "Which line switches bit 3 off and leaves the others alone?",
+      "options": [
+        {
+          "text": "`x &= 1u << 3;`",
+          "correct": false,
+          "why": "That keeps only bit 3, and clears all the others."
+        },
+        {
+          "text": "`x ^= 1u << 3;`",
+          "correct": false,
+          "why": "That flips it. If it was off, it is on now."
+        },
+        {
+          "text": "`x &= ~(1u << 3);`",
+          "correct": true,
+          "why": "Right. The mask has every bit on, except bit 3."
+        }
+      ]
+    },
+    {
+      "q": "What is `6 & 3`?",
+      "options": [
+        {
+          "text": "2",
+          "correct": true,
+          "why": "Right. 110 and 011 share only the middle bit."
+        },
+        {
+          "text": "1",
+          "correct": false,
+          "why": "That is what `6 && 3` gives."
+        },
+        {
+          "text": "7",
+          "correct": false,
+          "why": "That is `6 | 3`."
+        }
+      ]
+    },
+    {
+      "q": "Why does `if (x & 1 == 0)` not do what it seems to?",
+      "options": [
+        {
+          "text": "`&` works only in an assignment",
+          "correct": false,
+          "why": "It works in any expression."
+        },
+        {
+          "text": "`==` goes first, so it means `x & (1 == 0)`",
+          "correct": true,
+          "why": "Right. Put brackets around `x & 1`."
+        },
+        {
+          "text": "`1` should be `1u`",
+          "correct": false,
+          "why": "That is a good habit, but it is not the trouble here."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

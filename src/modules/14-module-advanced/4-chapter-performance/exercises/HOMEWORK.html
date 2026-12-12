@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.4 Homework — Performance · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 14 · Chapter 4 of 5 · Homework</p>
+    <h1>Homework: Performance</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises. Before the third one, guess where the time goes. Then look.</p>
+  </section>
+
+  <section>
+    <h2 id="memory-order"><code>exercises/01_memory_order.c</code></h2>
+    <p>Write <code>void visit_grid(int rows, int cols, void (*visit)(int row, int col))</code>.
+    Call <code>visit</code> once for every cell, in the order in which a 2D array <a
+    href="../CONTENT.html#locality">lies in memory</a>.</p>
+
+    <p>The test checks the order. Which of the two loops is the outer one?</p>
+  </section>
+
+  <section>
+    <h2 id="hottest"><code>exercises/02_hottest.c</code></h2>
+    <p>Write <code>int hottest(const int *samples, int count)</code>. <code>samples[i]</code> is
+    how often the profiler found the program in function <code>i</code>. Return the index of the
+    one with the most.</p>
+
+    <p>Then write <code>double time_after(double seconds, double percent, double
+    speedup)</code>. A function takes <code>percent</code> of the program's
+    <code>seconds</code>, and you make it <code>speedup</code> times faster. Return how long the
+    program takes now. Work out the <a href="../CONTENT.html#profiler">example</a> with
+    <code>parse</code> by hand first.</p>
+  </section>
+
+  <section>
+    <h2 id="work-once"><code>exercises/03_work_once.c</code></h2>
+    <p><code>average</code> is slow. It is called for every element, and it gives the same
+    answer each time. The program counts the calls. Change <code>count_above</code>, so that the
+    work is done <a href="../CONTENT.html#profiler">once</a>.</p>
+
+    <p>The output should be <code>above average: 2</code>, and then <code>slow work:
+    1</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="find-sorted"><code>exercises/04_find_sorted.c</code></h2>
+    <p>Write <code>int find_sorted(int count, int (*look)(int index), int value)</code>. The
+    array is sorted, smallest first. You cannot see it. You can only call <code>look(i)</code>,
+    which returns element <code>i</code>. Return the index of <code>value</code>, or
+    <code>-1</code>.</p>
+
+    <p>The test allows you 11 looks for 1000 elements. Look in the middle, and throw away half
+    each time. In chapter 14.3, you learned how to find the <a
+    href="../../3-chapter-undefined-behavior/CONTENT.html#numbers">middle</a>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/4-chapter-performance</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

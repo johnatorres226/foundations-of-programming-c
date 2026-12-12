@@ -1,6 +1,6 @@
 # 14.3 — Undefined Behavior in Depth
 
-**Status:** 🚧 Not yet written · **Module 14 — Advanced** · **Exercises:** 4
+**Status:** ✅ Written · **Module 14 — Advanced** · **Exercises:** 4
 
 ## Outcome
 

@@ -8,7 +8,7 @@
 | **Exercises** | 17 |
 | **Tags** | bits, function-pointers, ub, performance |
 | **Prerequisites** | Module 13 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -31,6 +31,13 @@ Discharges the Module 14 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 14._
+- [arithmetic operators](https://en.cppreference.com/w/c/language/operator_arithmetic) (cppreference.com), in 14.1
+- [qsort](https://en.cppreference.com/w/c/algorithm/qsort) (cppreference.com), in 14.2
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/pointers-iii-pointers-to-pointers-and-more.html) (beej.us), in 14.2
+- [undefined behavior](https://en.cppreference.com/w/c/language/behavior) (cppreference.com), in 14.3
+- [clock](https://en.cppreference.com/w/c/chrono/clock) (cppreference.com), in 14.4
+- [Rust book](https://doc.rust-lang.org/book/) (doc.rust-lang.org), in 14.5
+- [LearnCpp.com](https://www.learncpp.com/) (learncpp.com), in 14.5
+- [Beej's other guides](https://beej.us/guide/) (beej.us), in 14.5

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.3 — Undefined Behavior in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 3 of 5</p>
+    <h1>Undefined Behavior in Depth</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why your working program may be broken</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#kinds">The main kinds of undefined behavior</a></li>
+            <li><a href="#numbers">Signed overflow and bad shifts</a></li>
+            <li><a href="#optimizer">What the optimizer assumes</a></li>
+            <li><a href="#defend">Defending your code</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from what the compiler may do to how fast it goes</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you stored functions in variables and picked them from a table. The compiler
+    trusted you to get their types right. In chapter 8.4, you saw that it trusts you with memory
+    too. This chapter looks at everything else it takes on trust.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why your working program may be broken</h2>
+    <p>In Module 8, undefined behavior was about memory. But the list of rules is longer. Some
+    are about numbers. Some are about types, and some are about the order of work. You can break
+    one without any pointer in sight.</p>
+
+    <p>People who have written C for twenty years still get these wrong. So do not try to learn
+    the whole list. Learn the kinds, learn what the compiler makes of them, and pick up a few
+    habits that keep you away from all of it.</p>
+  </section>
+
+  <section class="core-idea">
+    The compiler assumes that your program never has undefined behavior, and it builds
+    everything else on that.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="kinds">The main kinds of undefined behavior</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Kind</th><th>Example</th></tr></thead>
+      <tbody>
+          <tr><td><strong>Memory</strong></td><td>a bad index, use after <code>free</code>, following <code>NULL</code></td></tr>
+          <tr><td><strong>No value yet</strong></td><td>reading a variable before you set it</td></tr>
+          <tr><td><strong>Numbers</strong></td><td>a signed sum that is too big, dividing by 0</td></tr>
+          <tr><td><strong>Shifts</strong></td><td><code>1 &lt;&lt; 32</code>, or shifting by a negative number</td></tr>
+          <tr><td><strong>Types</strong></td><td>reading a <code>float</code> through an <code>int *</code></td></tr>
+          <tr><td><strong>Order</strong></td><td><code>i = i++ + 1</code>, changing one variable twice in one expression</td></tr>
+          <tr><td><strong>Threads</strong></td><td>a data race</td></tr>
+          <tr><td><strong>Missing <code>return</code></strong></td><td>using the result of a function that did not return one</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>There are two milder cousins, and it helps to know their names:</p>
+
+    <ul>
+      <li><strong>Unspecified:</strong> several things may happen, and all are sensible. In
+      <code>f() + g()</code>, either one may be called first.</li>
+      <li><strong>Implementation-defined:</strong> your compiler picks, and tells you in its
+      manual. The size of an <code>int</code> is one of these.</li>
+    </ul>
+
+    <p>Those two make a program behave differently. Only <strong>undefined</strong> takes away
+    every promise.</p>
+
+    <h3 id="numbers">Signed overflow and bad shifts</h3>
+    <p>Unsigned numbers wrap around, always. That is a rule. <strong>Signed</strong> numbers
+    must not go past their end.</p>
+
+    <p>So you cannot check afterwards:</p>
+
+    <div class="code" data-file="too_late.c">
+<pre><code>int sum = a + b;
+if (sum &lt; a) {        /* too late: it has happened already */
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Check <strong>before</strong> you add, with a sum that cannot overflow itself:</p>
+
+    <div class="code" data-file="in_time.c">
+<pre><code>if (b &gt; 0 &amp;&amp; a &gt; INT_MAX - b) {
+    return 0;
+}
+if (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) {
+    return 0;
+}
+sum = a + b;</code></pre>
+    </div>
+
+    <p><code>INT_MAX</code> and <code>INT_MIN</code> come from
+    <code>&lt;limits.h&gt;</code>.</p>
+
+    <p>Here is a famous one. To find the middle of two places, people write <code>(low + high) /
+    2</code>. With very large arrays, <code>low + high</code> is too big. This bug sat in many
+    well-known libraries for years. The cure is <code>low + (high - low) / 2</code>.</p>
+
+    <details class="predict">
+      <summary><code>unsigned int a = 0; a = a - 1;</code>. Is that undefined?</summary>
+      <p>No. It wraps around to the largest <code>unsigned int</code>, 4294967295. It is
+      allowed. It may still not be what you wanted.</p>
+    </details>
+
+    <h3 id="optimizer">What the optimizer assumes</h3>
+    <p>Here is a program in which the answer depends on how you build it:</p>
+
+    <div class="code" data-file="grows.c" data-check="varies">
+<pre><code>#include &lt;limits.h&gt;
+#include &lt;stdio.h&gt;
+
+static int grows(int x) {
+    return x + 1 &gt; x;
+}
+
+int main(void) {
+    volatile int big = INT_MAX;
+
+    printf("%d\n", grows(big));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -O0 grows.c -o grows &amp;&amp; ./grows
+0
+<span class="prompt">$</span> cc -std=c17 -O2 grows.c -o grows &amp;&amp; ./grows
+1</pre>
+    </div>
+
+    <p>(<code>volatile</code> keeps the compiler from working out the answer while it
+    builds.)</p>
+
+    <p>Without optimizing, the sum wraps around, and the answer is 0. With <code>-O2</code>, the
+    compiler thinks: "<code>x + 1</code> is always more than <code>x</code>, because overflow
+    never happens. So the answer is always 1." It removes the whole calculation.</p>
+
+    <p>Both are <strong>right</strong>, as far as the rules of C go. The program broke them
+    first.</p>
+
+    <p>The same thinking removed the <code>NULL</code> check in chapter 8.4. And it can reach
+    <strong>backwards</strong>. If a later line is undefined, the compiler may assume that your
+    program never gets there, and change the lines before it.</p>
+
+    <p>Why do they do this? Not to annoy you. In a loop with <code>i + 1</code>, the compiler
+    may skip a check on every trip, because overflow "cannot happen". Millions of programs run
+    faster for it.</p>
+
+    <h3 id="defend">Defending your code</h3>
+    <ol>
+      <li><strong>Turn on the warnings.</strong> <code>-Wall -Wextra -Werror</code>,
+      always.</li>
+      <li><strong>Test with the sanitizers.</strong> <code>-fsanitize=address,undefined</code>
+      sees most of the list, if your tests go there.</li>
+      <li><strong>Build with <code>-O2</code> as well,</strong> and run the tests again. If the
+      answers differ, suspect undefined behavior first.</li>
+      <li><strong>Give every variable a value</strong> when you make it.</li>
+      <li><strong>Use <code>unsigned</code> for bits,</strong> and signed numbers for
+      counting.</li>
+      <li><strong>Check before, and not after.</strong> Is the index good? Will the sum
+      fit?</li>
+      <li><strong>One change in each line.</strong> <code>a[i] = i++;</code> saves you one line,
+      and may cost you a day.</li>
+    </ol>
+
+    <p>To look at the bytes of a <code>float</code>, do not use a pointer of another type. Copy
+    them:</p>
+
+    <div class="code" data-file="look_at_bits.c">
+<pre><code>float f = 1.0f;
+uint32_t bits = 0;
+
+memcpy(&amp;bits, &amp;f, sizeof(bits));</code></pre>
+    </div>
+
+    <p>That is allowed, and compilers know the trick. It costs no time.</p>
+
+    <details class="predict">
+      <summary>A test passes with <code>-O0</code> and fails with <code>-O2</code>. Your friend
+      wants to ship the <code>-O0</code> version. What do you say?</summary>
+      <p>The bug is in both. <code>-O0</code> hides it today. Find it with the sanitizers
+      first.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Three functions that check in time, and one repair. The tests use the largest and
+    smallest numbers there are.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/3-chapter-undefined-behavior</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from what the compiler may do to how fast it goes</h2>
+    <p>You know the kinds of undefined behavior, why compilers count on its absence, and seven
+    habits that keep you safe. If you remember only one, take the sixth: check before, and not
+    after.</p>
+
+    <p>The compiler does all of this for speed. How much speed is there to gain, and where? Next
+    chapter, <strong>Performance</strong>, finds out, by measuring.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/behavior">undefined behavior</a> page shows
+  more of these surprises.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-function-pointers/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

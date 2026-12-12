@@ -1,6 +1,6 @@
 # 14.5 — Where to Go Next
 
-**Status:** 🚧 Not yet written · **Module 14 — Advanced** · **Exercises:** 0
+**Status:** ✅ Written · **Module 14 — Advanced** · **Exercises:** 0
 
 ## Outcome
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.5 Quiz — Where to Go Next · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 5 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C5+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does knowing C give you for other languages?",
+      "options": [
+        {
+          "text": "Nothing, because they are all different",
+          "correct": false,
+          "why": "They differ on the surface. Underneath, they use the same memory and the same CPU."
+        },
+        {
+          "text": "You know what they do underneath",
+          "correct": true,
+          "why": "Right. Stack, heap, and pointers are in there somewhere."
+        },
+        {
+          "text": "You do not need other languages anymore",
+          "correct": false,
+          "why": "Different jobs call for different tools."
+        }
+      ]
+    },
+    {
+      "q": "You want to program a small board that waters your plants. Which road is that?",
+      "options": [
+        {
+          "text": "Embedded",
+          "correct": true,
+          "why": "Right. A small computer inside a thing, and C is its main language."
+        },
+        {
+          "text": "Systems",
+          "correct": false,
+          "why": "That is about operating systems, databases, and servers."
+        },
+        {
+          "text": "C++ for large programs",
+          "correct": false,
+          "why": "It can be used here, but this program will be tiny."
+        }
+      ]
+    },
+    {
+      "q": "What does Rust's compiler check that C's does not?",
+      "options": [
+        {
+          "text": "Whether your program gives the right answer",
+          "correct": false,
+          "why": "No compiler can know what you meant."
+        },
+        {
+          "text": "Whether your code runs fast",
+          "correct": false,
+          "why": "For that, you still have to measure."
+        },
+        {
+          "text": "Who owns memory, and whether a pointer is still good",
+          "correct": true,
+          "why": "Right. Those are the rules you kept in your head in Module 7."
+        }
+      ]
+    },
+    {
+      "q": "What will teach you the most now?",
+      "options": [
+        {
+          "text": "Reading about all four roads before you begin",
+          "correct": false,
+          "why": "You could read for years. The real questions come when you build."
+        },
+        {
+          "text": "Building one small program, and finishing it",
+          "correct": true,
+          "why": "Right. Pick something that you or a friend would really use."
+        },
+        {
+          "text": "Learning C by heart",
+          "correct": false,
+          "why": "Nobody knows it all by heart. Looking things up is part of the job."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

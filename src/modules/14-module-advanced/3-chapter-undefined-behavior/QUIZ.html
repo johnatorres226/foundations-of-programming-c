@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.3 Quiz — Undefined Behavior in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 3 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-performance/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Which of these is undefined behavior?",
+      "options": [
+        {
+          "text": "An `unsigned int` that goes below 0",
+          "correct": false,
+          "why": "It wraps around to the top. That is a rule."
+        },
+        {
+          "text": "An `int` that goes above `INT_MAX`",
+          "correct": true,
+          "why": "Right. For signed numbers, C makes no promise."
+        },
+        {
+          "text": "Calling `f()` before `g()` in `f() + g()`",
+          "correct": false,
+          "why": "That is unspecified. Either order is fine."
+        }
+      ]
+    },
+    {
+      "q": "Why does the optimizer assume that overflow never happens?",
+      "options": [
+        {
+          "text": "It can then leave out checks, and make the program faster",
+          "correct": true,
+          "why": "Right. It trusts you to keep the rules."
+        },
+        {
+          "text": "It has tested your program for overflow",
+          "correct": false,
+          "why": "It never runs your program."
+        },
+        {
+          "text": "Because computers cannot overflow",
+          "correct": false,
+          "why": "They can, and they usually wrap around. C's rules do not let you rely on that."
+        }
+      ]
+    },
+    {
+      "q": "Where does a check for overflow belong?",
+      "options": [
+        {
+          "text": "After the sum, by looking at the result",
+          "correct": false,
+          "why": "By then, the rule is broken. The compiler may remove your check."
+        },
+        {
+          "text": "Nowhere, since the sanitizer takes care of it",
+          "correct": false,
+          "why": "It helps while you test. It is not there when others run your program."
+        },
+        {
+          "text": "Before the sum, with a calculation that cannot overflow",
+          "correct": true,
+          "why": "Right. For example, `a > INT_MAX - b`."
+        }
+      ]
+    },
+    {
+      "q": "Your program works with `-O0` and fails with `-O2`. What is the most likely reason?",
+      "options": [
+        {
+          "text": "A bug in the optimizer",
+          "correct": false,
+          "why": "They exist, and they are very rare."
+        },
+        {
+          "text": "Undefined behavior in your code",
+          "correct": true,
+          "why": "Right. Run it with the sanitizers."
+        },
+        {
+          "text": "`-O2` is not meant for real programs",
+          "correct": false,
+          "why": "Most real programs are built with it."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

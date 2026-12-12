@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.2 — Function Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 2 of 5</p>
+    <h1>Function Pointers</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why code can be data</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#declaring">Declaring a function pointer</a></li>
+            <li><a href="#calling">Calling through it</a></li>
+            <li><a href="#callbacks">Callbacks</a></li>
+            <li><a href="#dispatch">Dispatch tables</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from code in a variable to what the compiler makes of it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you packed many yes or no answers into one integer, and switched single bits
+    on and off. An integer turned out to hold more than a number. This chapter puts something
+    even less likely into a variable: a function.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why code can be data</h2>
+    <p>You know that your program's machine code is in memory. It was the first region in
+    chapter 8.1. Everything in memory has an address. So a function has one too, and a pointer
+    can hold it.</p>
+
+    <p>What is that good for? You can write one sorting function that sorts numbers, names, or
+    pets, in any order. The caller hands over a small function that says which of two things
+    comes first. You have done this once already. <code>pthread_create</code> takes a function
+    as its third argument.</p>
+  </section>
+
+  <section class="core-idea">
+    A function pointer holds the address of a function, so you can store it, pass it on, and
+    call it later.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="declaring">Declaring a function pointer</h3>
+    <div class="code" data-file="declare.c">
+<pre><code>int add(int a, int b);       /* a function */
+
+int (*op)(int, int);         /* a pointer to such a function */
+
+op = add;                    /* now it points to add */</code></pre>
+    </div>
+
+    <p>Read it from the name: <code>op</code> is a <strong>pointer</strong> (<code>*</code>) to
+    a function that takes two <code>int</code>s and returns an <code>int</code>. The types have
+    to match those of the function exactly.</p>
+
+    <p>The brackets around <code>*op</code> are needed. <code>int *op(int, int);</code> is
+    something else: a function that returns an <code>int *</code>.</p>
+
+    <p>Notice that there is no <code>()</code> after <code>add</code> in the last line. With
+    brackets, you call it. Without them, its name stands for its address, as the name of an
+    array does.</p>
+
+    <p>The type is clumsy to write, so most people give it a name:</p>
+
+    <div class="code" data-file="with_typedef.c">
+<pre><code>typedef int (*operation)(int, int);
+
+operation op = add;</code></pre>
+    </div>
+
+    <h3 id="calling">Calling through it</h3>
+    <p>Put arguments after it, as if it were a function:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="calling.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+typedef int (*operation)(int, int);
+
+static int add(int a, int b) {
+    return a + b;
+}
+
+static int multiply(int a, int b) {
+    return a * b;
+}
+
+int main(void) {
+    operation op = add;
+    int first = op(3, 4);
+
+    op = multiply;
+    int second = op(3, 4);
+    printf("%d %d\n", first, second);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 14, "vars": {"op": {"value": "", "to": " add"}}, "out": "", "say": "`op` holds the address of `add`. Nothing has been called yet."},
+  {"line": 6, "vars": {"a": "3", "b": "4", "op": {"value": "", "to": " add"}}, "out": "", "say": "`op(3, 4)` goes wherever `op` points. That is `add`.", "trace": false},
+  {"line": 15, "vars": {"first": "7", "op": {"value": "", "to": " add"}}, "out": "", "say": "It returned 7."},
+  {"line": 17, "vars": {"first": "7", "op": {"value": "", "to": " multiply"}}, "out": "", "say": "Now `op` points somewhere else.", "ask": {"q": "The next line is op(3, 4) again. What will it return?", "options": [{"text": "7, because it is the same call", "correct": false, "why": "It looks the same, but `op` has changed in the meantime."}, {"text": "12", "correct": true, "why": "The same line of code now runs another function."}, {"text": "It will not compile", "correct": false, "why": "`add` and `multiply` have the same type, so both fit into `op`."}]}},
+  {"line": 18, "vars": {"first": "7", "second": "12", "op": {"value": "", "to": " multiply"}}, "out": "", "say": "The same call has run different code."},
+  {"line": 19, "vars": {"first": "7", "second": "12", "op": {"value": "", "to": " multiply"}}, "out": "7 12\n", "say": "One variable decided what happened."}
+] }
+      </script>
+    </div>
+
+    <div class="gotcha">
+      <p>A function pointer can be <code>NULL</code>, like any other. Calling it then crashes.
+      If it might be <code>NULL</code>, check it first.</p>
+    </div>
+
+    <h3 id="callbacks">Callbacks</h3>
+    <p>A function that you hand to another function, for it to call, is named a <span
+    class="vocab">callback</span>. The best known example is <code>qsort</code>, from
+    <code>&lt;stdlib.h&gt;</code>. It sorts <strong>any</strong> array, and you tell it how to
+    compare:</p>
+
+    <div class="code" data-file="sort_scores.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int smaller_first(const void *a, const void *b) {
+    int x = *(const int *) a;
+    int y = *(const int *) b;
+
+    return (x &gt; y) - (x &lt; y);
+}
+
+int main(void) {
+    int scores[] = {70, 95, 60, 80};
+
+    qsort(scores, 4, sizeof(scores[0]), smaller_first);
+    for (int i = 0; i &lt; 4; i++) {
+        printf("%d ", scores[i]);
+    }
+    printf("\n");
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror sort_scores.c -o sort_scores
+<span class="prompt">$</span> ./sort_scores
+60 70 80 95</pre>
+    </div>
+
+    <p><code>qsort</code> knows nothing about <code>int</code>s. It gives your function two
+    addresses as <code>void *</code>, and you turn them back into what they are. Return less
+    than 0 if the first one comes first, more than 0 if the second one does, and 0 if they are
+    equal.</p>
+
+    <p><code>(x &gt; y) - (x &lt; y)</code> gives 1, 0, or -1. You will often see <code>x -
+    y</code> there. It is shorter, and it overflows with large numbers.</p>
+
+    <details class="predict">
+      <summary>How do you change the program so that the largest comes first?</summary>
+      <p>Swap the two in the last line of the callback: <code>(x &lt; y) - (x &gt; y)</code>.
+      <code>qsort</code> itself stays the same.</p>
+    </details>
+
+    <h3 id="dispatch">Dispatch tables</h3>
+    <p>A calculator has to pick a function for each sign. You could write a long
+    <code>switch</code>. Or put the functions into an array, next to their names:</p>
+
+    <div class="code" data-file="calculator.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+static int add(int a, int b) { return a + b; }
+static int subtract(int a, int b) { return a - b; }
+static int multiply(int a, int b) { return a * b; }
+
+struct command {
+    char sign;
+    int (*run)(int, int);
+};
+
+static const struct command commands[] = {
+    {'+', add},
+    {'-', subtract},
+    {'*', multiply},
+};
+
+int main(void) {
+    char wanted = '*';
+
+    for (size_t i = 0; i &lt; sizeof(commands) / sizeof(commands[0]); i++) {
+        if (commands[i].sign == wanted) {
+            printf("%d\n", commands[i].run(6, 7));
+        }
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror calculator.c -o calculator
+<span class="prompt">$</span> ./calculator
+42</pre>
+    </div>
+
+    <p>That is a <span class="vocab">dispatch table</span>. To add a command, you write its
+    function and <strong>one line</strong> in the table. The loop never changes.</p>
+
+    <p>A <code>switch</code> is fine for a few fixed cases. A table pays off when the list keeps
+    growing, or when you also want to do other things with it, such as printing all the
+    commands.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>First a callback of your own, then <code>qsort</code> with structs, and then a small
+    table of commands.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/2-chapter-function-pointers</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from code in a variable to what the compiler makes of it</h2>
+    <p>You can store functions, pass them on, and pick one from a table. Much of the C in the
+    real world is built on this: buttons, plug-ins, drivers, and servers.</p>
+
+    <p>You told the compiler the exact type of each function pointer, and it trusted you. It
+    trusts you in many other ways too. Next chapter, <strong>Undefined Behavior in
+    Depth</strong>, is about what it does with that trust.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/algorithm/qsort">qsort</a> page. <a
+  href="https://beej.us/guide/bgc/html/split/pointers-iii-pointers-to-pointers-and-more.html">Beej's
+  Guide to C</a> covers pointers to functions.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-bit-manipulation/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 14 Exam — Advanced · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Exam</p>
+    <h1>Module 14 exam: Advanced</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../../capstone/CAPSTONE.html">Next: the capstone →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Bit Manipulation",
+      "q": "What is `0x1F` in our usual numbers?",
+      "options": [
+        {
+          "text": "15",
+          "correct": false,
+          "why": "That is `0x0F`. The 1 in front is worth 16."
+        },
+        {
+          "text": "31",
+          "correct": true,
+          "why": "Right. 16 + 15."
+        },
+        {
+          "text": "115",
+          "correct": false,
+          "why": "Each place in hex is worth 16 times the one to its right."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Bit Manipulation",
+      "q": "`flags` holds several answers. How do you ask about bit 4 alone?",
+      "options": [
+        {
+          "text": "`flags == (1u << 4)`",
+          "correct": false,
+          "why": "That is true only if all the other bits are off."
+        },
+        {
+          "text": "`flags | (1u << 4)`",
+          "correct": false,
+          "why": "That switches the bit on, and it is never 0."
+        },
+        {
+          "text": "`(flags & (1u << 4)) != 0`",
+          "correct": true,
+          "why": "Right. The mask hides everything else."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Bit Manipulation",
+      "q": "What does `x << 2` do to a small number?",
+      "options": [
+        {
+          "text": "It multiplies it by 4",
+          "correct": true,
+          "why": "Right. Each step to the left doubles it."
+        },
+        {
+          "text": "It multiplies it by 2",
+          "correct": false,
+          "why": "That would be `x << 1`."
+        },
+        {
+          "text": "It adds 2",
+          "correct": false,
+          "why": "Shifting moves the bits. It does not add."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Function Pointers",
+      "q": "Why are the brackets in `int (*f)(int)` needed?",
+      "options": [
+        {
+          "text": "They make the pointer `const`",
+          "correct": false,
+          "why": "`const` is a word of its own."
+        },
+        {
+          "text": "Without them, `f` is a function",
+          "correct": true,
+          "why": "Right. `int *f(int)` is something else."
+        },
+        {
+          "text": "They are only there for the reader",
+          "correct": false,
+          "why": "They change the meaning."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Function Pointers",
+      "q": "`qsort` calls your comparison with two `const void *`. What must you do first?",
+      "options": [
+        {
+          "text": "Compare the two pointers with `<`",
+          "correct": false,
+          "why": "That compares addresses, and not what is stored there."
+        },
+        {
+          "text": "Free them when you are done",
+          "correct": false,
+          "why": "They point into the array that is being sorted."
+        },
+        {
+          "text": "Turn them back into pointers of the real type",
+          "correct": true,
+          "why": "Right. Only you know what the array holds."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Function Pointers",
+      "q": "What do you change to add a command to a dispatch table?",
+      "options": [
+        {
+          "text": "A function, and one line in the table",
+          "correct": true,
+          "why": "Right. The loop that searches the table stays as it is."
+        },
+        {
+          "text": "A new `if`, inside the loop that runs the commands",
+          "correct": false,
+          "why": "The loop should know nothing about the single commands."
+        },
+        {
+          "text": "The table has to be `static`",
+          "correct": false,
+          "why": "That is about who can see it."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Undefined Behavior in Depth",
+      "q": "Is `INT_MAX + 1` defined?",
+      "options": [
+        {
+          "text": "Yes, it wraps around to `INT_MIN`",
+          "correct": false,
+          "why": "You may see that. C does not promise it for signed numbers."
+        },
+        {
+          "text": "No, signed overflow is undefined",
+          "correct": true,
+          "why": "Right. For unsigned numbers, wrapping is the rule."
+        },
+        {
+          "text": "Yes, the result is a `long`",
+          "correct": false,
+          "why": "The sum of two `int`s is an `int`."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Undefined Behavior in Depth",
+      "q": "How do you check in time that `a + b` fits, if `b` is positive?",
+      "options": [
+        {
+          "text": "`a <= INT_MAX - b`",
+          "correct": true,
+          "why": "Right. This sum cannot overflow."
+        },
+        {
+          "text": "`a + b <= INT_MAX`",
+          "correct": false,
+          "why": "An `int` is never more than `INT_MAX`. And the sum has overflowed already."
+        },
+        {
+          "text": "`a + b > 0`",
+          "correct": false,
+          "why": "The overflow comes before the check."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Undefined Behavior in Depth",
+      "q": "What is the allowed way to look at the bits of a `float`?",
+      "options": [
+        {
+          "text": "`*(uint32_t *) &f`",
+          "correct": false,
+          "why": "That reads a `float` through a pointer of another type."
+        },
+        {
+          "text": "`(uint32_t) f`",
+          "correct": false,
+          "why": "That converts the value. 1.5 becomes 1."
+        },
+        {
+          "text": "Copy them into a `uint32_t` with `memcpy`",
+          "correct": true,
+          "why": "Right. Copying bytes is always allowed."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Performance",
+      "q": "Why should you build with `-O2` before you measure?",
+      "options": [
+        {
+          "text": "It makes `clock()` more exact",
+          "correct": false,
+          "why": "The clock is the same."
+        },
+        {
+          "text": "That is what people will really run",
+          "correct": true,
+          "why": "Right. Without it, you may improve something that the compiler would have done for you."
+        },
+        {
+          "text": "The profiler does not work at all without it",
+          "correct": false,
+          "why": "It works. It only tells you about another program."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Performance",
+      "q": "Which is easiest on the cache?",
+      "options": [
+        {
+          "text": "Reading an array from front to back",
+          "correct": true,
+          "why": "Right. The next elements arrive before you ask for them."
+        },
+        {
+          "text": "Walking along a linked list",
+          "correct": false,
+          "why": "Each node can be anywhere in memory."
+        },
+        {
+          "text": "Reading every thousandth element",
+          "correct": false,
+          "why": "Each one needs a new trip to memory."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Performance",
+      "q": "A profile finds 900 of 1000 samples in `sort`. What does that mean?",
+      "options": [
+        {
+          "text": "`sort` was called 900 times",
+          "correct": false,
+          "why": "It counts looks, and not calls. One long call could explain it."
+        },
+        {
+          "text": "`sort` has a bug",
+          "correct": false,
+          "why": "It may be perfectly right, and slow."
+        },
+        {
+          "text": "It takes about 90% of the time",
+          "correct": true,
+          "why": "Right. That is the part to work on."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Where to Go Next",
+      "q": "Which road fits someone who wants to work on an operating system?",
+      "options": [
+        {
+          "text": "Embedded",
+          "correct": false,
+          "why": "That is about small devices. The two do overlap a bit."
+        },
+        {
+          "text": "Systems",
+          "correct": true,
+          "why": "Right. Linux itself is written mostly in C."
+        },
+        {
+          "text": "C++ for games",
+          "correct": false,
+          "why": "You would learn a lot, but not about kernels."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Where to Go Next",
+      "q": "What is the price of Rust's safety?",
+      "options": [
+        {
+          "text": "Programs run much slower than in C",
+          "correct": false,
+          "why": "They run at about the same speed."
+        },
+        {
+          "text": "You have to call `free` more often",
+          "correct": false,
+          "why": "You do not call it at all."
+        },
+        {
+          "text": "The compiler often says no",
+          "correct": true,
+          "why": "Right. That takes some getting used to."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Where to Go Next",
+      "q": "What do C++ and C have in common?",
+      "options": [
+        {
+          "text": "C++ grew out of C, and a good deal looks the same",
+          "correct": true,
+          "why": "Right. But good C++ has habits of its own."
+        },
+        {
+          "text": "They are two names for one language",
+          "correct": false,
+          "why": "C++ has a great deal that C does not have."
+        },
+        {
+          "text": "Nothing but the letter",
+          "correct": false,
+          "why": "C++ started as an extension of C."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>
