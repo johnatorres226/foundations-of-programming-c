@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 2 · Chapter 2 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Chapter 2 of 4 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../3-chapter-repeating-work/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -55,7 +60,7 @@
         { "text": "0, because 7 is nonzero (true), and `!` flips true to false",
           "correct": true,
           "why": "Right. Any nonzero value counts as true (Chapter 2.1), so `!7` flips it to false, which C represents as `0`." },
-        { "text": "1, because `!` always returns 1 for any input",
+        { "text": "1, because `!` always gives back 1, whatever number you put after it",
           "correct": false,
           "why": "`!` returns 1 only when its input is false (`0`). `!7` flips a true value to false, `0` — not the other way around." }
       ]
@@ -97,7 +102,7 @@
         { "text": "1, because `&&` binds tighter than `||`, so this groups as `(is_member && has_coupon) || is_vip`, and `is_vip` alone makes that true",
           "correct": true,
           "why": "Right. `&&` has higher precedence than `||`, so it grabs its two neighbors first. A true `is_vip` on the right of `||` is enough on its own, with no membership requirement in this grouping." },
-        { "text": "1, because at least one of the three variables is true, and `||` only needs one true value anywhere in the expression",
+        { "text": "1, because at least one of the three variables is true, and `||` only needs one true value anywhere in the expression, however it is grouped",
           "correct": false,
           "why": "That is true of `||` on its own, but this expression is not one flat `||` of three things — `&&` groups two of them first. The reasoning happens to reach the same answer here, but not for the right reason." }
       ]

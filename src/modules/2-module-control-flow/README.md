@@ -8,7 +8,7 @@
 | **Exercises** | 17 |
 | **Tags** | conditionals, loops, branching |
 | **Prerequisites** | Module 1 |
-| **Status** | ✅ Chapters written · 🚧 Project and exam pending |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,17 @@ Discharges the Module 2 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 2._
+- [Conditions lesson](https://www.learn-c.org/en/Conditions) (learn-c.org), in 2.1
+- [if statement](https://en.cppreference.com/w/c/language/if) (cppreference.com), in 2.1
+- [CS50x, Week 1](https://cs50.harvard.edu/x/) (cs50.harvard.edu), in 2.1, 2.2, 2.3
+- [logical operators](https://en.cppreference.com/w/c/language/operator_logical) (cppreference.com), in 2.2
+- [While loops lesson](https://www.learn-c.org/en/While_loops) (learn-c.org), in 2.3
+- [For loops lesson](https://www.learn-c.org/en/For_loops) (learn-c.org), in 2.3
+- [while](https://en.cppreference.com/w/c/language/while) (cppreference.com), in 2.3
+- [do-while](https://en.cppreference.com/w/c/language/do) (cppreference.com), in 2.3
+- [for](https://en.cppreference.com/w/c/language/for) (cppreference.com), in 2.3
+- [switch](https://en.cppreference.com/w/c/language/switch) (cppreference.com), in 2.4
+- [break](https://en.cppreference.com/w/c/language/break) (cppreference.com), in 2.4
+- [continue](https://en.cppreference.com/w/c/language/continue) (cppreference.com), in 2.4

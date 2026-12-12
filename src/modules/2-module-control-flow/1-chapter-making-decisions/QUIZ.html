@@ -9,17 +9,23 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 2 · Chapter 1 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Chapter 1 of 4 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-combining-conditions/CONTENT.html">Next chapter →</a>
   </nav>
 
   <footer class="chapter-foot">
@@ -88,14 +94,14 @@
       ]
     },
     {
-      "q": "`if (x = 5) { ... }` compiles under this course's default flags. What is actually wrong with it, and how do you fix it?",
+      "q": "The compiler stops at `if (x = 5) { ... }` and complains. What is wrong with this line, and how do you fix it?",
       "options": [
         { "text": "Nothing is wrong — `=` and `==` both compare in C",
           "correct": false,
           "why": "They do very different jobs. `=` stores a value into a variable; `==` compares two values without changing either one. Using `=` where you meant `==` is one of the most common early C bugs." },
         { "text": "`=` assigns `5` to `x` and the condition then tests that assignment's result, `5` — always true. The fix is `if (x == 5)`",
           "correct": true,
-          "why": "Right. `x = 5` stores `5` into `x`, and the value of that whole expression is `5` — nonzero, so always true. `-Wall -Wextra -Werror`, this course's default build, actually refuses to compile this exact line and tells you to add parentheses or switch to `==`." },
+          "why": "Right. `x = 5` stores `5` into `x`, and the value of that whole expression is `5` — nonzero, so always true. This course's flags refuse to compile the line. A build with warnings ignored would run it and take the branch every time." },
         { "text": "The condition is false every time, because assignment always evaluates to `0`",
           "correct": false,
           "why": "An assignment's value is whatever was stored a moment ago — here, `5`, not `0`. If it were always `0`, this bug would fail loudly every time instead of being dangerous; the real danger is that it is always true, not always false." }

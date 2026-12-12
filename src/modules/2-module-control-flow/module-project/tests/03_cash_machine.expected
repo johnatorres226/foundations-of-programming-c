@@ -1,0 +1,7 @@
+1 balance, 2 deposit, 3 withdraw, 4 quit
+> Balance: 100
+> Amount: Balance: 150
+> Amount: You do not have enough.
+> Amount: Balance: 120
+> Pick 1 to 4.
+> Bye!
