@@ -19,8 +19,22 @@ in progress.
 - Project foundation: PRD, design guidelines, syllabus (65 chapters across 15 modules)
 - Build and lint tooling: `Makefile`, `.clang-format`, CI workflows
 - Issue templates and contribution guide
-- Module 1 — Basics: all 5 chapters written (1.1 Your First Program, 1.2 How C Becomes
-  a Program, 1.3 Variables and Types, 1.4 Getting Input and Showing Output, 1.5 When
-  Things Break). Project and exam still pending.
-- Module 2 — Control Flow: all 4 chapters written (2.1 Making Decisions, 2.2 Combining
-  Conditions, 2.3 Repeating Work, 2.4 Choosing Many Paths). Project and exam still pending.
+- All 65 chapters of Modules 0 to 14, with 232 exercises and 61 quizzes
+- A project and an exam for each of Modules 1 to 14, and the capstone, Flash Cards
+- `CONTENT-PLAN.md`, with a word ceiling for every chapter
+- Exercises that are folders of several files, and exercises checked by a script
+- `index.html`, a course map, and a Read / Practice / Quiz bar in every chapter with
+  exercises
+- Code steppers and "predict the output" questions, first used in chapter 2.3
+- A short introduction to filling in a function, in chapter 1.2
+- `make check-content`, which checks lesson pages for broken links, code samples that do not
+  do what the page says, and quizzes that give the answer away
+
+### Changed
+- Quizzes give feedback after each question, explain every option, and allow another try
+- `make check-mine` shows unstarted exercises as `TODO` and names the next one
+- Chapter 2.3 is rewritten and less than half as long. Each chapter now has a word
+  ceiling set by how hard its ideas are, in place of a 3,500-word minimum
+
+### Fixed
+- Wrong compiler output and claims in chapters 1.1, 1.2, 1.4, and 2.1 to 2.4

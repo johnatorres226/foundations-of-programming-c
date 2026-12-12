@@ -9,7 +9,7 @@ compiler. No accounts, no website, no build step.
 ```sh
 git clone https://github.com/johnatorres226/foundations-of-programming-c.git
 cd foundations-of-programming-c
-open src/modules/0-module-intro/README.md   # start here
+open index.html   # start here, or double-click the file
 ```
 
 ---
@@ -58,6 +58,10 @@ make check-mine   # compile and test the exercises you wrote
 make check        # compile and test the reference solutions
 make lint         # check formatting
 ```
+
+`make check-mine` shows how many exercises you have finished and which one is next.
+Exercises you have not started say `TODO`. `FAIL` means you wrote something and it is not
+right yet.
 
 Everything compiles with `-std=c17 -Wall -Wextra -Werror` and runs with sanitizers on.
 The compiler will be strict with you. That is the point — it catches mistakes now instead

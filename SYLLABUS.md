@@ -123,7 +123,7 @@ first program. Tested exercises start in Module 1.
 | 7.1 | Why Dynamic Memory | Explain what the stack cannot do and when a program must allocate at runtime | 3 | ✓ |
 | 7.2 | `malloc`, `calloc`, `realloc`, `free` | Allocate, resize, and release memory, and check every allocation for failure | 5 | ✓ |
 | 7.3 | Ownership | State who is responsible for freeing a pointer, and design functions with a clear ownership contract | 4 | ✓ |
-| 7.4 | Leaks and Use-After-Free | Reproduce a leak and a use-after-free, then find both with AddressSanitizer | 4 | ✓ |
+| 7.4 | Leaks and Use-After-Free | Reproduce a leak and a use-after-free, then find both with AddressSanitizer (or `leaks` on a Mac) | 4 | ✓ |
 
 ---
 
@@ -233,7 +233,10 @@ per-option feedback). Module 0 has neither — it is an introduction.
 ## Capstone
 
 One substantial program spanning Modules 1–14: multi-file, dynamically allocated, file-backed,
-tested, with a Makefile, and free of leaks under AddressSanitizer.
+tested, with a Makefile, and free of leaks under AddressSanitizer (or `leaks` on a Mac).
+
+It does not use threads, on purpose. The program waits for one person, so threads would add risk
+and give nothing back. The capstone page explains this and offers a threaded extension.
 
 ---
 
