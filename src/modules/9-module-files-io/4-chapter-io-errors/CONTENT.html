@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.4 — Handling I/O Errors · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Chapter 4 of 4</p>
+    <h1>Handling I/O Errors</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why file code has to expect trouble</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#check">Checking every return value</a></li>
+            <li><a href="#errno"><code>errno</code> and <code>perror</code></a></li>
+            <li><a href="#fail-safely">Failing safely</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one file of data to many files of code</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you saved raw bytes with <code>fwrite</code> and <code>fread</code>, and
+    learned that a binary file may not work on another computer. You have seen several functions
+    say "I could not do that". This chapter is about listening to them.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why file code has to expect trouble</h2>
+    <p>Adding two numbers always works. Opening a file does not. Someone moved it. The disk is
+    full. You are not allowed to read it. None of these is a mistake in your program. They are
+    ordinary things that happen.</p>
+
+    <p>A good program notices, tells the person what went wrong, and leaves their data in one
+    piece. A bad one crashes, or worse, says "Saved!" when it did not.</p>
+
+    <p>C has no alarm bell. A function that fails tells you quietly, through its return value.
+    If you do not look, you will not know.</p>
+  </section>
+
+  <section class="core-idea">
+    Every file function tells you whether it worked, and it is your job to check and to fail
+    without doing harm.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="check">Checking every return value</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Function</th><th>It failed if</th></tr></thead>
+      <tbody>
+          <tr><td><code>fopen</code></td><td>it returns <code>NULL</code></td></tr>
+          <tr><td><code>fgets</code></td><td>it returns <code>NULL</code>, at the end or on an error</td></tr>
+          <tr><td><code>fread</code>, <code>fwrite</code></td><td>the count is less than you asked for</td></tr>
+          <tr><td><code>fprintf</code></td><td>it returns a negative number</td></tr>
+          <tr><td><code>fclose</code></td><td>it returns something other than 0</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The last one surprises people. Writes are collected in memory first. The disk may turn
+    out to be full only when <code>fclose</code> sends out the rest. So for a file that matters,
+    <strong>a save is not done until <code>fclose</code> says so.</strong></p>
+
+    <p>When reading stops, it may be the end of the file or a real error. <code>ferror(f)</code>
+    tells you which. It returns 0 if nothing went wrong.</p>
+
+    <details class="predict">
+      <summary>A program writes a report with fifty calls to <code>fprintf</code>. Do you have
+      to check every one?</summary>
+      <p>You can, but there is an easier way. If any write fails, the stream remembers it. Check
+      <code>ferror(f)</code> once at the end, and then check <code>fclose</code>.</p>
+    </details>
+
+    <h3 id="errno"><code>errno</code> and <code>perror</code></h3>
+    <p><code>fopen</code> returned <code>NULL</code>. Why? The reason is in a global variable
+    called <code>errno</code>, from <code>&lt;errno.h&gt;</code>. It holds a number, and nobody
+    remembers the numbers. Two functions turn it into words:</p>
+
+    <div class="code" data-file="why.c">
+<pre><code>#include &lt;errno.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    const char *path = "no_such_file.txt";
+    FILE *f = fopen(path, "r");
+
+    if (f == NULL) {
+        printf("%s: %s\n", path, strerror(errno));
+        return 0;
+    }
+    fclose(f);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror why.c -o why
+<span class="prompt">$</span> ./why
+no_such_file.txt: No such file or directory</pre>
+    </div>
+
+    <p><code>strerror(errno)</code> gives you the text. <code>perror("no_such_file.txt")</code>
+    does it all in one call: it prints your text, a colon, and the reason, to
+    <code>stderr</code>.</p>
+
+    <p>Put the <strong>name of the file</strong> in the message. "No such file or directory" by
+    itself does not help anyone.</p>
+
+    <div class="gotcha">
+      <p>Read <code>errno</code> <strong>right away</strong>. The next function you call may
+      change it, and that includes <code>printf</code>. And look at it only after something
+      failed. When things work, C does not set it back to 0.</p>
+    </div>
+
+    <h3 id="fail-safely">Failing safely</h3>
+    <p>What should you do after something fails? It depends on what you have already done. Three
+    habits cover most cases.</p>
+
+    <p><strong>Clean up what you opened.</strong> If the second <code>fopen</code> fails, close
+    the first.</p>
+
+    <p><strong>Do not destroy the old file before the new one is safe.</strong> Here is a bug
+    that has eaten many people's work:</p>
+
+    <div class="code" data-file="risky_save.c">
+<pre><code>FILE *f = fopen("diary.txt", "w");   /* the old diary is gone already */
+/* ... the disk is full, or the program crashes here ... */</code></pre>
+    </div>
+
+    <p>The safe way is to write a <strong>second</strong> file, and swap them only when it is
+    complete:</p>
+
+    <div class="code" data-file="safe_save.c">
+<pre><code>/* 1. write everything to diary.tmp   */
+/* 2. check ferror and fclose         */
+/* 3. rename("diary.tmp", "diary.txt") */</code></pre>
+    </div>
+
+    <p><code>rename</code> gives the new file the old one's name, in one step. If anything goes
+    wrong before that, the old diary is untouched. <code>remove("diary.tmp")</code> then clears
+    away the half-made one.</p>
+
+    <p>(On Windows, <code>rename</code> fails if the old file is still there. In WSL, it works
+    as shown.)</p>
+
+    <p><strong>Let the caller decide.</strong> A function deep in your program should not print
+    a message and quit. It returns "that did not work", and the code that knows the situation
+    picks what to do.</p>
+
+    <details class="predict">
+      <summary>A game cannot find its settings file. Should it stop?</summary>
+      <p>Probably not. It can use normal settings and go on. If it cannot find the <strong>saved
+      game</strong> that the player asked for, it should say so. What to do depends on who
+      needed the file.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and fix one program. In each one, think about the bad path
+    first.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/4-chapter-io-errors</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one file of data to many files of code</h2>
+    <p>That completes Module 9. Your programs can read, write, and remember, and they can cope
+    when the world does not play along. The habit is the same as with <code>malloc</code>:
+    check, tell, and clean up.</p>
+
+    <p>Your programs have grown as well. The last few projects were a hundred lines or more, all
+    in one file. Module 10 is about projects that are too big for that. It begins with
+    <strong>Splitting Code Into Files</strong>.</p>
+  </section>
+
+  <p>Go deeper: cppreference has pages for <a
+  href="https://en.cppreference.com/w/c/error/errno">errno</a>, <a
+  href="https://en.cppreference.com/w/c/io/perror">perror</a>, and <a
+  href="https://en.cppreference.com/w/c/io/rename">rename</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-binary-files/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

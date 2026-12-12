@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.3 Quiz — Binary Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-io-errors/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "How many bytes does the number 7 take as a binary `int`, if an `int` is 4 bytes?",
+      "options": [
+        {
+          "text": "1, because it is one digit",
+          "correct": false,
+          "why": "That is how many it takes as text."
+        },
+        {
+          "text": "4",
+          "correct": true,
+          "why": "Right. Every `int` takes the same room, large or small."
+        },
+        {
+          "text": "It depends on how big the number is",
+          "correct": false,
+          "why": "That is true for text. In binary, the type decides."
+        }
+      ]
+    },
+    {
+      "q": "`fread(list, sizeof(list[0]), 100, f)` returns 37. What does that mean?",
+      "options": [
+        {
+          "text": "There were 37 items, and only those are filled in",
+          "correct": true,
+          "why": "Right. The rest of the array was not touched."
+        },
+        {
+          "text": "It failed, and you should not use any of them",
+          "correct": false,
+          "why": "Getting less than you asked for is normal at the end of a file."
+        },
+        {
+          "text": "It read 37 bytes",
+          "correct": false,
+          "why": "It counts items, of the size you gave it."
+        }
+      ]
+    },
+    {
+      "q": "Why should you not `fwrite` a struct with a `char *name` in it?",
+      "options": [
+        {
+          "text": "Structs cannot be written with `fwrite`",
+          "correct": false,
+          "why": "They can, if everything is inside the struct itself."
+        },
+        {
+          "text": "The name would be cut off at the first space",
+          "correct": false,
+          "why": "No text is written at all, and that is the trouble."
+        },
+        {
+          "text": "It saves an address, and not the name",
+          "correct": true,
+          "why": "Right. The next time the program runs, that address means nothing."
+        }
+      ]
+    },
+    {
+      "q": "You want people on other kinds of computers to open your file. What is the best choice?",
+      "options": [
+        {
+          "text": "`fwrite` the whole struct, because bytes are the same everywhere",
+          "correct": false,
+          "why": "Sizes, padding, and byte order can all differ."
+        },
+        {
+          "text": "Use text, or decide on every byte yourself",
+          "correct": true,
+          "why": "Right. Then nothing depends on one computer's rules."
+        },
+        {
+          "text": "Add a `b` to the mode",
+          "correct": false,
+          "why": "You need it, but it only stops Windows from changing your bytes."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

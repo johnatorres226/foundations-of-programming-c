@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.2 Homework — Reading and Writing Text Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 9 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: Reading and Writing Text Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Five functions. When you get a <code>FILE *</code>, the caller opened it, and the caller
+    will close it. That is ownership, as in Module 7.</p>
+  </section>
+
+  <section>
+    <h2 id="write-scores"><code>exercises/01_write_scores.c</code></h2>
+    <p>Write <code>void write_scores(FILE *f, const struct score *list, int count)</code>. Write
+    each one as a name, a space, and the points: <code>Ann 90</code>. End every line with a new
+    line.</p>
+  </section>
+
+  <section>
+    <h2 id="read-scores"><code>exercises/02_read_scores.c</code></h2>
+    <p>Write <code>int read_scores(FILE *f, struct score *list, int room)</code>. Read lines
+    like <code>Ann 90</code> until the file ends, or until <code>list</code> is full. Skip any
+    line that does not have a name and a number. Return how many you stored.</p>
+
+    <p>Use <a href="../CONTENT.html#reading"><code>fgets</code> and then
+    <code>sscanf</code></a>. Lines have at most 99 characters.</p>
+  </section>
+
+  <section>
+    <h2 id="count-lines"><code>exercises/03_count_lines.c</code></h2>
+    <p>Write <code>int count_lines(FILE *f)</code>. Read with <code>fgetc</code> until
+    <code>EOF</code>. Count the lines. If the file does not end with a new line, the last piece
+    of text still counts as a line.</p>
+
+    <div class="gotcha">
+      <p>What <a href="../CONTENT.html#end-of-file">type</a> does <code>fgetc</code> return? An
+      empty file has 0 lines.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="copy-lines"><code>exercises/04_copy_lines.c</code></h2>
+    <p>Write <code>int copy_matching(FILE *in, FILE *out, const char *word)</code>. Copy each
+    line that contains <code>word</code> from <code>in</code> to <code>out</code>. Return how
+    many you copied. Lines have at most 199 characters.</p>
+
+    <p><code>strstr(line, word)</code> from <code>&lt;string.h&gt;</code> returns
+    <code>NULL</code> if <code>word</code> is not in <code>line</code>. This is a small version
+    of <code>grep</code>, a famous tool.</p>
+  </section>
+
+  <section>
+    <h2 id="sum-file"><code>exercises/05_sum_file.c</code></h2>
+    <p>Write <code>int sum_file(const char *path, long *sum)</code>. Open the file, add up the
+    whole numbers in it, <a href="../CONTENT.html#open-close">close it</a>, and put the total in
+    <code>*sum</code>. Return <code>1</code>. If the file cannot be opened, return
+    <code>0</code> and leave <code>*sum</code> alone.</p>
+
+    <p>You opened it, so you close it, on every way out of the function.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/2-chapter-text-files</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

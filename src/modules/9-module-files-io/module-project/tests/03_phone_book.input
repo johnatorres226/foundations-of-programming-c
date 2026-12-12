@@ -1,0 +1,14 @@
+load build/no_such_book.txt
+add Ann 555-0101
+add Bo 555-0199
+add Ann 555-0202
+find Ann
+find Zed
+save build/phone_book_test.txt
+add Cy 555-0303
+find Cy
+load build/phone_book_test.txt
+find Cy
+find Bo
+save build/no/such/folder/book.txt
+quit

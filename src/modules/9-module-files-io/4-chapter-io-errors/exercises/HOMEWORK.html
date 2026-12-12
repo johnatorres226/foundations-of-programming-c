@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.4 Homework — Handling I/O Errors · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 9 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Handling I/O Errors</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions and one repair. The tests make things fail on purpose, so the bad path
+    really runs.</p>
+  </section>
+
+  <section>
+    <h2 id="open-or-why"><code>exercises/01_open_or_why.c</code></h2>
+    <p>Write <code>FILE *open_or_why(const char *path, char *why, size_t size)</code>. Try to
+    open the file for reading. If it works, return the stream and make <code>why</code> an empty
+    string. If it fails, return <code>NULL</code>, and write the path, a colon, a space, and the
+    <a href="../CONTENT.html#errno">reason</a> into <code>why</code>.</p>
+
+    <p>Use <code>snprintf</code> with <code>strerror(errno)</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="read-setting"><code>exercises/02_read_setting.c</code></h2>
+    <p>Write <code>int read_setting(const char *path, int fallback)</code>. Return the first
+    number in the file. If the file is not there, or does not start with a number, return
+    <code>fallback</code>.</p>
+
+    <p>Nothing here is a disaster, so there is no need to print anything. But there are two ways
+    to fail, and <a href="../CONTENT.html#fail-safely">one of them</a> has something to clean
+    up.</p>
+  </section>
+
+  <section>
+    <h2 id="safe-save"><code>exercises/03_safe_save.c</code></h2>
+    <p>Write <code>int safe_save(const char *path, const char *temp_path, const char
+    *text)</code>. Write <code>text</code> to <code>temp_path</code>. If every step worked, <a
+    href="../CONTENT.html#fail-safely">rename</a> it to <code>path</code> and return
+    <code>1</code>. If anything fails, remove the temporary file, leave <code>path</code> as it
+    was, and return <code>0</code>.</p>
+
+    <p>Check <code>fopen</code>, the writing, <code>fclose</code>, and <code>rename</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="missing-save"><code>exercises/04_missing_save.c</code></h2>
+    <p>This program reads a level number from a file. The file does not exist, and the program
+    never <a href="../CONTENT.html#check">checks</a>. Make it handle that. It should print one
+    line on <code>stdout</code>:</p>
+
+    <div class="terminal">
+<pre>No saved game. Starting at level 1.</pre>
+    </div>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/4-chapter-io-errors</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 9.1 — Streams
 
-**Status:** 🚧 Not yet written · **Module 9 — Files & I/O** · **Exercises:** 3
+**Status:** ✅ Written · **Module 9 — Files & I/O** · **Exercises:** 3
 
 ## Outcome
 

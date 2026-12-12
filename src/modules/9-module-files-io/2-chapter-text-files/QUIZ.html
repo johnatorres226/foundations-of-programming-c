@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.2 Quiz — Reading and Writing Text Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-binary-files/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`notes.txt` has a week of work in it. You call `fopen(\"notes.txt\", \"w\")`. What happens?",
+      "options": [
+        {
+          "text": "Nothing, until you write something",
+          "correct": false,
+          "why": "The file is emptied as soon as it is opened."
+        },
+        {
+          "text": "Everything in it is gone",
+          "correct": true,
+          "why": "Right. Use `\"a\"` to add to a file, or `\"r\"` to read it."
+        },
+        {
+          "text": "It fails, because the file exists",
+          "correct": false,
+          "why": "`\"w\"` does not mind. It starts the file over."
+        }
+      ]
+    },
+    {
+      "q": "What does `fopen` return if the file is not there and the mode is `\"r\"`?",
+      "options": [
+        {
+          "text": "A stream with nothing in it",
+          "correct": false,
+          "why": "That is what you get from a file that exists and is empty."
+        },
+        {
+          "text": "It ends your program",
+          "correct": false,
+          "why": "Your program goes on. If you use the result without checking, then it crashes."
+        },
+        {
+          "text": "`NULL`",
+          "correct": true,
+          "why": "Right. Check before you use it."
+        }
+      ]
+    },
+    {
+      "q": "What is wrong with `while (!feof(f)) { fgets(line, 100, f); printf(\"%s\", line); }`?",
+      "options": [
+        {
+          "text": "It handles the last line twice",
+          "correct": true,
+          "why": "Right. `feof` is true only after a read has failed, and by then you are already in the loop."
+        },
+        {
+          "text": "`feof` closes the file each time",
+          "correct": false,
+          "why": "It only answers a question. It changes nothing."
+        },
+        {
+          "text": "It never ends",
+          "correct": false,
+          "why": "It ends, but one trip too late."
+        }
+      ]
+    },
+    {
+      "q": "Why does `fclose` matter after writing?",
+      "options": [
+        {
+          "text": "It checks your spelling in the file",
+          "correct": false,
+          "why": "It does nothing to the text itself."
+        },
+        {
+          "text": "The last part may still be in memory",
+          "correct": true,
+          "why": "Right. `fclose` sends out what is left."
+        },
+        {
+          "text": "Without it, the file cannot be opened by any program",
+          "correct": false,
+          "why": "Other programs could still open it. They might find the end missing."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

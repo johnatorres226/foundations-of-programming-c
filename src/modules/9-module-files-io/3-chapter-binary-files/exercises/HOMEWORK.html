@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.3 Homework — Binary Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 9 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Binary Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions. The caller opens and closes the streams.</p>
+  </section>
+
+  <section>
+    <h2 id="save-numbers"><code>exercises/01_save_numbers.c</code></h2>
+    <p>Write <code>int save_numbers(FILE *f, const int *numbers, int count)</code>. Write them
+    all with one <a href="../CONTENT.html#fwrite"><code>fwrite</code></a>. Return <code>1</code>
+    if every one of them was written, and <code>0</code> if not.</p>
+  </section>
+
+  <section>
+    <h2 id="load-players"><code>exercises/02_load_players.c</code></h2>
+    <p>Write <code>int load_players(FILE *f, struct player *list, int room)</code>. Read as many
+    players as there are, but never more than <code>room</code>. Return how many you read.</p>
+
+    <p>This needs no loop. <code>fread</code> already stops at the end of the file.</p>
+  </section>
+
+  <section>
+    <h2 id="copy-bytes"><code>exercises/03_copy_bytes.c</code></h2>
+    <p>Write <code>long copy_bytes(FILE *in, FILE *out)</code>. Copy everything from
+    <code>in</code> to <code>out</code>, and return how many bytes that was. It must work for a
+    photo as well as for text.</p>
+
+    <p>Read into an array of 4096 <code>unsigned char</code>, in a loop. Write only <a
+    href="../CONTENT.html#fread">as many as you got</a>. What happens with the last piece if you
+    always write 4096?</p>
+  </section>
+
+  <section>
+    <h2 id="portable-number"><code>exercises/04_portable_number.c</code></h2>
+    <p>Write two functions. <code>void write_u32(FILE *f, uint32_t value)</code> writes 4 bytes,
+    the lowest one first. <code>int read_u32(FILE *f, uint32_t *value)</code> reads them back
+    and returns <code>1</code>. If there are not 4 bytes left, it returns <code>0</code> and
+    leaves <code>*value</code> alone.</p>
+
+    <p><code>uint32_t</code>, from <code>&lt;stdint.h&gt;</code>, is exactly 4 bytes everywhere.
+    To split a number, see <a href="../CONTENT.html#not-portable">the last section</a>.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>To build the number again: the first byte, plus the second times 256, plus the third
+      times 256 × 256, and so on. Keep each byte in a <code>uint32_t</code>.</p>
+    </details>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/3-chapter-binary-files</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

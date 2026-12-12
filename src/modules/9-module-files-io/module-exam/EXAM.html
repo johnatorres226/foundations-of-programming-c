@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 9 Exam — Files &amp; I/O · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Exam</p>
+    <h1>Module 9 exam: Files &amp; I/O</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../10-module-multi-file/1-chapter-splitting-code/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Streams",
+      "q": "What are the three streams that every program starts with?",
+      "options": [
+        {
+          "text": "`fopen`, `fread`, and `fclose`",
+          "correct": false,
+          "why": "Those are functions that work on streams."
+        },
+        {
+          "text": "`stdin`, `stdout`, and `stderr`",
+          "correct": true,
+          "why": "Right. Input, output, and errors."
+        },
+        {
+          "text": "The keyboard, the screen, and the disk",
+          "correct": false,
+          "why": "A stream may be connected to any of these. The program does not know which."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Streams",
+      "q": "You run `./convert < in.txt > out.txt`. Where does `fprintf(stderr, \"done\\n\")` show up?",
+      "options": [
+        {
+          "text": "On the screen",
+          "correct": true,
+          "why": "Right. `>` moves only `stdout`. `stderr` stays where it was."
+        },
+        {
+          "text": "In `out.txt`",
+          "correct": false,
+          "why": "Only `stdout` goes there. That is why there are two outputs."
+        },
+        {
+          "text": "In `in.txt`",
+          "correct": false,
+          "why": "That file is only being read."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Streams",
+      "q": "Why does `fprintf` take a stream first?",
+      "options": [
+        {
+          "text": "Because it is slower than `printf`",
+          "correct": false,
+          "why": "Speed has nothing to do with it."
+        },
+        {
+          "text": "Because `printf` cannot print numbers to the screen",
+          "correct": false,
+          "why": "It can, and you have done it many times."
+        },
+        {
+          "text": "So that you can choose where the text goes",
+          "correct": true,
+          "why": "Right. `printf` always picks `stdout`."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Reading and Writing Text Files",
+      "q": "You want to add a line to the end of a log file. Which mode do you use?",
+      "options": [
+        {
+          "text": "`\"w\"`",
+          "correct": false,
+          "why": "That would wipe the log first."
+        },
+        {
+          "text": "`\"a\"`",
+          "correct": true,
+          "why": "Right. It adds to the end, and it makes the file if it is not there."
+        },
+        {
+          "text": "`\"r\"`",
+          "correct": false,
+          "why": "That is for reading only."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Reading and Writing Text Files",
+      "q": "What is the right way to read all the lines of a file?",
+      "options": [
+        {
+          "text": "`while (fgets(line, sizeof(line), f) != NULL)`",
+          "correct": true,
+          "why": "Right. The read itself tells you when there is no more."
+        },
+        {
+          "text": "`while (!feof(f))`",
+          "correct": false,
+          "why": "`feof` turns true only after a read has failed, so you would do one trip too many."
+        },
+        {
+          "text": "`while (f != NULL)`",
+          "correct": false,
+          "why": "`f` does not change as you read, so this never ends."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Reading and Writing Text Files",
+      "q": "A program writes a file and crashes before `fclose`. What might you find in the file?",
+      "options": [
+        {
+          "text": "Always everything up to the crash",
+          "correct": false,
+          "why": "Some of it may still have been in memory."
+        },
+        {
+          "text": "Nothing, because a file is written only when the program ends",
+          "correct": false,
+          "why": "Parts of it may have been sent out already."
+        },
+        {
+          "text": "Some of it, with the end missing",
+          "correct": true,
+          "why": "Right. Writes are collected in memory and sent out in pieces."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Binary Files",
+      "q": "When is a text file the better choice?",
+      "options": [
+        {
+          "text": "When you have millions of numbers to save quickly",
+          "correct": false,
+          "why": "That is where binary does well."
+        },
+        {
+          "text": "When people want to edit it by hand",
+          "correct": true,
+          "why": "Right. They can open it in any editor."
+        },
+        {
+          "text": "When the file holds a photo",
+          "correct": false,
+          "why": "Photos are raw bytes. As text, they would be much bigger."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Binary Files",
+      "q": "What does `fwrite(list, sizeof(list[0]), 50, f)` return if everything went well?",
+      "options": [
+        {
+          "text": "50",
+          "correct": true,
+          "why": "Right. It counts items."
+        },
+        {
+          "text": "The number of bytes written",
+          "correct": false,
+          "why": "It counts items and not bytes."
+        },
+        {
+          "text": "0, which means there was no error",
+          "correct": false,
+          "why": "Here, 0 would mean that nothing was written."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Binary Files",
+      "q": "A `long` is saved with `fwrite` on a Mac and read with `fread` on Windows. What could go wrong?",
+      "options": [
+        {
+          "text": "Nothing, since C is the same everywhere",
+          "correct": false,
+          "why": "The language is. The size of a `long` is not."
+        },
+        {
+          "text": "The file name might have a space in it",
+          "correct": false,
+          "why": "That is a problem only in the terminal."
+        },
+        {
+          "text": "It is 8 bytes on one, and 4 on the other",
+          "correct": true,
+          "why": "Right. Pick types with a fixed size, such as `int32_t`, and a fixed byte order."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Handling I/O Errors",
+      "q": "`fopen` returns `NULL`. How do you find out why?",
+      "options": [
+        {
+          "text": "Call `fopen` a second time and compare",
+          "correct": false,
+          "why": "You would get the same `NULL` back."
+        },
+        {
+          "text": "Look at `errno` right away",
+          "correct": true,
+          "why": "Right. It holds the reason, until another call changes it."
+        },
+        {
+          "text": "Look inside the `FILE`",
+          "correct": false,
+          "why": "There is no `FILE`. That is what `NULL` means."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Handling I/O Errors",
+      "q": "A save function writes to `data.tmp` and then renames it to `data.txt`. The disk fills up halfway. What is in `data.txt`?",
+      "options": [
+        {
+          "text": "The old data, unharmed",
+          "correct": true,
+          "why": "Right. The rename never happened."
+        },
+        {
+          "text": "Half of the new data",
+          "correct": false,
+          "why": "That half is in `data.tmp`."
+        },
+        {
+          "text": "Nothing",
+          "correct": false,
+          "why": "It was never opened for writing, so it was never wiped."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Handling I/O Errors",
+      "q": "A helper function cannot open a file. What should it usually do?",
+      "options": [
+        {
+          "text": "Print a message and end the whole program",
+          "correct": false,
+          "why": "It does not know whether the program could go on without the file."
+        },
+        {
+          "text": "Return as if all had gone well",
+          "correct": false,
+          "why": "Then nobody finds out, until something strange happens later."
+        },
+        {
+          "text": "Return a value that says it failed",
+          "correct": true,
+          "why": "Right. The caller knows how much that file matters."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

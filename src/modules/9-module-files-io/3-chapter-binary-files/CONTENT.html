@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.3 — Binary Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Chapter 3 of 4</p>
+    <h1>Binary Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why not save everything as text</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#text-and-binary">Text and binary</a></li>
+            <li><a href="#fwrite"><code>fwrite</code></a></li>
+            <li><a href="#fread"><code>fread</code></a></li>
+            <li><a href="#not-portable">Why a file may not move between machines</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from saving bytes to when saving fails</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you opened text files, wrote them with <code>fprintf</code>, and read them
+    line by line with <code>fgets</code>. Everything in them was made of characters that a
+    person can read. This chapter saves the raw bytes instead.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why not save everything as text</h2>
+    <p>Think of a photo. It is millions of small numbers. As text, each number would need a few
+    characters and a space. The file would be several times bigger. Reading it back would mean
+    turning every bit of text into a number again.</p>
+
+    <p>Your program has those numbers in memory already, as bytes. Why not copy the bytes to the
+    file as they are? That is a <span class="vocab">binary file</span>. Photos, music, and games
+    all work this way.</p>
+
+    <p>There is a price. A person cannot read such a file, and another computer might not be
+    able to either.</p>
+  </section>
+
+  <section class="core-idea">
+    A binary file holds the same bytes that were in memory, with no conversion to text.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="text-and-binary">Text and binary</h3>
+    <p>Take the number 1000. Here is how it looks in each kind of file:</p>
+
+    <figure>
+      <svg viewBox="0 0 976 88" role="img" aria-label="text holds '1'; a box holds '0'; a box holds '0'; a box holds '0'; binary holds 232; a box holds 3; a box holds 0; a box holds 0." style="max-width:100%;height:auto;max-height:88px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">text</text><text x="68" y="58" font-size="17">'1'</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="58" font-size="17">'0'</text>
+        <rect x="236" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="292" y="58" font-size="17">'0'</text>
+        <rect x="348" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="404" y="58" font-size="17">'0'</text>
+        <rect x="516" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="572" y="20">binary</text><text x="572" y="58" font-size="17">232</text>
+        <rect x="628" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="684" y="58" font-size="17">3</text>
+        <rect x="740" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="796" y="58" font-size="17">0</text>
+        <rect x="852" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="908" y="58" font-size="17">0</text>
+      </svg>
+      <figcaption>Figure 1 — The same number, saved in two ways. As text, each digit is a character. As binary, it is the 4 bytes of an int.</figcaption>
+    </figure>
+
+    <p>(232 + 3 × 256 is 1000. You do not need to work that out. <code>fread</code> does.)</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Text</th><th>Binary</th></tr></thead>
+      <tbody>
+          <tr><td>Can a person read it?</td><td>yes</td><td>no</td></tr>
+          <tr><td>Size of 2,000,000,000</td><td>10 bytes</td><td>4 bytes</td></tr>
+          <tr><td>Can you use an editor on it?</td><td>yes</td><td>no, it would break it</td></tr>
+          <tr><td>How fast is it?</td><td>slower, it has to convert</td><td>fast</td></tr>
+          <tr><td>Works on another computer?</td><td>yes</td><td>maybe not</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>So choose text unless you have a reason not to. Good reasons are a lot of data, or a
+    format that someone else chose, such as a photo.</p>
+
+    <p>Add a <code>b</code> to the mode: <code>fopen("data.bin", "wb")</code> or
+    <code>"rb"</code>. On a Mac and on Linux, it changes nothing. On Windows, leaving it out
+    damages your data. Always write it.</p>
+
+    <h3 id="fwrite"><code>fwrite</code></h3>
+    <p><code>fwrite</code> copies bytes from memory to a stream. It wants four things: where
+    from, how big each one is, how many, and which stream.</p>
+
+    <div class="code" data-file="save_all.c">
+<pre><code>int scores[3] = {90, 75, 60};
+
+size_t written = fwrite(scores, sizeof(scores[0]), 3, f);</code></pre>
+    </div>
+
+    <p>It returns how many <strong>items</strong> it wrote, and not how many bytes. If that is
+    less than you asked for, something went wrong. The disk may be full.</p>
+
+    <p>One call writes a whole array. It also works for an array of structs.</p>
+
+    <div class="gotcha">
+      <p>Never write a struct that has a <strong>pointer</strong> in it. You would save the
+      address, and not the text it points to. Tomorrow, that address means nothing. An array
+      inside the struct, like <code>char name[20]</code>, is fine.</p>
+    </div>
+
+    <h3 id="fread"><code>fread</code></h3>
+    <p><code>fread</code> is the same thing the other way around:</p>
+
+    <div class="code" data-file="round_trip.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int out[3] = {90, 75, 60};
+    int in[10] = {0};
+    FILE *f = tmpfile();
+
+    if (f == NULL) {
+        return 1;
+    }
+    fwrite(out, sizeof(out[0]), 3, f);
+    rewind(f);
+    size_t count = fread(in, sizeof(in[0]), 10, f);
+    printf("%zu items, first is %d\n", count, in[0]);
+    fclose(f);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror round_trip.c -o round_trip
+<span class="prompt">$</span> ./round_trip
+3 items, first is 90</pre>
+    </div>
+
+    <p>(<code>tmpfile</code> opens a file with no name, and the system removes it when you close
+    it. <code>rewind</code> goes back to the start.)</p>
+
+    <p>We asked for 10 and got 3. That is normal. It means the file had only 3. So <strong>use
+    the number that <code>fread</code> gives back,</strong> and never assume that you got them
+    all. When it returns 0, you are done.</p>
+
+    <details class="predict">
+      <summary>A file has 25 records. You read 10 at a time in a loop. What does
+      <code>fread</code> return on each trip?</summary>
+      <p>10, then 10, then 5, then 0.</p>
+    </details>
+
+    <h3 id="not-portable">Why a file may not move between machines</h3>
+    <p>The bytes in memory follow the rules of <strong>your</strong> computer. Three things can
+    differ on another one:</p>
+
+    <ol>
+      <li><strong>Size.</strong> A <code>long</code> is 8 bytes on a Mac, and 4 on Windows.</li>
+      <li><strong>Padding.</strong> The gaps in a struct may be in other places. (Chapter
+      8.2.)</li>
+      <li><strong>Byte order.</strong> Some computers store the small end of a number first,
+      like 232, 3, 0, 0 above. Others store the big end first.</li>
+    </ol>
+
+    <p>So a file written with <code>fwrite</code> is fine for the same program on the same kind
+    of computer. To share it, decide on every byte yourself. Pick the order, and write one byte
+    at a time:</p>
+
+    <div class="code" data-file="one_byte_at_a_time.c">
+<pre><code>/* 0x12345678 is written as 78 56 34 12, on every computer */
+fputc(value &amp; 0xFF, f);
+fputc((value &gt;&gt; 8) &amp; 0xFF, f);
+fputc((value &gt;&gt; 16) &amp; 0xFF, f);
+fputc((value &gt;&gt; 24) &amp; 0xFF, f);</code></pre>
+    </div>
+
+    <p><code>value % 256</code> gives the lowest byte as well, and <code>value / 256</code>
+    drops it. The <code>&amp;</code> and <code>&gt;&gt;</code> above do the same job. Module 14
+    explains them.</p>
+
+    <p>Real formats, such as PNG for pictures, write down exactly which byte goes where. That is
+    why a picture opens on any computer. Or use text, which avoids the whole problem.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions that save and load raw bytes. Use the number that
+    <code>fread</code> returns every time.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/3-chapter-binary-files</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from saving bytes to when saving fails</h2>
+    <p>You can save data in two ways now. Text is easy to read and goes anywhere. Binary is
+    small and fast, and it needs more care.</p>
+
+    <p>In both chapters, we said "if it fails, return". Files fail more often than anything else
+    in C. The disk fills up, the name is wrong, the cable comes out. Next chapter,
+    <strong>Handling I/O Errors</strong>, is about dealing with that properly.</p>
+  </section>
+
+  <p>Go deeper: cppreference has pages for <a
+  href="https://en.cppreference.com/w/c/io/fread">fread</a> and <a
+  href="https://en.cppreference.com/w/c/io/fwrite">fwrite</a>. <a
+  href="https://beej.us/guide/bgc/html/split/file-inputoutput.html">Beej's Guide to C</a> covers
+  binary files too.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-text-files/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

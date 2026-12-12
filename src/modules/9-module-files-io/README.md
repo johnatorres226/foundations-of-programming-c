@@ -8,7 +8,7 @@
 | **Exercises** | 16 |
 | **Tags** | files, streams, error-handling |
 | **Prerequisites** | Module 8 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,15 @@ Discharges the Module 9 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 9._
+- [file input and output](https://en.cppreference.com/w/c/io) (cppreference.com), in 9.1
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/file-inputoutput.html) (beej.us), in 9.1, 9.3
+- [fopen](https://en.cppreference.com/w/c/io/fopen) (cppreference.com), in 9.2
+- [fgets](https://en.cppreference.com/w/c/io/fgets) (cppreference.com), in 9.2
+- [feof](https://en.cppreference.com/w/c/io/feof) (cppreference.com), in 9.2
+- [fread](https://en.cppreference.com/w/c/io/fread) (cppreference.com), in 9.3
+- [fwrite](https://en.cppreference.com/w/c/io/fwrite) (cppreference.com), in 9.3
+- [errno](https://en.cppreference.com/w/c/error/errno) (cppreference.com), in 9.4
+- [perror](https://en.cppreference.com/w/c/io/perror) (cppreference.com), in 9.4
+- [rename](https://en.cppreference.com/w/c/io/rename) (cppreference.com), in 9.4

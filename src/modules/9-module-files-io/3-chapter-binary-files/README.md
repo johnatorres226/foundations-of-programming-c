@@ -1,6 +1,6 @@
 # 9.3 — Binary Files
 
-**Status:** 🚧 Not yet written · **Module 9 — Files & I/O** · **Exercises:** 4
+**Status:** ✅ Written · **Module 9 — Files & I/O** · **Exercises:** 4
 
 ## Outcome
 

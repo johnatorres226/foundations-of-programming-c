@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.1 — Streams · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 9 · Chapter 1 of 4</p>
+    <h1>Streams</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a program has three doors</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#three-streams">The three streams</a></li>
+            <li><a href="#stderr">Why errors go to <code>stderr</code></a></li>
+            <li><a href="#redirecting">Redirecting a stream</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from three doors to as many as you like</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 8 ended with undefined behavior: break one of C's memory rules, and C promises
+    nothing. This module leaves the inside of memory and looks outward, at how a program talks
+    to the world.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a program has three doors</h2>
+    <p>You have printed and read since Module 1. But where does <code>printf</code> send its
+    text? To the screen, you would say. Often that is true. But the same program can send its
+    text to a file, or to another program, without changing a line of code.</p>
+
+    <p>That works because your program does not know about screens. It only knows about three
+    doors: one for what comes in, one for answers, and one for complaints. Whoever starts the
+    program decides what is on the other side.</p>
+  </section>
+
+  <section class="core-idea">
+    Every C program starts with three open streams: one for input, one for output, and one for
+    errors.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="three-streams">The three streams</h3>
+    <p>A <span class="vocab">stream</span> is a flow of characters, in or out. You get three for
+    free:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Stream</th><th>What it is for</th><th>Goes to, unless you say otherwise</th></tr></thead>
+      <tbody>
+          <tr><td><code>stdin</code></td><td>input</td><td>the keyboard</td></tr>
+          <tr><td><code>stdout</code></td><td>the program's answers</td><td>the screen</td></tr>
+          <tr><td><code>stderr</code></td><td>errors and messages</td><td>the screen</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><code>printf</code> always writes to <code>stdout</code>. Its sibling
+    <code>fprintf</code> lets you choose. The stream goes first:</p>
+
+    <div class="code" data-file="choose_a_stream.c">
+<pre><code>fprintf(stdout, "The total is 42\n");     /* the same as printf */
+fprintf(stderr, "I could not add that\n");</code></pre>
+    </div>
+
+    <p>You have used <code>stdin</code> by name already, in <code>fgets(line, sizeof(line),
+    stdin)</code>.</p>
+
+    <p>Each stream has the type <code>FILE *</code>. The next chapter shows how to open more of
+    them, with a file at the other end.</p>
+
+    <h3 id="stderr">Why errors go to <code>stderr</code></h3>
+    <p>On the screen, the two outputs look the same. So why have two?</p>
+
+    <p>Because someone may save your program's answers in a file. If an error message goes to
+    <code>stdout</code>, it ends up <strong>in the file</strong>, mixed in with the data. The
+    person at the screen sees nothing, and thinks all is well.</p>
+
+    <p>With <code>stderr</code>, the answers go in the file, and the complaint still reaches the
+    screen.</p>
+
+    <p>The rule: <strong>if it is what the user asked for, use <code>stdout</code>. If it is
+    about how things went, use <code>stderr</code>.</strong></p>
+
+    <details class="predict">
+      <summary>A program converts a photo and writes it to <code>stdout</code>. Where should
+      <code>converted 1 photo</code> go?</summary>
+      <p><code>stderr</code>. The photo is the answer. That message is about how things went,
+      and it would damage the photo.</p>
+    </details>
+
+    <h3 id="redirecting">Redirecting a stream</h3>
+    <p>The terminal can change what is behind each door. This is called <span
+    class="vocab">redirecting</span>.</p>
+
+    <div class="code" data-file="sum_up.c" data-stdin="3\n4\nx\n">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int sum = 0;
+    int value = 0;
+
+    while (scanf("%d", &amp;value) == 1) {
+        sum += value;
+    }
+    if (!feof(stdin)) {
+        fprintf(stderr, "Stopped at something that is not a number.\n");
+    }
+    printf("%d\n", sum);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p><code>feof(stdin)</code> says whether the input really ran out. If it did not,
+    <code>scanf</code> stopped for another reason.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./sum_up &lt; numbers.txt
+Stopped at something that is not a number.
+7
+<span class="prompt">$</span> ./sum_up &lt; numbers.txt &gt; answer.txt
+Stopped at something that is not a number.
+<span class="prompt">$</span> cat answer.txt
+7</pre>
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Type</th><th>What it does</th></tr></thead>
+      <tbody>
+          <tr><td><code>&lt; file</code></td><td><code>stdin</code> comes from a file</td></tr>
+          <tr><td><code>&gt; file</code></td><td><code>stdout</code> goes to a file, and replaces what was in it</td></tr>
+          <tr><td><code>&gt;&gt; file</code></td><td><code>stdout</code> is added to the end of a file</td></tr>
+          <tr><td><code>2&gt; file</code></td><td><code>stderr</code> goes to a file</td></tr>
+          <tr><td><code>a | b</code></td><td>the output of <code>a</code> becomes the input of <code>b</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><code>make check-mine</code> has been doing this all along. It sends a file in with
+    <code>&lt;</code>, and saves your output to compare it.</p>
+
+    <details class="predict">
+      <summary>After <code>./sum_up &lt; numbers.txt &gt; out.txt 2&gt; err.txt</code>, what do
+      you see on the screen?</summary>
+      <p>Nothing. The answer is in one file, and the message is in the other.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write one function that is told which stream to use, and two programs that use
+    all three.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/1-chapter-streams</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from three doors to as many as you like</h2>
+    <p>You now know what is behind <code>printf</code> and <code>scanf</code>. Your program
+    reads from one stream and writes to two, and it does not care what they are connected
+    to.</p>
+
+    <p>The terminal can connect a stream to a file. Your program can do that too, for any file
+    it likes. Next chapter, <strong>Reading and Writing Text Files</strong>, shows how.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/io">file input and
+  output</a> page lists every function in <code>&lt;stdio.h&gt;</code>. <a
+  href="https://beej.us/guide/bgc/html/split/file-inputoutput.html">Beej's Guide to C</a> has a
+  friendly chapter on files.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../8-module-memory-deep-dive/4-chapter-memory-undefined-behavior/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>
