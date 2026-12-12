@@ -92,8 +92,9 @@ whole shape before reading a word of it, not stumble onto an index halfway throu
 
 ```html
 <header class="chapter-head">
-  <p class="crumb">Module 1 · Chapter 1</p>
+  <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 1 of 5</p>
   <h1>Your First Program, Line by Line</h1>
+  <ol class="journey" aria-label="Steps in this chapter">…</ol>
   <nav class="chapter-toc" aria-label="Chapter contents">
     <p>In this chapter</p>
     <ol>
@@ -131,6 +132,18 @@ Rules:
 - This is not decoration — it lets a learner see the chapter's shape (how many parts, what
   each covers, and that homework is waiting at the end) before committing to read it start
   to end, and lets them jump back to one part later.
+- **On wide screens it sits in the left margin and stays put.** `assets/style.css` does
+  this. The text stays centered, and the HTML is the same at every width.
+
+### The path through a chapter
+
+Every chapter with exercises runs **Read → Practice → Quiz → next chapter**. The `.journey`
+bar shows those three steps on `CONTENT.html`, `HOMEWORK.html`, and `QUIZ.html`, and the
+bottom links follow the same order. The crumb links back to the course map.
+
+`index.html` at the repo root is the course map and the front door. A new chapter is not
+done until it is linked there. Pages save nothing (§2), so the learner sees their progress
+by running `make check-mine`.
 
 ---
 
@@ -162,47 +175,39 @@ fit splits into **continuation chapters** (`5-chapter-pointers-part-1`,
 
 A module holds roughly 4–5 chapters.
 
-### Depth checklist — a measurable floor, not a vibe
+### Length limits
 
-"About 20 minutes" is not checkable by eye once ~65 chapters exist. Before a chapter is
-called done, run this from the repo root (a plain `grep -o` undercounts badly — HTML
-attributes wrap across lines, so it has to parse the three sections as blocks, not lines):
+`make check-content` enforces these:
 
-```sh
-python3 - "src/modules/<path>/CONTENT.html" <<'EOF'
-import re, sys
-html = open(sys.argv[1]).read()
-total = 0
-for cls in ("big-picture", "how", "zoom-out"):
-    m = re.search(rf'<section class="{cls}">(.*?)</section>', html, re.S)
-    body = re.sub(r'<svg.*?</svg>', '', m.group(1), flags=re.S)
-    words = re.sub(r'<[^>]+>', ' ', body).split()
-    total += len(words)
-print(total, "words, ~%.1f min @150wpm" % (total / 150))
-EOF
-```
+- **The chapter's word ceiling in `CONTENT-PLAN.md`**, for Big Picture, How It Works, and Zoom
+  Out together. Hard ideas get more words than easy ones. Code and terminal text count.
+  Diagrams and stepper narration do not.
+- **At most six ideas**, one `<h3>` each.
+- **Sentences average 15 words or fewer.**
+- **At least one stepper or "predict the output" question** in How It Works, and a stepper
+  where the plan asks for one.
+- **At most 120 words of homework per exercise.**
 
-This counts **Big Picture + How It Works + Zoom Out** — prose, code, and terminal text
-alike (a beginner reads a code block slowly, not for free), excluding only inline SVG
-diagram markup.
+A person has to check this one: **every paragraph earns its place.** Keep it only if the
+learner needs it for this chapter's goal, exercises, or quiz. Otherwise move it to the chapter
+that needs it, or cut it.
 
-**Prototype-phase target: 3,500–5,200 words per chapter (~18–22 minutes at ~240
-words/minute).** This is deliberately generous for where the course is right now: build
-every chapter out to real depth first — worked examples, gotchas, diagrams, second and
-third angles on the idea — and curate/trim once all ~65 chapters exist and can be compared
-side by side. Cutting a too-long chapter later is easy; a thin chapter nobody expanded is a
-silent gap. Treat this band as the current target for **every** chapter, Module 0 included,
-not a ceiling to avoid — a first draft that lands under 3,500 is not done yet.
+There is no minimum. An earlier 3,500-word floor produced chapters written to the count. A
+short chapter is done when a learner can do its exercises and pass its quiz. A chapter that
+needs more than six ideas is two chapters.
 
-- **Under ~2,500 words:** not done. Add real coverage — another angle on the idea, a second
-  worked example, a diagram, a gotcha the topic actually has — never padding sentences.
-- **~3,500–5,200 words:** the prototype target band.
-- **Over ~6,000 words:** likely two topics wearing one chapter — split into a continuation
-  chapter (§5) instead.
+### Steppers and predict questions
 
-This band will shrink once the whole course exists and curation starts — it is a
-build-it-out number for the prototype, not a permanent one. Document in the PR if a chapter
-lands outside it.
+- **A stepper (`.stepper`) is required wherever values change as the code runs:** loops,
+  recursion, arrays, pointers, and memory. The learner steps through a real program, watches
+  memory and output, and answers a question before the key moments. A wrong answer explains
+  itself and lets them go on.
+- **Other chapters need at least one predict question (`.predict`).** Ask first. The answer
+  stays closed until they open it.
+
+`make check-content` runs the stepper's program and compares every step's memory values and
+output with the real ones. It skips `if` and loop header lines and pointer addresses, so check
+those by hand.
 
 ### Write the heading after the paragraph, against the paragraph
 
@@ -215,16 +220,6 @@ reader is looking at. (Chapter 0.1 shipped this exact mistake once: title "What 
 Actually Is," but its Big Picture heading named the compiler — a chapter-0.4 idea the
 paragraph beneath it never raised. Fixed to name what the paragraph actually argues: that
 this question matters more in C than in most languages.)
-
-Two structural signals correlate with real depth and are easy to check without counting
-words:
-
-- **`.how` has at least one `.gotcha` or figure/diagram per `<h3>` subsection** once it has
-  subsections — naming a sub-topic without its trap or its picture is a heading with nothing
-  under it.
-- **The chapter's `.how-index` (if present) has 2+ entries** — a section too thin to name
-  more than one part of itself is a section that has not been broken down enough to show its
-  own progression.
 
 ---
 
@@ -318,7 +313,7 @@ hands-on setup check the learner verifies by eye.
 
 ### Exercise shapes
 
-Every exercise is one of two shapes. `tools/run-tests.sh` (invoked by `make check` and
+Every exercise is one of three shapes. `tools/run-tests.sh` (invoked by `make check` and
 `make check-mine`) tells them apart by what it finds in `tests/`:
 
 - **Function exercise.** `exercises/NN_name.c` defines functions and has **no `main`**.
@@ -332,8 +327,19 @@ Every exercise is one of two shapes. `tools/run-tests.sh` (invoked by `make chec
   chapters especially, before the learner can write a function with a return value worth
   asserting on.
 
-Both shapes share one filename stem (`NN_name`) across `exercises/`, `tests/`, and the
+- **Script exercise.** `tests/NN_name_test.sh` runs inside a fresh copy of the exercise in
+  `build/`, with `CC` and `CFLAGS` set. Exit 0 is a pass. Use it when the thing to check is not
+  a return value or an output: a `Makefile`, a header, a leak, or a test the learner wrote.
+
+All shapes share one filename stem (`NN_name`) across `exercises/`, `tests/`, and the
 matching file in `src/back-of-the-book/`.
+
+**An exercise may be a folder.** From Module 10 on, `exercises/NN_name/` can stand in for
+`NN_name.c`. Every `.c` file in it is compiled together, and the solution is a folder of the
+same name.
+
+**A page sample can need several files.** Put `data-with="stack.c stack.h"` on a `.code` block
+and `make check-content` compiles it together with those samples from the same page.
 
 ### Unfinished stubs
 
@@ -352,8 +358,37 @@ int add(int a, int b) {
 ```
 
 A program-exercise stub does the same in `main`: print a `TODO:` line to `stderr`, `return
-1`. Its empty stdout will not match `tests/NN_name.expected`, so `make check-mine` reports a
-clear `FAIL`, not a crash dump.
+1`.
+
+`make check-mine` reports an exercise whose stderr starts with `TODO:` as **TODO**, not
+FAIL. FAIL means the learner wrote something and it is wrong. The run ends with how many are
+done and which exercise is next.
+
+**Functions come before Module 3.** Most exercises in Modules 1 and 2 ask for a function
+body. Chapter 1.2's "Before you practice: filling in a function" explains what the learner
+needs for that. Link to it and do not explain it again.
+
+**Repair exercises are the one exception.** Where the lesson is finding a mistake (chapter 1.5,
+all of Module 11, and single exercises in later modules), the file the learner gets is a whole program that is already broken. It may fail to
+compile, print the wrong answer, or trip a sanitizer. Say so in the homework, because it reports
+FAIL from the start.
+
+### Projects and the capstone
+
+**A module project** is `module-project/PROJECT.html`, copied from
+`.claude/templates/project-template.html`: one page, at most 500 words without its code blocks
+(`make check-content` counts them). It takes several sittings and uses only its module and what
+came before. Its pieces are ordinary exercises in `module-project/exercises/` and `tests/`, and
+the solutions are in `src/back-of-the-book/module-<N>/module-project/`.
+
+**The path out of a module** is last quiz → project → exam → next module.
+
+**The capstone** is `src/capstone/CAPSTONE.html`. It is one program in one folder,
+`src/capstone/exercises/project/`, built in five milestones. Each milestone is a script,
+`src/capstone/tests/NN_name_test.sh`, and all of them run against that same folder. The solution
+is `src/back-of-the-book/capstone/project/`. **It uses no threads.** It waits for one person and
+holds a few hundred cards, so threads would add risk and give nothing back. The page says so, and
+offers a threaded extension.
 
 ### Per-exercise overrides
 
@@ -419,6 +454,7 @@ plus the rare reading-and-quiz-only chapter elsewhere (M14.5, for example).
 make check                              # every reference solution, whole course
 make check-mine                         # your exercises/, whole course
 make check-mine CHAPTER=1-module-basics/1-chapter-first-program   # one chapter only
+make check-content                      # lesson pages: links, samples, steppers, quizzes
 make selftest                           # regression-tests the harness itself
 ```
 
@@ -469,6 +505,14 @@ misunderstanding teaches, and why the right answer is right:
 `backticks` in `q`, `text`, or `why` — `quiz.js` renders it as `<code>`. No other markup. A quiz that only
 explains the right answer teaches half as much.
 
+**How the quiz behaves.** Options are shuffled, so never write "the first option". A wrong
+pick shows its own `why` and lets the learner pick again. The right pick shows every `why`.
+The score counts first tries.
+
+**Do not give the answer away by length.** Write wrong answers as long and as specific as the
+right one. `make check-content` fails a quiz whose right answer is the longest in more than
+half of its questions.
+
 **Quiz answers in `back-of-the-book`.** Each chapter's
 `src/back-of-the-book/module-<N>/<N>-chapter-<topic>/ANSWERS.md` holds `QUIZ.html`'s correct
 answers and their reasoning, one entry per question, in the same format as exam answers
@@ -506,33 +550,40 @@ correct answer and why, without re-deriving it from the interactive page.
 ## 11. Repository layout
 
 ```
+index.html         # the course map, the first page a learner opens
 README.md · SYLLABUS.md · CONTRIBUTING.md · CHANGELOG.md · LICENSE
 CRITICAL-PATH.md   # gitignored — local orchestration only, regenerated from the issue graph
 Makefile · .clang-format · .gitignore
-.claude/project-specs/PRD.md · .claude/project-specs/DESIGN-GUIDELINES.md · .claude/CLAUDE.md
+.claude/project-specs/{PRD,CONTENT-PLAN,DESIGN-GUIDELINES}.md · .claude/CLAUDE.md
 .claude/templates/chapter-template.html · .claude/templates/quiz-template.html · .claude/templates/exam-template.html
-.claude/templates/homework-template.html
+.claude/templates/homework-template.html · .claude/templates/project-template.html
     # copy these, never start blank
-assets/style.css · assets/quiz.js · assets/mermaid.min.js
+assets/style.css · assets/quiz.js · assets/stepper.js · assets/mermaid.min.js
 .github/ISSUE_TEMPLATE/*.yml · .github/workflows/{ci,release}.yml
 tools/run-tests.sh · tools/selftest.sh · tools/selftest/    # the TDD harness, see §9
+tools/check-content.py             # checks the lesson pages, see §5 and §10
 src/modules/<N>-module-<topic>/
     README.md
     <N>-chapter-<topic>/
         README.md · CONTENT.html · QUIZ.html
         exercises/NN_name.c            # learner-facing stub, no solution logic
         exercises/HOMEWORK.html        # bridges chapter to exercises, see §9. Not in Module 0.
+        exercises/NN_name/             # or a folder of files, from Module 10 on
         tests/NN_name_test.c           # function exercise: main() + assert()
+        tests/NN_name_test.sh          # script exercise: exit 0 is a pass
         tests/NN_name.expected         # program exercise: exact stdout
         tests/NN_name.input            # program exercise: optional stdin
         tests/NN_name.sanitize         # optional: "thread" overrides the default sanitizer
         tests/NN_name.requires         # optional: a header that gates the exercise to SKIP
-    module-project/ · module-exam/EXAM.html
+    module-project/{PROJECT.html,exercises/,tests/} · module-exam/EXAM.html
 src/back-of-the-book/module-<N>/
     exam-answers.md                    # exam's correct answers + reasoning only, see §10
     <N>-chapter-<topic>/NN_name.c      # reference solution, mirrors the exercise filename
     <N>-chapter-<topic>/ANSWERS.md     # that chapter's quiz answers + reasoning, see §10
+    module-project/NN_name.c           # the project's reference solution
 src/capstone/
+    CAPSTONE.html · exercises/project/ · tests/NN_name_test.sh     # see §9
+src/back-of-the-book/capstone/project/ # its reference solution
 ```
 
 `ANSWERS.md` lives in the chapter's `src/back-of-the-book/module-<N>/<N>-chapter-<topic>/`
@@ -573,7 +624,10 @@ SemVer, recorded in `CHANGELOG.md`:
 - [ ] Big Picture and Zoom Out headings name what they connect to — not the bare label (§3)
 - [ ] `.chapter-toc` present in `.chapter-head`, right after `<h1>`, with a nested list for `.how`'s subsections and a final "Homework →" entry if the chapter has one (§3)
 - [ ] `.try-it` bridges to Homework in 1–3 sentences plus the check command — the per-exercise breakdown and solution reveal live in Homework, not here (§9)
-- [ ] Passes the depth checklist (§5) — word count in the target band, or a documented reason if not
+- [ ] `make check-content` passes (§5)
+- [ ] Every paragraph is needed for the goal, the exercises, or the quiz (§5)
+- [ ] A stepper wherever values change as the code runs (§5)
+- [ ] Linked from `index.html`, with the `.journey` bar and bottom links in order (§3)
 - [ ] `QUIZ.html` has a `why` on **every** option (not in Module 0)
 - [ ] Every new technical term is defined on first use
 - [ ] No "simply", "just", "obviously", "of course", "as you know"

@@ -9,23 +9,27 @@ real files. Audience has **minimal programming experience**; prose targets **6th
 |---|---|
 | **`.claude/project-specs/PRD.md`** | The executable spec. Curriculum, chapter structure, citation rules, TDD order, definition of done. |
 | **`.claude/project-specs/DESIGN-GUIDELINES.md`** | Branding and the component kit. Deliberately short. |
+| **`.claude/project-specs/CONTENT-PLAN.md`** | Every chapter's ideas, level, and word ceiling. `make check-content` enforces it. |
 | **`SYLLABUS.md`** | Every chapter's declared learning outcomes. Recaps are written against this file. |
 | **`.claude/templates/chapter-template.html`** | Copy for every new `CONTENT.html`. All six sections and every component, verified rendering offline. Change asset paths to `../../../../assets/`. |
 | **`.claude/templates/quiz-template.html`** | Copy for every new `QUIZ.html`. Edit only the JSON block. |
 | **`.claude/templates/homework-template.html`** | Copy for every new `exercises/HOMEWORK.html` (chapters with real exercises — not Module 0). Bridges chapter concepts to what each exercise asks; see `.claude/project-specs/PRD.md` §9. |
+| **`.claude/templates/project-template.html`** | Copy for every new `module-project/PROJECT.html`. At most 500 words; see `.claude/project-specs/PRD.md` §9. |
 | **`.claude/templates/exam-template.html`** | Copy for every new `module-exam/EXAM.html`. Same schema and engine as the quiz template, longer, with an optional `section` field to group questions by chapter. Correct answers + reasoning also live in `src/back-of-the-book/module-<N>/exam-answers.md`; see `.claude/project-specs/PRD.md` §10. |
 | **`CRITICAL-PATH.md`** | What to work on next. Generated from the GitHub issue graph; dispatch only unblocked issues. Gitignored — local orchestration only, never pushed. Regenerate from the issue graph when stale. |
 | **`SPRINT-REVIEWS.md`** | Raw sprint review feedback, appended sprint by sprint during the prototype build. Gitignored — local only, parked until the prototype is complete, then triaged into the GitHub issue graph. |
 
-## Sprint delivery
+## Delivery
 
-The prototype content build runs in sprints: each covers a defined batch of
-modules/chapters, then work pauses for a sprint review. Feedback from that review goes
-into `SPRINT-REVIEWS.md`, one section per sprint — parked, not acted on mid-sprint. All of
-it stays parked until the full prototype (every module/chapter, content only, no UX/UI
-pass) is done; only then does it get triaged into the GitHub issue graph and drive a
-separate iteration phase (UX/UI, engagement, polish). Don't jump ahead and fix a
-sprint-review item early — park it and keep building the next sprint.
+Build every module first, to `CONTENT-PLAN.md`. There are no sprints. When everything is laid
+out, the maintainer reviews it module by module, files issues, and groups the fixes into
+releases.
+
+`SPRINT-REVIEWS.md` holds earlier feedback. The theme toggle, Matrix look, palette, and videos
+stay parked until that review.
+
+After the build, large content changes will go through a review council: several reviewers with
+different stances, so no change rests on one opinion. It is not designed yet.
 
 ## `.claude/` layout
 
@@ -33,11 +37,11 @@ This file is the only thing you read cold — everything else it points to. Two
 directories behind it, split by what a reader does with the file, not by topic:
 
 - **`.claude/project-specs/`** — rules you follow but never copy: `PRD.md`,
-  `DESIGN-GUIDELINES.md`. Read-only decisions; changing one changes the rule for
+  `CONTENT-PLAN.md`, `DESIGN-GUIDELINES.md`. Read-only decisions; changing one changes the rule for
   every chapter, so a change here is a real design change, not routine authoring.
 - **`.claude/templates/`** — files you copy then edit: `chapter-template.html`,
-  `quiz-template.html`, `exam-template.html`. Each new `CONTENT.html`/`QUIZ.html`/
-  `EXAM.html` starts as a copy of one of these with asset paths corrected for its
+  `homework-template.html`, `quiz-template.html`, `project-template.html`,
+  `exam-template.html`. Each new page starts as a copy of one of these with asset paths corrected for its
   real depth, never written blank.
 
 New spec content goes in `project-specs/`; a new copyable skeleton goes in
@@ -66,11 +70,13 @@ these two it is, or ask whether it needs a third category before creating one.
 
 ## Exercise shapes (PRD §9)
 
-Two shapes, told apart by what's in `tests/`. A **function exercise** pairs
+Three shapes, told apart by what's in `tests/`. A **function exercise** pairs
 `exercises/NN_name.c` (no `main`) with `tests/NN_name_test.c` (`main` + `assert`s),
 compiled and run together. A **program exercise** pairs a full-program
 `exercises/NN_name.c` with `tests/NN_name.expected` (its exact stdout), optionally fed
-`tests/NN_name.input` on stdin. Unfinished stubs must compile clean under `-Werror`
+`tests/NN_name.input` on stdin. A **script exercise** has
+`tests/NN_name_test.sh`, run inside a copy of the exercise (exit 0 is a pass). From Module 10
+on, an exercise may be a folder `exercises/NN_name/`. Unfinished stubs must compile clean under `-Werror`
 (`(void)` your unused parameters) and fail with a `TODO:` message, never a linker dump.
 Solutions live at the matching path under `src/back-of-the-book/module-<N>/`; quiz/exam
 answers go in that same chapter's `ANSWERS.md`.
@@ -86,6 +92,7 @@ instead of a false pass — `<threads.h>` on Apple Clang is the reason this exis
 make check                          # every reference solution against tests/, -Werror
 make check-mine                     # your own exercises/ against tests/
 make check-mine CHAPTER=<fragment>  # scope either to one chapter — do this while writing one
+make check-content                  # lesson pages: links, code samples, steppers, quizzes
 make selftest                       # regression-tests the harness itself (tools/selftest/)
 make lint                           # clang-format check
 ```
