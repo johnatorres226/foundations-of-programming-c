@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 3 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 3 of 5 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../4-chapter-input-and-output/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -66,7 +71,7 @@
         { "text": "`char` is really a small whole number, and ASCII assigns the digit characters consecutive numbers starting from `'0'`",
           "correct": true,
           "why": "Right. `'0'` through `'9'` have consecutive ASCII values, so the distance between any digit character and `'0'` equals the digit it represents." },
-        { "text": "`printf` performs the conversion automatically whenever it sees a minus sign",
+        { "text": "`printf` does the conversion by itself whenever it sees a minus sign next to a character, so `- '0'` only acts as a signal to it",
           "correct": false,
           "why": "`printf` is not involved here at all — `digit - '0'` is ordinary integer subtraction that happens before anything is printed." },
         { "text": "Subtracting a character from a character always produces zero",
@@ -83,7 +88,7 @@
         { "text": "Most decimal fractions cannot be represented exactly in binary, so two values that should be mathematically equal can differ by a tiny amount",
           "correct": true,
           "why": "Right. A floating-point value is the closest binary approximation to the number you wrote, not always the number itself. Two computations that should match can land a tiny amount apart." },
-        { "text": "`double` values are always rounded to the nearest whole number before comparison",
+        { "text": "`double` values are always rounded to the nearest whole number before they are compared, so `0.6 == 1.4` would count as equal and give a wrong answer",
           "correct": false,
           "why": "Nothing rounds a `double` to a whole number automatically. It keeps its fractional part — that fractional part is exactly what makes exact comparison risky." }
       ]

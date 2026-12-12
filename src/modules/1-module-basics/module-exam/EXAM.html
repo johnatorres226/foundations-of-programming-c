@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1 Exam — Basics · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Exam</p>
+    <h1>Module 1 exam: Basics</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../2-module-control-flow/1-chapter-making-decisions/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM1+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Your First Program, Line by Line",
+      "q": "Where does a C program start running?",
+      "options": [
+        {
+          "text": "At the first line of the file",
+          "correct": false,
+          "why": "The first line is usually an `#include`, which is an instruction for the build, not a step to run."
+        },
+        {
+          "text": "At `main`, wherever it is in the file",
+          "correct": true,
+          "why": "Right. The computer looks for `main` and begins there."
+        },
+        {
+          "text": "At the first `printf` it finds",
+          "correct": false,
+          "why": "`printf` is one step inside a function. It runs only when the program reaches it."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Your First Program, Line by Line",
+      "q": "What does `printf(\"a\\nb\\n\");` show?",
+      "options": [
+        {
+          "text": "`a\\nb\\n`, the way it is typed",
+          "correct": false,
+          "why": "`\\n` is a special character. It becomes a new line and is not shown as two characters."
+        },
+        {
+          "text": "`ab` on one line",
+          "correct": false,
+          "why": "The `\\n` between them starts a new line."
+        },
+        {
+          "text": "`a` and `b` on separate lines",
+          "correct": true,
+          "why": "Right. Each `\\n` ends a line."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Your First Program, Line by Line",
+      "q": "What does `return 0;` in `main` say?",
+      "options": [
+        {
+          "text": "The program finished and all went well",
+          "correct": true,
+          "why": "Right. Zero means success. Any other number means something went wrong."
+        },
+        {
+          "text": "The program printed nothing",
+          "correct": false,
+          "why": "It says nothing about printing. A program that printed a lot still returns 0."
+        },
+        {
+          "text": "The program should start again from the top",
+          "correct": false,
+          "why": "`return` ends the function. Ending `main` ends the program."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: How C Becomes a Program",
+      "q": "Put the four jobs in order.",
+      "options": [
+        {
+          "text": "Compile, preprocess, link, assemble",
+          "correct": false,
+          "why": "The preprocessor has to edit the text before the compiler reads it."
+        },
+        {
+          "text": "Preprocess, compile, assemble, link",
+          "correct": true,
+          "why": "Right. Edit the text, check the C, make machine code, join the pieces."
+        },
+        {
+          "text": "Link, preprocess, compile, assemble",
+          "correct": false,
+          "why": "Linking joins finished pieces, so it has to come last."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: How C Becomes a Program",
+      "q": "`#define DOZEN 12` is at the top of a file. What does the compiler see where you wrote `DOZEN`?",
+      "options": [
+        {
+          "text": "`12`",
+          "correct": true,
+          "why": "Right. The preprocessor has already swapped the text."
+        },
+        {
+          "text": "A variable named `DOZEN` that holds 12",
+          "correct": false,
+          "why": "A macro is not a variable. No box in memory is made for it."
+        },
+        {
+          "text": "The word `DOZEN`, which it looks up later",
+          "correct": false,
+          "why": "By the time the compiler runs, the word is gone from the text."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: How C Becomes a Program",
+      "q": "The build says \"undefined symbol: add\". Which job is complaining, and why?",
+      "options": [
+        {
+          "text": "The preprocessor, because `add` was not defined with `#define`",
+          "correct": false,
+          "why": "The preprocessor does not check names. It only swaps text."
+        },
+        {
+          "text": "The compiler, because it does not know what adding is",
+          "correct": false,
+          "why": "The compiler was told that `add` exists, or it would have stopped earlier with a different error."
+        },
+        {
+          "text": "The linker, because nobody supplied the code for `add`",
+          "correct": true,
+          "why": "Right. Your code uses `add`, and the linker could not find it anywhere."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Variables and Types",
+      "q": "What is in `x` after `int x = 9 / 4;`?",
+      "options": [
+        {
+          "text": "2.25",
+          "correct": false,
+          "why": "An `int` has no room for a decimal part."
+        },
+        {
+          "text": "2",
+          "correct": true,
+          "why": "Right. C drops everything after the point."
+        },
+        {
+          "text": "3",
+          "correct": false,
+          "why": "C does not round up. It cuts off."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Variables and Types",
+      "q": "You need to store the price 4.75. Which type fits?",
+      "options": [
+        {
+          "text": "`double`",
+          "correct": true,
+          "why": "Right. It holds numbers with a decimal part."
+        },
+        {
+          "text": "`int`",
+          "correct": false,
+          "why": "It would keep only the 4."
+        },
+        {
+          "text": "`char`",
+          "correct": false,
+          "why": "It holds one character, or a very small whole number."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Variables and Types",
+      "q": "An `unsigned char` holds 255, and you add 1. What does it hold now?",
+      "options": [
+        {
+          "text": "256",
+          "correct": false,
+          "why": "One byte has no room for 256."
+        },
+        {
+          "text": "It is undefined, so anything could happen",
+          "correct": false,
+          "why": "That is true for a plain `int` at its limit. For unsigned types, C promises what happens."
+        },
+        {
+          "text": "0",
+          "correct": true,
+          "why": "Right. Unsigned types wrap around."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Getting Input and Showing Output",
+      "q": "Which line prints the `double` named `cost` with two decimals?",
+      "options": [
+        {
+          "text": "`printf(\"%d.2\\n\", cost);`",
+          "correct": false,
+          "why": "`%d` is for an `int`. The `.2` after it would be printed as plain text."
+        },
+        {
+          "text": "`printf(\"%.2f\\n\", cost);`",
+          "correct": true,
+          "why": "Right. `.2` means two decimals, and `f` is for a `double`."
+        },
+        {
+          "text": "`printf(\"%2d\\n\", cost);`",
+          "correct": false,
+          "why": "That asks for an `int` in at least two spaces."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Getting Input and Showing Output",
+      "q": "Why is there an `&` in `scanf(\"%d\", &age)`?",
+      "options": [
+        {
+          "text": "`scanf` needs to know where `age` is, so it can fill it",
+          "correct": true,
+          "why": "Right. `&age` is the address of the box."
+        },
+        {
+          "text": "It tells `scanf` to expect more than one number",
+          "correct": false,
+          "why": "The pattern says how many to read. This one reads one."
+        },
+        {
+          "text": "It joins the text and the variable together",
+          "correct": false,
+          "why": "Nothing is being joined. `&` gives a location in memory."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Getting Input and Showing Output",
+      "q": "You read a number with `%d`, then one character with `%c`. The character comes out as a new line. How do you fix it?",
+      "options": [
+        {
+          "text": "Read the character twice and ignore the second one",
+          "correct": false,
+          "why": "The new line comes first, so you would be ignoring the one you want."
+        },
+        {
+          "text": "Use `%d` for the character too",
+          "correct": false,
+          "why": "`%d` reads whole numbers, so typing a letter would fail."
+        },
+        {
+          "text": "Put a space before it, as in `\" %c\"`",
+          "correct": true,
+          "why": "Right. The space skips any blanks that are waiting, including the leftover new line."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: When Things Break",
+      "q": "The compiler prints nine errors. What do you do first?",
+      "options": [
+        {
+          "text": "Fix the last one, since it is closest to the prompt",
+          "correct": false,
+          "why": "Later errors are often caused by earlier ones."
+        },
+        {
+          "text": "Fix the first one, then compile again",
+          "correct": true,
+          "why": "Right. One mistake can cause many messages, and they often vanish together."
+        },
+        {
+          "text": "Remove `-Wall`, so there are fewer of them",
+          "correct": false,
+          "why": "That hides warnings. The mistakes are still there."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: When Things Break",
+      "q": "Your program builds and runs, but the total is wrong. Which tool helps you watch the total change?",
+      "options": [
+        {
+          "text": "A debugger, with a breakpoint where the total is updated",
+          "correct": true,
+          "why": "Right. You can stop there and print the value each time."
+        },
+        {
+          "text": "The compiler, with more warning flags turned on",
+          "correct": false,
+          "why": "The code is legal C, so the compiler has nothing to say."
+        },
+        {
+          "text": "The linker, by building the program again from the start",
+          "correct": false,
+          "why": "Building it again gives you the same program and the same wrong total."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: When Things Break",
+      "q": "What does AddressSanitizer catch?",
+      "options": [
+        {
+          "text": "Spelling mistakes in variable names",
+          "correct": false,
+          "why": "The compiler catches those before the program runs."
+        },
+        {
+          "text": "Loops that give the wrong sum",
+          "correct": false,
+          "why": "Nothing is wrong with the memory there, so it stays silent."
+        },
+        {
+          "text": "Uses of memory that your program should not touch",
+          "correct": true,
+          "why": "Right. It watches each read and write while the program runs."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

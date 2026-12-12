@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1 Project — A Shop Receipt · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Project</p>
+    <h1>Project: A Shop Receipt</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a small program for a shop. It asks what someone bought, how many, and what one
+    costs. Then it prints a neat receipt. It uses only Module 1: variables, types, input, and
+    output.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p>Here is one run. The person typed <code>Green tea</code>, <code>3</code>, and
+    <code>2.50</code>.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./receipt
+Item: Green tea
+How many: 3
+Price: 2.50
+
+Green tea        3 x   2.50
+Subtotal             7.50
+Tax (10%)            0.75
+Total                8.25</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The plan</h2>
+    <p>Build the two small functions first. Then write the program, one line of output at a
+    time. Run the check after each piece. A program that prints the first line right is a good
+    place to be.</p>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_line_total.c</code></strong> holds <code>double line_total(int count,
+    double price)</code>. It returns the count times the price.</p>
+
+    <p><strong><code>02_add_tax.c</code></strong> holds <code>double tax_on(double
+    amount)</code>. The tax is 10%. Use <code>#define TAX_RATE 0.10</code> for it, so that the
+    number is in one place.</p>
+
+    <p><strong><code>03_receipt.c</code></strong> is the whole program. Copy your two functions
+    in, above <code>main</code>. The item name can have a space in it, so read it with
+    <code>fgets</code>.</p>
+
+    <p><code>fgets</code> keeps the new line at the end of the name. This line removes it. Copy
+    it as it is, and add <code>#include &lt;string.h&gt;</code> at the top:</p>
+
+    <div class="code" data-file="remove_the_new_line.c">
+<pre><code>name[strcspn(name, "\n")] = '\0';</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The exact layout</h2>
+    <p>The check compares every space. Here are the widths:</p>
+
+    <ul>
+      <li>The item name uses 15 spaces, lined up left. The count uses 3, then <code> x </code>,
+      then the price uses 6 with 2 decimals.</li>
+      <li>The other three lines use 15 spaces for the words, lined up left. The amount uses 10,
+      with 2 decimals.</li>
+      <li>There is an empty line after the questions. The questions end with a space, and no
+      <code>\n</code>.</li>
+    </ul>
+
+    <div class="gotcha">
+      <p>When the input comes from a file, as it does in the check, you will not see the typed
+      answers. The three questions run together on one line. That is expected.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Try a name longer than 15 letters. Try typing <code>three</code> for the count. What
+    happens, and can you explain why? Then change the tax rate. How many places did you have to
+    edit?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/1-module-basics/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=1-module-basics/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../5-chapter-when-things-break/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM1+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>
