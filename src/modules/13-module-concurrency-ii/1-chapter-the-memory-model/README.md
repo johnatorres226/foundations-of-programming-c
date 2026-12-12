@@ -1,6 +1,6 @@
 # 13.1 — The Memory Model
 
-**Status:** 🚧 Not yet written · **Module 13 — Concurrency II** · **Exercises:** 3
+**Status:** ✅ Written · **Module 13 — Concurrency II** · **Exercises:** 3
 
 ## Outcome
 

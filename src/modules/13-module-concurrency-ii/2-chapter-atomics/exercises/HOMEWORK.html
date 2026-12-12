@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.2 Homework — Atomics · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 13 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: Atomics</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises, all checked by ThreadSanitizer. In the last one, it will not help
+    you.</p>
+  </section>
+
+  <section>
+    <h2 id="atomic-hits"><code>exercises/01_atomic_hits.c</code></h2>
+    <p>Write <code>void hit(atomic_int *hits)</code>, which adds 1, and <code>int
+    take_hits(atomic_int *hits)</code>, which returns the count and sets it back to 0.</p>
+
+    <p>In <code>take_hits</code>, no hit may get lost. If you load first and then store a 0,
+    what happens to a hit that comes in between? One of <a href="../CONTENT.html#load-store">the
+    calls in the table</a> does both in one step.</p>
+  </section>
+
+  <section>
+    <h2 id="next-job"><code>exercises/02_next_job.c</code></h2>
+    <p>Write <code>int next_job(atomic_int *next, int count)</code>. It returns the number of
+    the next job, or <code>-1</code> when all <code>count</code> are gone. Each number is given
+    out once. Use a single <a
+    href="../CONTENT.html#counter"><code>atomic_fetch_add</code></a>.</p>
+
+    <p>The counter will go a little higher than <code>count</code> at the end. Is that a
+    problem?</p>
+  </section>
+
+  <section>
+    <h2 id="stop-flag"><code>exercises/03_stop_flag.c</code></h2>
+    <p>A worker counts until <code>main</code> tells it to stop. The flag is a plain
+    <code>int</code>, so this is a data race, and the worker might never see it.
+    <code>count</code> is read too, while the worker still changes it.</p>
+
+    <p>Make both atomic, and use <a href="../CONTENT.html#load-store">loads and stores</a>. The
+    output should be <code>stopped</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="not-enough"><code>exercises/04_not_enough.c</code></h2>
+    <p>Each step in <code>buy</code> is atomic, and there is a <a
+    href="../CONTENT.html#limits">gap between two of them</a>. ThreadSanitizer says nothing, and
+    the program sells too many. The short sleep makes the gap wide enough for you to see it.</p>
+
+    <p>Use a mutex, and make <code>left</code> a plain <code>int</code> again. The output should
+    be <code>sold 3, left 0</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/2-chapter-atomics</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 13.4 — C11 threads.h
 
-**Status:** 🚧 Not yet written · **Module 13 — Concurrency II** · **Exercises:** 3
+**Status:** ✅ Written · **Module 13 — Concurrency II** · **Exercises:** 3
 
 ## Outcome
 

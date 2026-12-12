@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.4 Quiz — C11 threads.h · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is the C11 name for `pthread_create`?",
+      "options": [
+        {
+          "text": "`thrd_create`",
+          "correct": true,
+          "why": "Right. It takes one argument less, because there are no settings."
+        },
+        {
+          "text": "`thread_new`",
+          "correct": false,
+          "why": "There is no such function in C."
+        },
+        {
+          "text": "`mtx_create`",
+          "correct": false,
+          "why": "`mtx` is short for \"mutex\". That is about locks."
+        }
+      ]
+    },
+    {
+      "q": "What does a C11 thread function return?",
+      "options": [
+        {
+          "text": "A `void *`, as with pthreads",
+          "correct": false,
+          "why": "That is one of the few real differences."
+        },
+        {
+          "text": "Nothing",
+          "correct": false,
+          "why": "It has to return a value, like `main`."
+        },
+        {
+          "text": "An `int`",
+          "correct": true,
+          "why": "Right. You can collect it with `thrd_join`."
+        }
+      ]
+    },
+    {
+      "q": "Why does this course teach pthreads first?",
+      "options": [
+        {
+          "text": "They are faster",
+          "correct": false,
+          "why": "On Linux, both do the same work underneath."
+        },
+        {
+          "text": "They work on Macs, too",
+          "correct": true,
+          "why": "Right. Macs do not have `threads.h`."
+        },
+        {
+          "text": "They cannot have race conditions",
+          "correct": false,
+          "why": "Every kind of thread can."
+        }
+      ]
+    },
+    {
+      "q": "A feature is in the C standard. What does that tell you?",
+      "options": [
+        {
+          "text": "It works on every computer",
+          "correct": false,
+          "why": "`threads.h` is in the standard, and Macs do not have it."
+        },
+        {
+          "text": "It is better than anything older",
+          "correct": false,
+          "why": "Newer is not always better, and the older one may be in more places."
+        },
+        {
+          "text": "How it should behave",
+          "correct": true,
+          "why": "Right. Whether it is there is a separate question, especially for optional parts."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

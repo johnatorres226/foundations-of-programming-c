@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.3 — Deadlock and Lock Ordering · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 3 of 4</p>
+    <h1>Deadlock and Lock Ordering</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why everyone can wait forever</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#two-locks">Two threads, two locks</a></li>
+            <li><a href="#ordering">The lock ordering rule</a></li>
+            <li><a href="#finding">Finding a deadlock</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from locks that work to threads in standard C</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you used atomics for single steps, and saw that two steps that belong
+    together still need a mutex. This chapter is about what happens when a program has
+    <strong>two</strong> mutexes.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why everyone can wait forever</h2>
+    <p>Two children want to draw. There is one pencil and one sheet of paper. One takes the
+    pencil. The other takes the paper. Now each waits for what the other has. Neither gives up
+    what they hold. Nobody will ever draw.</p>
+
+    <p>That is a <span class="vocab">deadlock</span>. Nothing crashes, and no error appears. The
+    program stops, and it uses no time at all. It may have run well for weeks.</p>
+  </section>
+
+  <section class="core-idea">
+    A deadlock happens when threads wait for each other in a circle, and you prevent it by
+    always taking locks in the same order.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="two-locks">Two threads, two locks</h3>
+    <p>Moving money needs both accounts, so it takes both locks:</p>
+
+    <div class="code" data-file="transfer.c">
+<pre><code>void transfer(struct account *from, struct account *to, int amount) {
+    pthread_mutex_lock(&amp;from-&gt;lock);
+    pthread_mutex_lock(&amp;to-&gt;lock);
+    from-&gt;balance -= amount;
+    to-&gt;balance += amount;
+    pthread_mutex_unlock(&amp;to-&gt;lock);
+    pthread_mutex_unlock(&amp;from-&gt;lock);
+}</code></pre>
+    </div>
+
+    <p>That looks careful. Now Ann sends money to Bo. At the <strong>same moment</strong>, Bo
+    sends some to Ann.</p>
+
+    <p>The program below plays both threads by itself. It uses
+    <code>pthread_mutex_trylock</code>, which does not wait. It returns 0 if it got the
+    lock.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="circle.c">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    pthread_mutex_t ann = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutex_t bo = PTHREAD_MUTEX_INITIALIZER;
+
+    int first = pthread_mutex_trylock(&amp;ann) == 0;  /* thread 1: Ann to Bo */
+    int second = pthread_mutex_trylock(&amp;bo) == 0;  /* thread 2: Bo to Ann */
+    int third = pthread_mutex_trylock(&amp;bo) == 0;   /* thread 1 goes on */
+    int fourth = pthread_mutex_trylock(&amp;ann) == 0; /* thread 2 goes on */
+    printf("%d %d %d %d\n", first, second, third, fourth);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 8, "vars": {"first": "1", "Ann's lock": "thread 1", "Bo's lock": "free"}, "out": "", "say": "Thread 1 wants to send from Ann to Bo. It takes Ann's lock first."},
+  {"line": 9, "vars": {"first": "1", "second": "1", "Ann's lock": "thread 1", "Bo's lock": "thread 2"}, "out": "", "say": "Thread 2 wants to send from Bo to Ann. It takes Bo's lock first.", "ask": {"q": "What does each thread need next?", "options": [{"text": "The lock that the other one has", "correct": true, "why": "Thread 1 needs Bo's, and thread 2 needs Ann's. Neither will let go."}, {"text": "Nothing, because each has a lock", "correct": false, "why": "A transfer needs both of them."}, {"text": "A third lock", "correct": false, "why": "There are only two. That is already enough for trouble."}]}},
+  {"line": 10, "vars": {"first": "1", "second": "1", "third": "0", "Ann's lock": "thread 1", "Bo's lock": "thread 2"}, "out": "", "say": "Thread 1 tries Bo's lock, and does not get it. A real `lock` would wait here."},
+  {"line": 11, "vars": {"first": "1", "second": "1", "third": "0", "fourth": "0", "Ann's lock": "thread 1", "Bo's lock": "thread 2"}, "out": "", "say": "Thread 2 tries Ann's lock, and does not get it. It would wait too, and neither would ever wake."},
+  {"line": 12, "vars": {"first": "1", "second": "1", "third": "0", "fourth": "0"}, "out": "1 1 0 0\n", "say": "With `pthread_mutex_lock`, this program would stand still at line 10 or 11, for good."}
+] }
+      </script>
+    </div>
+
+    <p>If thread 1 had been a little quicker, it would have had both locks before thread 2
+    began. So it works most of the time. You know this pattern by now.</p>
+
+    <h3 id="ordering">The lock ordering rule</h3>
+    <p>Break the circle, and there is no deadlock. There is a simple rule for that:</p>
+
+    <p><strong>When you need more than one lock, always take them in the same order, everywhere
+    in the program.</strong></p>
+
+    <p>With the children: "always take the pencil first". The second child reaches for the
+    pencil, does not get it, and waits with <strong>empty hands</strong>. The paper is free, and
+    the first child can draw.</p>
+
+    <p>Which order you pick does not matter. Everyone has to use the same one. If each account
+    has a number, take the lower number first:</p>
+
+    <div class="code" data-file="ordered_transfer.c">
+<pre><code>void transfer(struct account *from, struct account *to, int amount) {
+    struct account *first = from-&gt;id &lt; to-&gt;id ? from : to;
+    struct account *second = from-&gt;id &lt; to-&gt;id ? to : from;
+
+    if (from == to) {
+        return;
+    }
+    pthread_mutex_lock(&amp;first-&gt;lock);
+    pthread_mutex_lock(&amp;second-&gt;lock);
+    from-&gt;balance -= amount;
+    to-&gt;balance += amount;
+    pthread_mutex_unlock(&amp;second-&gt;lock);
+    pthread_mutex_unlock(&amp;first-&gt;lock);
+}</code></pre>
+    </div>
+
+    <p>The order of <strong>unlocking</strong> makes no difference. Giving something back never
+    makes you wait.</p>
+
+    <p>Look at the <code>if</code> as well. With <code>from == to</code>, the program would lock
+    the same mutex twice. It would wait for itself, forever.</p>
+
+    <p>There are two more habits that help:</p>
+
+    <ul>
+      <li><strong>Use one lock if one will do.</strong> With a single lock, there can be no
+      circle.</li>
+      <li><strong>Do not call unknown code while you hold a lock.</strong> It might take a lock
+      of its own.</li>
+    </ul>
+
+    <details class="predict">
+      <summary>One function locks A, then B. Another locks B, then C. A third locks C, then A.
+      No function takes two locks in the reverse order of another. Is it safe?</summary>
+      <p>No. Three threads can form a circle: one has A and wants B, one has B and wants C, one
+      has C and wants A. With the order A, B, C everywhere, the third would have to take A
+      first.</p>
+    </details>
+
+    <h3 id="finding">Finding a deadlock</h3>
+    <p>The program stands still. Is it a deadlock, or an endless loop? Look at how busy the
+    computer is. An endless loop keeps a core busy. A deadlock uses
+    <strong>nothing</strong>.</p>
+
+    <p>Then stop it in the debugger, and ask what <strong>every</strong> thread is doing:</p>
+
+    <div class="terminal">
+<pre>(lldb) thread backtrace all</pre>
+    </div>
+
+    <p>In <code>gdb</code>, it is <code>thread apply all bt</code>. If two threads are both
+    inside <code>pthread_mutex_lock</code>, you have found it. Go up one frame in each, and see
+    which lock it has and which one it wants.</p>
+
+    <p>On Linux, ThreadSanitizer is even better. It watches the <strong>order</strong> in which
+    locks are taken. It can report <code>lock-order-inversion (potential deadlock)</code> in a
+    run where nothing went wrong. Do not count on that on a Mac.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Build a transfer that cannot lock up, repair a program that does, and write a small
+    checker that finds circles.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/3-chapter-deadlock</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from locks that work to threads in standard C</h2>
+    <p>You can explain a deadlock with a pencil and a sheet of paper, and prevent it with one
+    rule. Write that rule down in your program, in a comment next to the locks. People who come
+    later have to follow it too.</p>
+
+    <p>All of this used pthreads, which belong to the operating system. C has threads of its
+    own, too, since 2011. Next chapter, <strong>C11 <code>threads.h</code></strong>, shows them,
+    and explains why you will rarely see them.</p>
+  </section>
+
+  <p>Go deeper: the Linux manual page for <a
+  href="https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html">pthread_mutex_lock</a>,
+  which covers <code>trylock</code> as well.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-atomics/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

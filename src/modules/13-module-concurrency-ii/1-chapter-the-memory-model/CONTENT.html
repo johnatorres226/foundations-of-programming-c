@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.1 — The Memory Model · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 1 of 4</p>
+    <h1>The Memory Model</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why threads do not see the same thing at the same time</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#visible">When one thread sees another's write</a></li>
+            <li><a href="#reorder">Reordering</a></li>
+            <li><a href="#proof">Why "it worked" proves nothing</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from big locks to very small ones</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 12 ended with mutexes and condition variables: one thread at a time uses the
+    shared data, and the others wait. You learned <strong>that</strong> every use needs the
+    lock. This chapter explains <strong>why</strong>, and the answer goes down into the
+    machine.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why threads do not see the same thing at the same time</h2>
+    <p>You probably picture memory as one big board on the wall. One thread writes on it, and
+    the others see it at once. It would be nice if that were true.</p>
+
+    <p>In fact, each core has a notepad of its own. It writes there first, because the board is
+    far away and slow. Later, the notes are copied to the board. On top of that, the compiler
+    and the CPU change the order of your lines whenever they believe that nobody will notice.
+    With <strong>one</strong> thread, nobody ever does. With two, somebody may.</p>
+  </section>
+
+  <section class="core-idea">
+    Without a lock or a join between them, one thread may see another's writes late, out of
+    order, or never.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="visible">When one thread sees another's write</h3>
+    <p>Here is code that looks fine:</p>
+
+    <div class="code" data-file="broken_flag.c">
+<pre><code>int data = 0;
+int ready = 0;
+
+/* thread A */              /* thread B */
+data = 42;                  while (ready == 0) {
+ready = 1;                  }
+                            printf("%d\n", data);</code></pre>
+    </div>
+
+    <p>B waits until <code>ready</code> is 1, and then prints <code>data</code>. What can go
+    wrong?</p>
+
+    <p><strong>B may never see it.</strong> The compiler looks at B's loop. Nothing inside it
+    changes <code>ready</code>. So it reads <code>ready</code> <strong>once</strong>, finds a 0,
+    and loops forever. It is allowed to. You told it nothing about another thread.</p>
+
+    <p>The rules of C say it like this. If one thread writes and another uses the same memory,
+    there must be something between them that puts the two <strong>in order</strong>. If there
+    is not, that is a <span class="vocab">data race</span>, and a data race is <strong>undefined
+    behavior</strong>. All of chapter 8.4 applies.</p>
+
+    <p>These put things in order:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>This</th><th>Happens before this</th></tr></thead>
+      <tbody>
+          <tr><td>everything before <code>pthread_create</code></td><td>everything in the new thread</td></tr>
+          <tr><td>everything in a thread</td><td>what comes after joining it</td></tr>
+          <tr><td>everything before an unlock</td><td>what comes after the next lock of that mutex</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>That is why a lock does <strong>two</strong> jobs. It keeps others out. And it makes sure
+    that the next one sees everything you wrote.</p>
+
+    <h3 id="reorder">Reordering</h3>
+    <p>There is a second thing that can go wrong. <code>data = 42</code> and <code>ready =
+    1</code> do not depend on each other. So the compiler or the CPU may do them in the
+    <strong>other order</strong>. For thread A alone, it makes no difference. Let us play it
+    out:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="other_order.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int data = 0;
+    int ready = 0;
+
+    ready = 1; /* A, but its two lines have been swapped */
+    if (ready == 1) {
+        printf("B sees %d\n", data); /* B */
+    }
+    data = 42; /* A */
+    printf("too late: %d\n", data);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"data": "0", "ready": "0"}, "out": "", "say": "Nothing has happened yet."},
+  {"line": 7, "vars": {"data": "0", "ready": "1"}, "out": "", "say": "In your code, A writes `data` first. The machine chose to write `ready` first.", "ask": {"q": "Thread B looks now. What does it print?", "options": [{"text": "42, because data comes first in the code", "correct": false, "why": "The code says so. The machine was free to change it."}, {"text": "0", "correct": true, "why": "`ready` is 1 already, and `data` has not been written yet."}, {"text": "Nothing", "correct": false, "why": "`ready` is 1, so B goes on."}]}},
+  {"line": 9, "vars": {"data": "0", "ready": "1"}, "out": "B sees 0\n", "say": "B sees that `ready` is 1. It trusts that, and reads `data` too early."},
+  {"line": 11, "vars": {"data": "42", "ready": "1"}, "out": "B sees 0\n", "say": "Now A writes `data`. B has gone."},
+  {"line": 12, "vars": {"data": "42", "ready": "1"}, "out": "B sees 0\ntoo late: 42\n", "say": "Nothing in the program was wrong if you read it line by line."}
+] }
+      </script>
+    </div>
+
+    <p>With a mutex around both sides, this cannot happen. Nothing inside a critical section may
+    be moved out of it.</p>
+
+    <div class="gotcha">
+      <p>There is a word in C, <code>volatile</code>, that people suggest for this. It does
+      <strong>not</strong> help. It is meant for talking to hardware. It gives you neither order
+      nor safety between threads.</p>
+    </div>
+
+    <h3 id="proof">Why "it worked" proves nothing</h3>
+    <p>Take the broken code from above. You run it a thousand times, and it prints 42 each time.
+    Is it right? No. It depends on at least four things:</p>
+
+    <ul>
+      <li><strong>The compiler's settings.</strong> With <code>-O0</code>, it changes very
+      little. With <code>-O2</code>, the loop may turn into an endless one.</li>
+      <li><strong>The kind of CPU.</strong> Intel chips rarely change the order of writes. The
+      chips in phones and in newer Macs do it more often. The same program may work on one and
+      fail on the other.</li>
+      <li><strong>The timing.</strong> It depends on what else the computer is doing.</li>
+      <li><strong>The next version of the compiler.</strong> It may be smarter.</li>
+    </ul>
+
+    <p>So for threads, testing is not enough. You have to be able to <strong>say</strong> why it
+    is right: "this write comes before that read, because of this lock". If you cannot name the
+    lock, the join, or the atomic from the next chapter, then it is not right.</p>
+
+    <details class="predict">
+      <summary>A friend says: "I have used this flag without a lock for five years, and it never
+      failed." What do you answer?</summary>
+      <p>It has been lucky, on those computers and with that compiler. The rules never promised
+      that it would work. ThreadSanitizer will report it.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Two functions and one repair. You will decide from the rules what is in order, and then
+    fix a flag like the one above.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/1-chapter-the-memory-model</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from big locks to very small ones</h2>
+    <p>You now know what a lock really gives you: turns, <strong>and</strong> a promise about
+    what you will see. You also have a better question than "does it work?". Ask, "what puts
+    these two in order?"</p>
+
+    <p>For one small number, a whole mutex can feel like a lot. Next chapter,
+    <strong>Atomics</strong>, is about variables that give you both promises by themselves.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/memory_model">memory model</a> page. It is hard
+  reading, and it is exact.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../12-module-concurrency-i/4-chapter-mutexes/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

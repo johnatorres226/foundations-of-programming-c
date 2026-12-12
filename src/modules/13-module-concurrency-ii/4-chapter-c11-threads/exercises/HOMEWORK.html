@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.4 Homework — C11 threads.h · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 13 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: C11 <code>threads.h</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three translations. You wrote nearly the same functions with pthreads in Module 12. Keep
+    the <a href="../CONTENT.html#translate">table</a> next to you.</p>
+  </section>
+
+  <section>
+    <h2 id="c11-square"><code>exercises/01_c11_square.c</code></h2>
+    <p>This is exercise 01 from chapter 12.2. Start one thread that works out <code>n *
+    n</code>, wait for it, and return the result. If it cannot be started, return
+    <code>-1</code>.</p>
+
+    <p>What does the thread function <a href="../CONTENT.html#translate">return</a> now? And
+    what do you compare <code>thrd_create</code> with?</p>
+  </section>
+
+  <section>
+    <h2 id="c11-counter"><code>exercises/02_c11_counter.c</code></h2>
+    <p>This is exercise 01 from chapter 12.4, with <code>mtx_t</code> in place of
+    <code>pthread_mutex_t</code>. Write <code>counter_init</code>, <code>counter_add</code>,
+    <code>counter_get</code>, and <code>counter_destroy</code>.</p>
+
+    <p><code>counter_init</code> returns <code>1</code> if the mutex could be set up, and
+    <code>0</code> if not.</p>
+  </section>
+
+  <section>
+    <h2 id="c11-gate"><code>exercises/03_c11_gate.c</code></h2>
+    <p>Threads that call <code>gate_wait</code> sleep until somebody calls
+    <code>gate_open</code>. Write both, with <code>cnd_wait</code> and
+    <code>cnd_broadcast</code>.</p>
+
+    <p>The <code>while</code> is needed here just as much. <code>cnd_wait</code> may also wake
+    for no reason.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/4-chapter-c11-threads</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>
