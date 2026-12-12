@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.3 — Lifetime and Dangling Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 3 of 4</p>
+    <h1>Lifetime and Dangling Pointers</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why an address can go bad</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#lifetime">Lifetime is not scope</a></li>
+            <li><a href="#returning-local">Returning a local's address</a></li>
+            <li><a href="#after-free">Pointers left over after <code>free</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from bad pointers to what "undefined" really means</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you found the padding inside structs, and closed the gaps by putting the
+    fields in a better order. That was about <strong>where</strong> things sit. This chapter is
+    about <strong>when</strong> they stop being there.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why an address can go bad</h2>
+    <p>You write down a friend's address. A year later you knock, and a stranger opens the door.
+    The address is still a real place. It is not your friend's place anymore.</p>
+
+    <p>Pointers work the same way. A pointer is a number, and the number does not change when
+    the thing it points to goes away. C does not tell you. The pointer looks as good as ever. So
+    you have to know how long things last.</p>
+  </section>
+
+  <section class="core-idea">
+    A pointer is only good for as long as the thing it points to is still alive.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="lifetime">Lifetime is not scope</h3>
+    <p>You learned both words in chapter 3.3. With pointers, the difference really matters.</p>
+
+    <ul>
+      <li><strong>Scope</strong> is where in the code a <strong>name</strong> can be used.</li>
+      <li><strong>Lifetime</strong> is how long the <strong>memory</strong> is yours.</li>
+    </ul>
+
+    <p>A pointer can reach memory whose name is out of sight. That is often fine, as long as the
+    memory is alive. <code>swap(&amp;x, &amp;y)</code> changes two variables whose names it
+    cannot see. They are alive, because <code>main</code> has not finished.</p>
+
+    <p>The trouble starts when the memory's lifetime is over, and a pointer is left behind. That
+    is a <span class="vocab">dangling pointer</span>.</p>
+
+    <div class="code" data-file="inner_block.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int *p = NULL;
+
+    {
+        int inside = 5;
+        p = &amp;inside;
+    }
+    printf("%d\n", *p);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p><code>inside</code> lives until the closing <code>}</code>. Two lines later,
+    <code>p</code> still holds its address, and the box is gone. It may well print 5. It is
+    still wrong.</p>
+
+    <p>Here is how long each kind lasts:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Memory</th><th>Alive until</th></tr></thead>
+      <tbody>
+          <tr><td>a local variable</td><td>the <code>}</code> of its block</td></tr>
+          <tr><td>a parameter</td><td>its function returns</td></tr>
+          <tr><td>a <code>static</code> or a global</td><td>the program ends</td></tr>
+          <tr><td>a block from <code>malloc</code></td><td>you free it</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="returning-local">Returning a local's address</h3>
+    <p>This is the classic one. A function builds something in a local array and returns its
+    address:</p>
+
+    <div class="code" data-file="lost.c" data-check="fails">
+<pre><code>#include &lt;stdio.h&gt;
+
+char *greeting(int hour) {
+    char text[20];
+
+    snprintf(text, sizeof(text), "It is %d:00", hour);
+    return text;
+}
+
+int main(void) {
+    printf("%s\n", greeting(9));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror lost.c -o lost
+lost.c:7:12: error: address of stack memory associated with local variable 'text' returned [-Werror,-Wreturn-stack-address]</pre>
+    </div>
+
+    <p>The compiler caught this one. If the address goes through another variable first, it may
+    not. Then the program builds, and you get junk, or the right answer by luck.</p>
+
+    <p>Let us see why the memory goes bad:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="reused.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int *keep(int *address) {
+    return address;
+}
+
+int *bad(void) {
+    int secret = 42;
+    return keep(&amp;secret);
+}
+
+void other(void) {
+    int mine = 7;
+    printf("other has %d\n", mine);
+}
+
+int main(void) {
+    int *p = bad();
+    other();
+    printf("p is %s\n", p == NULL ? "NULL" : "dangling");
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 8, "vars": {"bad: secret": {"value": "42", "at": "3000"}}, "out": "", "say": "`bad` has a frame on the stack, with `secret` in it.", "trace": false},
+  {"line": 9, "vars": {"bad: secret": {"value": "42", "at": "3000"}}, "out": "", "say": "It returns the address, 3000. `keep` hides this from the compiler, so there is no warning.", "trace": false},
+  {"line": 18, "vars": {"main: p": {"value": "3000", "to": ""}}, "out": "", "say": "`bad` is over, and its frame is gone. `p` holds 3000, where nothing of ours lives now.", "trace": false, "ask": {"q": "main calls other next. Where might its variable mine go?", "options": [{"text": "At 3000, the same spot secret had", "correct": true, "why": "The stack uses the same space over and over. The next frame often lands right where the last one was."}, {"text": "Somewhere new, because 3000 was used already", "correct": false, "why": "The stack does not save old spots. It is like a pile of plates: you take one off, and the next one goes in the same place."}]}},
+  {"line": 13, "vars": {"other: mine": {"value": "7", "at": "3000"}, "main: p": {"value": "3000", "to": "other: mine"}}, "out": "", "say": "Now `p` points into `other`'s frame. Reading `*p` might give 7. Writing would change someone else's variable.", "trace": false},
+  {"line": 20, "vars": {"main: p": {"value": "3000", "to": ""}}, "out": "other has 7\np is dangling\n", "say": "We printed `p` without following it. That is all you may safely do with it."}
+] }
+      </script>
+    </div>
+
+    <p>How should it be done? There are three good ways:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Way</th><th>Who cleans up</th><th>Good when</th></tr></thead>
+      <tbody>
+          <tr><td>The caller passes in an array to fill</td><td>nobody</td><td>you know how much room is needed</td></tr>
+          <tr><td><code>malloc</code> it, and return that</td><td>the caller</td><td>the size varies</td></tr>
+          <tr><td>Use a <code>static</code> array</td><td>nobody</td><td>one result at a time is enough</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The first one is the most common in C, and <code>snprintf</code> itself works that
+    way.</p>
+
+    <h3 id="after-free">Pointers left over after <code>free</code></h3>
+    <p>You met these in chapter 7.4. The surprising ones are those you did not think about.</p>
+
+    <p><strong>A second pointer.</strong> <code>b = a; free(a);</code> and now <code>b</code>
+    dangles.</p>
+
+    <p><strong>A pointer into the middle.</strong> <code>char *dot = strchr(name, '.');</code>
+    points inside <code>name</code>. Free <code>name</code>, and <code>dot</code> goes bad with
+    it.</p>
+
+    <p><strong>A pointer from before <code>realloc</code>.</strong> This one catches everybody
+    once:</p>
+
+    <div class="code" data-file="moved.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *list = malloc(2 * sizeof(*list));
+    if (list == NULL) {
+        return 1;
+    }
+    list[0] = 10;
+    int *first = &amp;list[0];
+
+    int *bigger = realloc(list, 100000 * sizeof(*list));
+    if (bigger == NULL) {
+        free(list);
+        return 1;
+    }
+    printf("%d\n", *first);
+    free(bigger);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p><code>realloc</code> moved the list, and freed the old place. <code>first</code> still
+    points there. The cure is to remember the <strong>index</strong>, 0, and not the address. An
+    index stays good wherever the list goes.</p>
+
+    <div class="gotcha">
+      <p>Setting a pointer to <code>NULL</code> after <code>free</code> protects that one
+      pointer. So keep few pointers to the same block, and keep them for a short time.</p>
+    </div>
+
+    <details class="predict">
+      <summary>You keep <code>struct pet *favorite = &amp;pets[2];</code> and then add more pets
+      to a list that grows with <code>realloc</code>. Is <code>favorite</code> safe?</summary>
+      <p>No. The list may move when it grows, and then <code>favorite</code> points at the old
+      place. Keep the number 2 instead.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Three of these exercises are broken programs, and each has a pointer that outlives
+    something. For each one, ask: what does it point to, and when did that end?</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/3-chapter-lifetime-and-dangling</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from bad pointers to what "undefined" really means</h2>
+    <p>You can now say how long any piece of memory lasts, and spot a pointer that has stayed
+    too long. The rule is short: <strong>do not keep an address longer than the thing it belongs
+    to.</strong></p>
+
+    <p>All through this chapter, we said "it may print 5" or "by luck". That vagueness has a
+    name. Next chapter, <strong>Undefined Behavior Around Memory</strong>, explains what C
+    promises when you break its rules. It promises nothing.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/lifetime">lifetime</a> page gives the exact
+  rules.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-alignment-and-padding/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

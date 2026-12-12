@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.2 Quiz — Alignment and Padding · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-lifetime-and-dangling/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Why does the compiler leave gaps between the fields of a struct?",
+      "options": [
+        {
+          "text": "To leave room for fields you might add later",
+          "correct": false,
+          "why": "Adding a field means compiling again anyway. The gaps have nothing to do with the future."
+        },
+        {
+          "text": "So that each field starts where the CPU can read it quickly",
+          "correct": true,
+          "why": "Right. An `int` across two chunks would need two reads."
+        },
+        {
+          "text": "To mark where one field ends and the next begins",
+          "correct": false,
+          "why": "Nothing is written there. The compiler knows where each field is."
+        }
+      ]
+    },
+    {
+      "q": "How big is `struct { int a; char b; }`, if an `int` is 4 bytes?",
+      "options": [
+        {
+          "text": "5",
+          "correct": false,
+          "why": "That is the fields alone. In an array, the next `a` would start at 5, and that is a bad spot for an `int`."
+        },
+        {
+          "text": "6",
+          "correct": false,
+          "why": "The end is rounded up to a multiple of the biggest alignment, and that is 4."
+        },
+        {
+          "text": "8",
+          "correct": true,
+          "why": "Right. 4 for `a`, 1 for `b`, and 3 empty at the end."
+        }
+      ]
+    },
+    {
+      "q": "What usually makes a struct smaller?",
+      "options": [
+        {
+          "text": "Putting the biggest fields first",
+          "correct": true,
+          "why": "Right. The small ones then fit into what is left."
+        },
+        {
+          "text": "Putting the fields in alphabetical order",
+          "correct": false,
+          "why": "The names make no difference. Only sizes and order do."
+        },
+        {
+          "text": "Making every field a `double`",
+          "correct": false,
+          "why": "That makes it bigger."
+        }
+      ]
+    },
+    {
+      "q": "Why should you not compare two structs with `memcmp`?",
+      "options": [
+        {
+          "text": "It is too slow for structs",
+          "correct": false,
+          "why": "It is fast. The answer it gives is the problem."
+        },
+        {
+          "text": "It also compares the padding, which can hold anything",
+          "correct": true,
+          "why": "Right. Two equal structs may look different."
+        },
+        {
+          "text": "It compares only the first field",
+          "correct": false,
+          "why": "It compares every byte, and that is one of the reasons it goes wrong."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

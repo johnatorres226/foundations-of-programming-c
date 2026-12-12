@@ -1,6 +1,6 @@
 # 8.2 — Alignment and Padding
 
-**Status:** 🚧 Not yet written · **Module 8 — Memory Deep Dive** · **Exercises:** 4
+**Status:** ✅ Written · **Module 8 — Memory Deep Dive** · **Exercises:** 4
 
 ## Outcome
 

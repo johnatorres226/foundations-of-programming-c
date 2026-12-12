@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.1 Quiz — How Memory Is Laid Out · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-alignment-and-padding/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Where does a `static` variable inside a function live?",
+      "options": [
+        {
+          "text": "On the stack, like any other local",
+          "correct": false,
+          "why": "Then it would be gone when the function ends, and it would forget its value."
+        },
+        {
+          "text": "In the static region, next to the globals",
+          "correct": true,
+          "why": "Right. It is seen only in that function, but it lasts for the whole run."
+        },
+        {
+          "text": "On the heap, because it outlives the call",
+          "correct": false,
+          "why": "The heap is only for memory you ask for with `malloc` and its relatives."
+        }
+      ]
+    },
+    {
+      "q": "`int *p = calloc(5, sizeof(*p));` is in `main`. Where is `p`?",
+      "options": [
+        {
+          "text": "On the stack",
+          "correct": true,
+          "why": "Right. `p` is a local variable. The five `int`s it points to are on the heap."
+        },
+        {
+          "text": "On the heap",
+          "correct": false,
+          "why": "That is where the five `int`s are. The pointer is a separate thing."
+        },
+        {
+          "text": "In the text region",
+          "correct": false,
+          "why": "That holds your machine code."
+        }
+      ]
+    },
+    {
+      "q": "What is the difference between `char *s = \"tea\";` and `char s[] = \"tea\";`?",
+      "options": [
+        {
+          "text": "They are two ways to write the same thing",
+          "correct": false,
+          "why": "They look alike, and they behave differently when you write to them."
+        },
+        {
+          "text": "The first one can be changed, and the second cannot",
+          "correct": false,
+          "why": "It is the other way around."
+        },
+        {
+          "text": "The first points at read-only text, and the second is your own copy",
+          "correct": true,
+          "why": "Right. Only the second may be changed."
+        }
+      ]
+    },
+    {
+      "q": "Which region do you have to clean up yourself?",
+      "options": [
+        {
+          "text": "The stack",
+          "correct": false,
+          "why": "C does that each time a function ends."
+        },
+        {
+          "text": "The heap",
+          "correct": true,
+          "why": "Right. One `free` for every block."
+        },
+        {
+          "text": "The static region",
+          "correct": false,
+          "why": "It lasts until the program ends, and then the system takes it back."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

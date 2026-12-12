@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.3 Quiz — Lifetime and Dangling Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-memory-undefined-behavior/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "A function returns the address of one of its local variables. Why is that a bug?",
+      "options": [
+        {
+          "text": "A function may return only numbers and not addresses",
+          "correct": false,
+          "why": "Returning an address is fine, if what it points to is still alive."
+        },
+        {
+          "text": "The variable is gone by the time the caller gets its address",
+          "correct": true,
+          "why": "Right. Its frame is removed when the function returns."
+        },
+        {
+          "text": "The caller is not allowed to see the name",
+          "correct": false,
+          "why": "Names do not matter to a pointer. The lifetime does."
+        }
+      ]
+    },
+    {
+      "q": "What does the memory of a finished function get used for?",
+      "options": [
+        {
+          "text": "The next function that is called",
+          "correct": true,
+          "why": "Right. That is how old values get overwritten, and why a dangling pointer can seem to work for a while."
+        },
+        {
+          "text": "Nothing, because it is kept in case it is needed",
+          "correct": false,
+          "why": "The stack keeps nothing. The same space is used again and again."
+        },
+        {
+          "text": "It is added to the heap",
+          "correct": false,
+          "why": "The stack and the heap are separate regions."
+        }
+      ]
+    },
+    {
+      "q": "You keep a pointer to `list[4]`, and then grow the list with `realloc`. What should you have kept?",
+      "options": [
+        {
+          "text": "A copy of the pointer",
+          "correct": false,
+          "why": "Two pointers to the old place are no better than one."
+        },
+        {
+          "text": "The size of the list before it grew",
+          "correct": false,
+          "why": "That does not tell you which element you wanted."
+        },
+        {
+          "text": "The index, 4",
+          "correct": true,
+          "why": "Right. `list[4]` is right wherever the list is now."
+        }
+      ]
+    },
+    {
+      "q": "A program follows a dangling pointer and prints the right value. Why?",
+      "options": [
+        {
+          "text": "C noticed, and kept the value for you",
+          "correct": false,
+          "why": "C does not keep track of pointers."
+        },
+        {
+          "text": "Nobody has written over that memory yet",
+          "correct": true,
+          "why": "Right. It is luck, and it can run out with the next change you make."
+        },
+        {
+          "text": "The pointer was not really dangling",
+          "correct": false,
+          "why": "It was. Dangling means the lifetime is over, whatever is left in the bytes."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

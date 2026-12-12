@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.2 — Alignment and Padding · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 2 of 4</p>
+    <h1>Alignment and Padding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a struct can be bigger than its parts</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#alignment">Alignment</a></li>
+            <li><a href="#padding">Padding</a></li>
+            <li><a href="#reorder">Reordering fields</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from where things sit to how long they stay</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned the four regions of memory and how to tell which one a variable
+    lives in. This chapter zooms in on a single struct, and finds some empty space that you did
+    not ask for.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a struct can be bigger than its parts</h2>
+    <p>A <code>char</code> is 1 byte. An <code>int</code> is 4. Put one of each in a struct, and
+    you would expect 5 bytes. Ask <code>sizeof</code>, and it says 8.</p>
+
+    <p>Where did the other 3 come from? The compiler left them empty on purpose. It did that to
+    make your program faster. For one struct, nobody cares. For a million of them, those 3 bytes
+    are 3 megabytes of nothing.</p>
+
+    <p>Once you know the rule, you can work out any struct's size on paper. Often you can shrink
+    it by moving one line.</p>
+  </section>
+
+  <section class="core-idea">
+    Each type wants to start at an address that is a multiple of its own size, so the compiler
+    leaves gaps to make that happen.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="alignment">Alignment</h3>
+    <p>The CPU does not read memory one byte at a time. It reads in chunks, often of 8 bytes. If
+    an <code>int</code> sits neatly inside one chunk, one read is enough. If it lies across two
+    chunks, the CPU needs two reads, and some CPUs refuse to do it at all.</p>
+
+    <p>So each type has an <span class="vocab">alignment</span>. It is a number, and the address
+    of the variable has to be a multiple of it. For the basic types, it is usually the same as
+    the size:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Type</th><th>Size</th><th>May start at</th></tr></thead>
+      <tbody>
+          <tr><td><code>char</code></td><td>1</td><td>any address</td></tr>
+          <tr><td><code>short</code></td><td>2</td><td>0, 2, 4, 6 ...</td></tr>
+          <tr><td><code>int</code>, <code>float</code></td><td>4</td><td>0, 4, 8, 12 ...</td></tr>
+          <tr><td><code>double</code>, pointers</td><td>8</td><td>0, 8, 16, 24 ...</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>(On some small computers, the numbers differ. <code>_Alignof(int)</code> tells you.)</p>
+
+    <p>You never have to arrange this yourself. The compiler does it, and <code>malloc</code>
+    gives you addresses that are good for any basic type.</p>
+
+    <details class="predict">
+      <summary>Could a <code>double</code> start at address 1004?</summary>
+      <p>No. 1004 is not a multiple of 8. The nearest good ones are 1000 and 1008.</p>
+    </details>
+
+    <h3 id="padding">Padding</h3>
+    <p>Inside a struct, the fields go in the order you wrote them. If the next field would start
+    at a bad spot, the compiler skips a few bytes first. The skipped bytes are called <span
+    class="vocab">padding</span>.</p>
+
+    <div class="code" data-file="gaps.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct sample {
+    char a;
+    int b;
+    char c;
+};
+
+int main(void) {
+    printf("%zu\n", sizeof(struct sample));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror gaps.c -o gaps
+<span class="prompt">$</span> ./gaps
+12</pre>
+    </div>
+
+    <p>The fields need 6 bytes, and the struct takes 12. Here is where they went:</p>
+
+    <figure>
+      <svg viewBox="0 0 584 106" role="img" aria-label="a holds 1 byte at address 0; a box holds 3 empty at address 1; b holds 4 bytes at address 4; c holds 1 byte at address 8; a box holds 3 empty at address 9." style="max-width:100%;height:auto;max-height:106px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">a</text><text x="68" y="58" font-size="17">1 byte</text><text x="68" y="92" font-size="13">0</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="180" y="58" font-size="17">3 empty</text><text x="180" y="92" font-size="13">1</text>
+        <rect x="236" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="292" y="20">b</text><text x="292" y="58" font-size="17">4 bytes</text><text x="292" y="92" font-size="13">4</text>
+        <rect x="348" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="404" y="20">c</text><text x="404" y="58" font-size="17">1 byte</text><text x="404" y="92" font-size="13">8</text>
+        <rect x="460" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><text x="516" y="58" font-size="17">3 empty</text><text x="516" y="92" font-size="13">9</text>
+      </svg>
+      <figcaption>Figure 1 — One struct sample, 12 bytes. The dashed boxes are padding.</figcaption>
+    </figure>
+
+    <p><strong>The first gap.</strong> <code>a</code> is at 0. The next free spot is 1, but
+    <code>b</code> is an <code>int</code>, and it must start at a multiple of 4. So the compiler
+    skips to 4.</p>
+
+    <p><strong>The last gap.</strong> <code>c</code> ends at 9. Why not stop there? Think of an
+    array of these structs. The second one starts where the first one ends. At 9, its
+    <code>b</code> would be in a bad spot. So the whole struct is rounded up to a multiple of
+    its <strong>biggest</strong> alignment, which is 4 here. That makes 12.</p>
+
+    <p>So the rule has two steps:</p>
+
+    <ol>
+      <li>Before each field, skip to a multiple of that field's alignment.</li>
+      <li>At the end, round up to a multiple of the biggest alignment.</li>
+    </ol>
+
+    <details class="predict">
+      <summary>How big is <code>struct { char a; char b; int c; }</code>?</summary>
+      <p>8 bytes. <code>a</code> is at 0 and <code>b</code> is at 1. Then 2 are skipped, and
+      <code>c</code> is at 4. It ends at 8, which is a multiple of 4 already.</p>
+    </details>
+
+    <div class="gotcha">
+      <p>Padding holds junk. So never compare two structs byte by byte, with
+      <code>memcmp</code>. Two structs with the same fields can have different junk in the gaps.
+      Compare the fields.</p>
+    </div>
+
+    <h3 id="reorder">Reordering fields</h3>
+    <p>The compiler may not change the order of your fields. You may. <strong>Put the biggest
+    fields first,</strong> and most of the gaps close up.</p>
+
+    <div class="code" data-file="reorder.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct loose {
+    char grade;
+    double average;
+    char group;
+    int id;
+};
+
+struct tight {
+    double average;
+    int id;
+    char grade;
+    char group;
+};
+
+int main(void) {
+    printf("%zu %zu\n", sizeof(struct loose), sizeof(struct tight));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror reorder.c -o reorder
+<span class="prompt">$</span> ./reorder
+24 16</pre>
+    </div>
+
+    <p>They have the same fields and hold the same data. One takes a third less space. In an
+    array of a million, that saves 8 megabytes. It can also be faster, because more of them fit
+    into what the CPU reads at once.</p>
+
+    <p>Should you always do this? No. If you have ten of something, pick the order that reads
+    best. Do it when you have a great many.</p>
+
+    <div class="gotcha">
+      <p>Never write down a struct's size as a number, as in <code>malloc(12)</code>. It can
+      differ from one computer to another. <code>sizeof</code> knows about the padding, and you
+      do not have to.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will measure padding, shrink a struct, and then write the rule itself as code. If you
+    can write it, you have understood it.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/2-chapter-alignment-and-padding</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from where things sit to how long they stay</h2>
+    <p>You can now predict the size of a struct, say where the gaps are, and close them when it
+    matters. Most days, the thing to remember is shorter: use <code>sizeof</code>, and do not
+    guess.</p>
+
+    <p>Next we go from space to <strong>time</strong>. Memory that was fine a moment ago may not
+    be yours now. Next chapter, <strong>Lifetime and Dangling Pointers</strong>, looks at
+    pointers that outlive what they point to.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/language/object">object
+  and alignment</a> page gives the exact rules.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-memory-layout/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

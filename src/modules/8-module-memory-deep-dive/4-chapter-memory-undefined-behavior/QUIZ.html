@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.4 Quiz — Undefined Behavior Around Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does undefined behavior mean?",
+      "options": [
+        {
+          "text": "The program will crash",
+          "correct": false,
+          "why": "It might. It might also print the right answer, and that is much harder to notice."
+        },
+        {
+          "text": "C makes no promise about what the program does",
+          "correct": true,
+          "why": "Right. A crash, a wrong answer, and a right answer are all allowed."
+        },
+        {
+          "text": "The value is random, but the rest of the program is fine",
+          "correct": false,
+          "why": "It is not limited to one value. Nothing after it can be trusted."
+        }
+      ]
+    },
+    {
+      "q": "Which of these is not undefined behavior?",
+      "options": [
+        {
+          "text": "Adding 1 to an `unsigned char` that holds 255",
+          "correct": true,
+          "why": "Right. C promises that it wraps around to 0."
+        },
+        {
+          "text": "Reading `a[10]` from an array of 10",
+          "correct": false,
+          "why": "That is one past the end."
+        },
+        {
+          "text": "Following a pointer after `free`",
+          "correct": false,
+          "why": "The memory is no longer yours."
+        }
+      ]
+    },
+    {
+      "q": "The compiler removed your `if (p == NULL)` check. What most likely came before it?",
+      "options": [
+        {
+          "text": "A line that set `p` to `NULL`",
+          "correct": false,
+          "why": "Then the check would be true, and the compiler would keep that part."
+        },
+        {
+          "text": "A `printf` that showed the address",
+          "correct": false,
+          "why": "Printing an address does not follow it, so it tells the compiler nothing."
+        },
+        {
+          "text": "A line that already used `*p`",
+          "correct": true,
+          "why": "Right. From that, the compiler concludes that `p` cannot be `NULL`."
+        }
+      ]
+    },
+    {
+      "q": "Your program passes with both sanitizers on. What do you know?",
+      "options": [
+        {
+          "text": "It has no undefined behavior",
+          "correct": false,
+          "why": "They see only the code that ran, and they do not catch everything."
+        },
+        {
+          "text": "The code that ran broke none of the rules they check",
+          "correct": true,
+          "why": "Right. It is good evidence, and it is not proof."
+        },
+        {
+          "text": "It will run the same way on every computer",
+          "correct": false,
+          "why": "It may have a problem on a path that your test did not take."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

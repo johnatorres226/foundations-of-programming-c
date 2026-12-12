@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.4 Homework — Undefined Behavior Around Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 8 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Undefined Behavior Around Memory</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three repairs and one function. Run each broken program by hand first, without the
+    sanitizer. Does it look wrong?</p>
+  </section>
+
+  <section>
+    <h2 id="one-byte-short"><code>exercises/01_one_byte_short.c</code></h2>
+    <p>This program joins a word and a <code>!</code>. It may look perfect when you run it by
+    hand. The check reports <code>heap-buffer-overflow</code>.</p>
+
+    <p>Count the bytes that the text needs, with the marker. Then fix the <code>malloc</code>.
+    The output should be <code>hello!</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="leftover-values"><code>exercises/02_leftover_values.c</code></h2>
+    <p>This program counts votes in an array from <code>malloc</code>. The sanitizers say
+    nothing, and the numbers are wrong.</p>
+
+    <p>Which of the <a href="../CONTENT.html#common">common mistakes</a> is this? One word in
+    the code can fix it. The output should be <code>3 0 1</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="overlap"><code>exercises/03_overlap.c</code></h2>
+    <p>This program removes the first letter of a word by copying the rest one place to the
+    left. Run by hand, it probably prints the right thing. The check says the two places
+    overlap.</p>
+
+    <p>Change <a href="../CONTENT.html#common">one function name</a>. The output should be
+    <code>bcdef</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="insert-at"><code>exercises/04_insert_at.c</code></h2>
+    <p>Write <code>int insert_at(int *a, int *count, int room, int index, int value)</code>. Put
+    <code>value</code> at <code>index</code>, and move everything after it one place to the
+    right. Add 1 to the caller's count, and return <code>1</code>.</p>
+
+    <p><code>room</code> is how big the array is. Return <code>0</code> and change nothing if it
+    is full, or if <code>index</code> is less than 0 or more than the count.</p>
+
+    <div class="gotcha">
+      <p>Move the elements from the right end first. From the left, each one writes over the
+      next.</p>
+    </div>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/4-chapter-memory-undefined-behavior</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

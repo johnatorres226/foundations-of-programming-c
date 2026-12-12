@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.4 — Undefined Behavior Around Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 4 of 4</p>
+    <h1>Undefined Behavior Around Memory</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why C promises nothing when you break a rule</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#undefined">What "undefined" means</a></li>
+            <li><a href="#common">The common memory mistakes</a></li>
+            <li><a href="#anything">Why the compiler may do anything</a></li>
+            <li><a href="#sanitizers">Catching it with sanitizers</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from memory inside a program to data outside it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned how long memory lasts, and how a pointer can outlive what it
+    points to. Again and again, we had to say "it may work, and it may not". This chapter
+    explains why C is so vague about it.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why C promises nothing when you break a rule</h2>
+    <p>In most languages, a bad index stops the program with a clear message. In C, the official
+    rules say something odd. When you break certain rules, <strong>the result is
+    undefined.</strong> It does not say "the program stops". It says: anything may happen.</p>
+
+    <p>That sounds lazy. It was a choice. Checking each index, each pointer, and each sum would
+    slow every program down. C lets the compiler assume that you did it right. That is where
+    much of C's speed comes from.</p>
+
+    <p>The cost is yours. A broken rule may crash, or print nonsense, or work perfectly until
+    the day you show it to someone.</p>
+  </section>
+
+  <section class="core-idea">
+    Undefined behavior means you broke one of C's rules, and from then on C makes no promise
+    about anything your program does.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="undefined">What "undefined" means</h3>
+    <p>C's rulebook has a name for what happens when you break a rule of this kind: <span
+    class="vocab">undefined behavior</span>, or UB. It does not mean "a random value". It means
+    that <strong>the rules no longer cover your program at all.</strong></p>
+
+    <p>These are all allowed outcomes:</p>
+
+    <ul>
+      <li>It crashes.</li>
+      <li>It prints a wrong answer.</li>
+      <li>It prints the right answer.</li>
+      <li>It works on your computer and fails on mine.</li>
+      <li>It works today, and fails after you change something on another page.</li>
+    </ul>
+
+    <p>The third is the worst one, because it hides the rest. So "it works" does not prove that
+    the code is right.</p>
+
+    <p>Compare two things that look alike. Going past 255 in an <code>unsigned char</code> is
+    <strong>defined</strong>: it wraps to 0, everywhere, always. Going past the end of an array
+    is <strong>undefined</strong>. The first is a fact you can rely on. The second is never all
+    right, whatever you see on your screen.</p>
+
+    <h3 id="common">The common memory mistakes</h3>
+    <p>You have met almost all of these. Here they are in one place:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Mistake</th><th>Met in</th></tr></thead>
+      <tbody>
+          <tr><td>Reading or writing outside an array</td><td>4.1</td></tr>
+          <tr><td>Following <code>NULL</code></td><td>5.1</td></tr>
+          <tr><td>Using a variable before it has a value</td><td>5.1</td></tr>
+          <tr><td>Changing text in quotes</td><td>8.1</td></tr>
+          <tr><td>Using memory after <code>free</code></td><td>7.4</td></tr>
+          <tr><td>Freeing twice, or freeing what did not come from <code>malloc</code></td><td>7.4</td></tr>
+          <tr><td>Using a local after its function ended</td><td>8.3</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>There is one more. <code>memcpy(to, from, size)</code>, from
+    <code>&lt;string.h&gt;</code>, copies raw bytes. It is fast, and it requires that the two
+    places do <strong>not overlap</strong>. If they might, use <code>memmove</code>, which does
+    the same job safely.</p>
+
+    <details class="predict">
+      <summary>You slide an array one place to the left: <code>memcpy(a, a + 1, 9 *
+      sizeof(int));</code>. What is wrong?</summary>
+      <p>The two places overlap, so this is undefined. <code>memmove</code> with the same three
+      arguments is right.</p>
+    </details>
+
+    <h3 id="anything">Why the compiler may do anything</h3>
+    <p>Here is the part that surprises people. The compiler does not only
+    <strong>ignore</strong> undefined behavior. It <strong>counts on it not happening</strong>,
+    and changes your code to match.</p>
+
+    <div class="code" data-file="checked_too_late.c">
+<pre><code>int first(int *p) {
+    int value = *p;
+    if (p == NULL) {
+        return 0;
+    }
+    return value;
+}</code></pre>
+    </div>
+
+    <p>Read it as the compiler does. Line 2 follows <code>p</code>. Following <code>NULL</code>
+    is undefined, and the compiler may assume that you never do that. So <code>p</code> is not
+    <code>NULL</code>. So the <code>if</code> on line 3 can never be true. So it may
+    <strong>remove</strong> it.</p>
+
+    <p>Your safety check is gone, and the compiler is within its rights. This really happens
+    when you ask for a fast program with <code>-O2</code>.</p>
+
+    <p>That is why a bug can appear only in the fast build, and why adding a <code>printf</code>
+    can make it go away. You are not imagining it. With UB in the program, small changes can
+    shift what the compiler decides to do.</p>
+
+    <p>The lesson is short. <strong>Check first, and use second.</strong> Put the
+    <code>if</code> above the <code>*p</code>.</p>
+
+    <details class="predict">
+      <summary>A program works in the normal build, and crashes with <code>-O2</code>. A friend
+      says, "The optimizer is broken." What is more likely?</summary>
+      <p>There is undefined behavior in the program. The slow build happened to hide it.
+      Compilers do have bugs, but yours is a far better bet.</p>
+    </details>
+
+    <h3 id="sanitizers">Catching it with sanitizers</h3>
+    <p>You cannot find UB by looking at the output. You need something that watches the
+    rules:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -g -fsanitize=address,undefined my_program.c -o my_program</pre>
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Tool</th><th>What it catches</th></tr></thead>
+      <tbody>
+          <tr><td>The compiler, with <code>-Wall -Wextra</code></td><td>some mistakes, before you run anything</td></tr>
+          <tr><td>AddressSanitizer, <code>address</code></td><td>bad indexes, use-after-free, double free, used-too-late locals</td></tr>
+          <tr><td>UndefinedBehaviorSanitizer, <code>undefined</code></td><td>following <code>NULL</code>, sums that are too big, badly aligned pointers</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><code>make check-mine</code> turns on all three. So do the course's own checks.</p>
+
+    <p>They have limits. A sanitizer sees only the code that <strong>ran</strong>. If your test
+    never takes the bad path, it stays silent. And neither of them catches the use of a variable
+    that has no value yet. For that, Linux has <code>valgrind</code>, which you will meet in
+    Module 11. On any computer, the cure is the same: give every variable a value when you make
+    it.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will fix three programs with undefined behavior, and write one function that has to
+    be careful with its bounds. At least one of the broken ones will probably look fine when you
+    run it by hand.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/4-chapter-memory-undefined-behavior</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from memory inside a program to data outside it</h2>
+    <p>That completes Module 8. You know where memory is, how it is packed, how long it lasts,
+    and what happens when you break the rules. This is the deepest part of C. Plenty of people
+    who use C at work never learned it this well.</p>
+
+    <p>So far, everything your programs know is gone when they end. Module 9 fixes that. It
+    begins with <strong>Streams</strong>, and then you will read and write files.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/behavior">undefined behavior</a> page has
+  examples of what compilers really do.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-lifetime-and-dangling/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

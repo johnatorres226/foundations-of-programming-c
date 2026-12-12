@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.2 Homework — Alignment and Padding · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 8 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: Alignment and Padding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises about the gaps. Do the first two on paper before you type. Draw a row of
+    boxes, and number them from 0.</p>
+  </section>
+
+  <section>
+    <h2 id="padding-bytes"><code>exercises/01_padding_bytes.c</code></h2>
+    <p>Write <code>size_t padding_bytes(void)</code>. Return how many bytes of <code>struct
+    parcel</code> are <a href="../CONTENT.html#padding">padding</a>. Take the size of the whole
+    struct, and take away the size of each field.</p>
+
+    <p>Do not write the answer as a number. The test asks your computer.</p>
+  </section>
+
+  <section>
+    <h2 id="shrink"><code>exercises/02_shrink.c</code></h2>
+    <p><code>struct visit</code> has five fields in a wasteful order. <a
+    href="../CONTENT.html#reorder">Reorder them</a>, so that the struct is as small as it can
+    be. Keep all five, with the same names and types. Leave <code>visit_size</code> as it
+    is.</p>
+
+    <p>On most computers it starts at 40 bytes and can get down to 24.</p>
+  </section>
+
+  <section>
+    <h2 id="round-up"><code>exercises/03_round_up.c</code></h2>
+    <p>Write <code>size_t round_up(size_t position, size_t alignment)</code>. Return the
+    smallest multiple of <code>alignment</code> that is not less than <code>position</code>.
+    <code>round_up(5, 4)</code> is <code>8</code>, and <code>round_up(8, 4)</code> is
+    <code>8</code>.</p>
+
+    <p>This is the "skip to a good spot" step from <a href="../CONTENT.html#padding">the
+    rule</a>.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p><code>position % alignment</code> says how far past the last good spot you are.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="predict-size"><code>exercises/04_predict_size.c</code></h2>
+    <p>Write <code>size_t predict_size(const size_t fields[], int count)</code>. Each element is
+    the size of one field, in order. Assume each field's alignment is the same as its size.
+    Return how big the struct will be.</p>
+
+    <p>Follow <a href="../CONTENT.html#padding">both steps</a>: skip before each field, and
+    round up at the end. Use your <code>round_up</code>. A struct with no fields has size 0.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/2-chapter-alignment-and-padding</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

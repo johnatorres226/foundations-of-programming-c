@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.3 Homework — Lifetime and Dangling Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 8 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Lifetime and Dangling Pointers</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three repairs and one function. The broken ones say <code>FAIL</code> until you fix
+    them.</p>
+  </section>
+
+  <section>
+    <h2 id="lost-label"><code>exercises/01_lost_label.c</code></h2>
+    <p><code>make_label</code> builds some text and returns the address of <a
+    href="../CONTENT.html#returning-local">its own array</a>. The program does not even compile.
+    Change it so that the caller passes in the array and its size. The output should be
+    <code>Row 7</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="moved-list"><code>exercises/02_moved_list.c</code></h2>
+    <p>This program remembers the best score with a pointer, and then the list grows. The check
+    reports <code>heap-use-after-free</code>.</p>
+
+    <p>The <a href="../CONTENT.html#after-free">last part</a> of the chapter tells you what to
+    keep in place of the pointer. The output should be <code>Best: 95</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="short-block"><code>exercises/03_short_block.c</code></h2>
+    <p>A pointer is aimed at a variable <a href="../CONTENT.html#lifetime">inside a block</a>,
+    and it is used after the block has ended. The check reports
+    <code>stack-use-after-scope</code>. Fix it by moving one line. The output should be
+    <code>Winner: 12</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="release"><code>exercises/04_release.c</code></h2>
+    <p>Write <code>void release(int **p)</code>. Free the block that the caller's pointer points
+    to, and set the caller's pointer to <code>NULL</code>. Calling it twice must be
+    harmless.</p>
+
+    <p>Why does it need two stars? <code>free</code> takes only one, and that is why it cannot
+    do this for you.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/3-chapter-lifetime-and-dangling</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>
