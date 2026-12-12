@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.2 — malloc, calloc, realloc, free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 2 of 4</p>
+    <h1><code>malloc</code>, <code>calloc</code>, <code>realloc</code>, <code>free</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why these four functions need care</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#malloc"><code>malloc</code> and asking for the right size</a></li>
+            <li><a href="#check">Checking for failure</a></li>
+            <li><a href="#free"><code>free</code></a></li>
+            <li><a href="#calloc"><code>calloc</code></a></li>
+            <li><a href="#realloc"><code>realloc</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from getting memory to knowing whose it is</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned what the heap is for: sizes you cannot know ahead of time, data
+    that has to outlive a function, and very big things. This chapter teaches the four functions
+    that ask for it, resize it, and give it back.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why these four functions need care</h2>
+    <p>Asking for memory is like renting a storage room. You say how big. You get a key. You use
+    the room for as long as you like. And when you are done, you hand it back.</p>
+
+    <p>Three things can go wrong. There may be no room free. You may use a room after handing it
+    back. Or you may lose the key, and then nobody can use that room again.</p>
+
+    <p>C lets you make all three mistakes without a word. So this chapter teaches each function
+    along with the habit that keeps it safe.</p>
+  </section>
+
+  <section class="core-idea">
+    <code>malloc</code> gives you memory, <code>realloc</code> changes its size,
+    <code>free</code> gives it back, and you must check every request.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="malloc"><code>malloc</code> and asking for the right size</h3>
+    <p>All four functions are in <code>&lt;stdlib.h&gt;</code>. <code>malloc</code> takes a
+    number of <strong>bytes</strong> and gives you the address of that much space.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="three.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *a = malloc(3 * sizeof(int));
+
+    if (a == NULL) {
+        return 1;
+    }
+    a[0] = 10;
+    a[1] = 20;
+    a[2] = a[0] + a[1];
+    printf("%d\n", a[2]);
+    free(a);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"heap [0]": {"value": "?", "at": "5000"}, "heap [1]": {"value": "?", "at": "5004"}, "heap [2]": {"value": "?", "at": "5008"}, "a": {"value": "5000", "at": "2000", "to": "heap [0]"}}, "out": "", "say": "`malloc` found room for three `int`s on the heap and gave back the address. `a` is on the stack. It points to the first box.", "ask": {"q": "What is in the three boxes right now?", "options": [{"text": "Leftover junk", "correct": true, "why": "`malloc` only finds the space. It does not clean it. Write before you read."}, {"text": "Zeros", "correct": false, "why": "You get zeros from `calloc`, which comes later in this chapter."}]}},
+  {"line": 10, "vars": {"heap [0]": {"value": "10", "at": "5000"}, "heap [1]": {"value": "?", "at": "5004"}, "heap [2]": {"value": "?", "at": "5008"}, "a": {"value": "5000", "at": "2000", "to": "heap [0]"}}, "out": "", "say": "You can use `a` like an array. `a[0]` is the first box."},
+  {"line": 11, "vars": {"heap [0]": {"value": "10", "at": "5000"}, "heap [1]": {"value": "20", "at": "5004"}, "heap [2]": {"value": "?", "at": "5008"}, "a": {"value": "5000", "at": "2000", "to": "heap [0]"}}, "out": "", "say": "And the second."},
+  {"line": 12, "vars": {"heap [0]": {"value": "10", "at": "5000"}, "heap [1]": {"value": "20", "at": "5004"}, "heap [2]": {"value": "30", "at": "5008"}, "a": {"value": "5000", "at": "2000", "to": "heap [0]"}}, "out": "", "say": "All three are filled in now."},
+  {"line": 13, "vars": {"heap [0]": {"value": "10", "at": "5000"}, "heap [1]": {"value": "20", "at": "5004"}, "heap [2]": {"value": "30", "at": "5008"}, "a": {"value": "5000", "at": "2000", "to": "heap [0]"}}, "out": "30\n", "say": "It prints 30."},
+  {"line": 14, "vars": {"a": {"value": "5000", "at": "2000", "to": ""}}, "out": "30\n", "say": "`free` gave the space back. `a` still holds 5000, but that room is not yours anymore. Do not follow it.", "trace": false}
+] }
+      </script>
+    </div>
+
+    <p><code>malloc</code> does not know about types. It only counts bytes. So the size is
+    always <strong>how many, times the size of one</strong>. There is a way to write it that is
+    hard to get wrong:</p>
+
+    <div class="code" data-file="safe_size.c">
+<pre><code>int *a = malloc(count * sizeof(*a));</code></pre>
+    </div>
+
+    <p>Read <code>sizeof(*a)</code> as "the size of one thing <code>a</code> points to". If you
+    change <code>a</code> to a <code>double *</code> later, this line is still right.</p>
+
+    <div class="gotcha">
+      <p><code>malloc(10)</code> is 10 <strong>bytes</strong>. That holds two <code>int</code>s,
+      with a bit left over. Forgetting <code>sizeof</code> is one of the most common mistakes
+      with <code>malloc</code>.</p>
+    </div>
+
+    <h3 id="check">Checking for failure</h3>
+    <p>If there is no room, <code>malloc</code> returns <code>NULL</code>. It is rare, and it
+    does happen. If you follow that <code>NULL</code>, your program crashes, and you may never
+    find out why.</p>
+
+    <p>So check <strong>every time</strong>, right away:</p>
+
+    <div class="code" data-file="always_check.c">
+<pre><code>int *a = malloc(count * sizeof(*a));
+if (a == NULL) {
+    return NULL;
+}</code></pre>
+    </div>
+
+    <p>What you do about it depends on the function. One that returns a pointer can return
+    <code>NULL</code> and let the caller decide. <code>main</code> can print a message and
+    return 1.</p>
+
+    <h3 id="free"><code>free</code></h3>
+    <p><code>free(a)</code> gives the space back. You give it the same address that
+    <code>malloc</code> gave you. Three rules:</p>
+
+    <ol>
+      <li>Free everything you allocate, <strong>once</strong>.</li>
+      <li>After <code>free</code>, do not use that memory.</li>
+      <li>Free only what came from <code>malloc</code>, <code>calloc</code>, or
+      <code>realloc</code>. Never an ordinary variable.</li>
+    </ol>
+
+    <p><code>free</code> does not change your pointer. It still holds the old address, and that
+    address is no longer yours. If you keep the pointer, set it to <code>NULL</code>:</p>
+
+    <div class="code" data-file="after_free.c">
+<pre><code>free(a);
+a = NULL;</code></pre>
+    </div>
+
+    <p><code>free(NULL)</code> does nothing, and it is allowed. That is handy for cleaning
+    up.</p>
+
+    <details class="predict">
+      <summary>You write <code>a = NULL;</code> first, and then <code>free(a);</code>. What has
+      gone wrong?</summary>
+      <p>The address is lost, so the memory can never be given back. <code>free(NULL)</code> did
+      nothing. The order matters.</p>
+    </details>
+
+    <h3 id="calloc"><code>calloc</code></h3>
+    <p><code>calloc</code> takes two numbers, how many and how big, and it fills the space with
+    zeros.</p>
+
+    <div class="code" data-file="zeros.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *counts = calloc(5, sizeof(*counts));
+
+    if (counts == NULL) {
+        return 1;
+    }
+    counts[2]++;
+    printf("%d %d\n", counts[0], counts[2]);
+    free(counts);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror zeros.c -o zeros
+<span class="prompt">$</span> ./zeros
+0 1</pre>
+    </div>
+
+    <p>Use it when you want to start from zero, such as for counting. If you are about to fill
+    in every element yourself, <code>malloc</code> is enough.</p>
+
+    <h3 id="realloc"><code>realloc</code></h3>
+    <p><code>realloc</code> changes the size of space you already have. It keeps what is in it.
+    This is how a list grows.</p>
+
+    <p>Sometimes there is room to make the block bigger where it is. Sometimes there is not, and
+    <code>realloc</code> finds a new place, copies everything over, and frees the old one. So
+    the address <strong>may change</strong>. Always use the one it gives back.</p>
+
+    <p>It can also fail, and that is where the trap is:</p>
+
+    <div class="code" data-file="wrong.c">
+<pre><code>a = realloc(a, bigger);     /* wrong */</code></pre>
+    </div>
+
+    <p>If it fails, it returns <code>NULL</code>, and the old block is still there. But you
+    wrote <code>NULL</code> over your only pointer to it. Now you have lost your data
+    <strong>and</strong> you cannot free it. Use a second pointer:</p>
+
+    <div class="code" data-file="grow.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *a = malloc(2 * sizeof(*a));
+    if (a == NULL) {
+        return 1;
+    }
+    a[0] = 1;
+    a[1] = 2;
+
+    int *bigger = realloc(a, 4 * sizeof(*a));
+    if (bigger == NULL) {
+        free(a);
+        return 1;
+    }
+    a = bigger;
+    a[2] = 3;
+    a[3] = 4;
+    printf("%d %d\n", a[0], a[3]);
+    free(a);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror grow.c -o grow
+<span class="prompt">$</span> ./grow
+1 4</pre>
+    </div>
+
+    <p>Growing by one each time means a lot of copying. So real programs <strong>double</strong>
+    the size whenever they run out. A list then needs two numbers: how many it
+    <strong>holds</strong>, and how many it has <strong>room</strong> for.</p>
+
+    <p><code>realloc(NULL, size)</code> works like <code>malloc(size)</code>. That means a
+    growing list can start out as <code>NULL</code>, with no special case.</p>
+
+    <details class="predict">
+      <summary>A list has room for 4 and is full. You double it each time it fills. How many
+      times must it grow to hold 100?</summary>
+      <p>Five. It goes to 8, 16, 32, 64, and then 128.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions and one program. For each <code>malloc</code>, do two
+    things straight away: check for <code>NULL</code>, and decide who will free it.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/2-chapter-malloc-and-free</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from getting memory to knowing whose it is</h2>
+    <p>You can now ask for exactly the space you need, grow it, and give it back. The habits are
+    short: multiply by <code>sizeof</code>, check for <code>NULL</code>, free once, and use a
+    second pointer with <code>realloc</code>.</p>
+
+    <p>In one small function this is easy. It gets harder when one function allocates and
+    another one frees. Who is in charge? Next chapter, <strong>Ownership</strong>, gives a clear
+    way to answer that.</p>
+  </section>
+
+  <p>Go deeper: cppreference has a page for <a
+  href="https://en.cppreference.com/w/c/memory/malloc">malloc</a>, <a
+  href="https://en.cppreference.com/w/c/memory/realloc">realloc</a>, and <a
+  href="https://en.cppreference.com/w/c/memory/free">free</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-why-dynamic-memory/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

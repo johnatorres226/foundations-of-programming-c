@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.2 Quiz — malloc, calloc, realloc, free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-ownership/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is wrong with `int *a = malloc(20);` if you want 20 numbers?",
+      "options": [
+        {
+          "text": "Nothing, because `malloc` knows `a` points to `int`",
+          "correct": false,
+          "why": "`malloc` sees only the number 20. It knows nothing about `a`."
+        },
+        {
+          "text": "It asks for 20 bytes, and that holds only 5 of them",
+          "correct": true,
+          "why": "Right, if an `int` is 4 bytes. Multiply by `sizeof(*a)`."
+        },
+        {
+          "text": "`malloc` can be used only for text",
+          "correct": false,
+          "why": "It works for anything. It only counts bytes."
+        }
+      ]
+    },
+    {
+      "q": "What does `malloc` do when there is not enough memory?",
+      "options": [
+        {
+          "text": "It ends the program with an error message",
+          "correct": false,
+          "why": "Your program keeps running. It is up to you to notice."
+        },
+        {
+          "text": "It gives you as much as it can",
+          "correct": false,
+          "why": "You get all that you asked for, or nothing."
+        },
+        {
+          "text": "It returns `NULL`",
+          "correct": true,
+          "why": "Right. That is why you check every time."
+        }
+      ]
+    },
+    {
+      "q": "Why is `a = realloc(a, size);` risky?",
+      "options": [
+        {
+          "text": "If it fails, you lose your only pointer to the old memory",
+          "correct": true,
+          "why": "Right. The old block is still there, but you can no longer reach it or free it."
+        },
+        {
+          "text": "It always moves the memory, which is slow",
+          "correct": false,
+          "why": "It moves only when it has to. The risk is in what happens when it fails."
+        },
+        {
+          "text": "It wipes out what was in the old memory",
+          "correct": false,
+          "why": "`realloc` keeps the contents. It copies them if it has to move."
+        }
+      ]
+    },
+    {
+      "q": "What is the difference between `malloc` and `calloc`?",
+      "options": [
+        {
+          "text": "`calloc` memory does not have to be freed",
+          "correct": false,
+          "why": "It does. Every block has to be given back."
+        },
+        {
+          "text": "`calloc` fills the memory with zeros",
+          "correct": true,
+          "why": "Right. With `malloc`, you find whatever was there before."
+        },
+        {
+          "text": "`calloc` can be used only for `char`",
+          "correct": false,
+          "why": "The c stands for \"clear\". It works for any type."
+        }
+      ]
+    },
+    {
+      "q": "You call `free(a)`. What does `a` hold now?",
+      "options": [
+        {
+          "text": "`NULL`",
+          "correct": false,
+          "why": "`free` does not touch your pointer. Set it to `NULL` yourself if you are going to keep it."
+        },
+        {
+          "text": "The same address as before, but you may not use it",
+          "correct": true,
+          "why": "Right. The room is no longer yours, even though you still have the number on the key."
+        },
+        {
+          "text": "A random address",
+          "correct": false,
+          "why": "It does not change at all. That is what makes the mistake so easy."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

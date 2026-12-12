@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.1 Quiz — Why Dynamic Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-malloc-and-free/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Why can a function not return an array that it made as a local variable?",
+      "options": [
+        {
+          "text": "Arrays are too big to return",
+          "correct": false,
+          "why": "Even a tiny one cannot be returned this way. Its size is not the problem."
+        },
+        {
+          "text": "The array is gone when the function ends",
+          "correct": true,
+          "why": "Right. Its stack frame is removed, and the array was in it."
+        },
+        {
+          "text": "A function can return only an `int`",
+          "correct": false,
+          "why": "It can return many types, including pointers and structs."
+        }
+      ]
+    },
+    {
+      "q": "How do you reach memory on the heap?",
+      "options": [
+        {
+          "text": "By the name you gave it",
+          "correct": false,
+          "why": "Space on the heap has no name."
+        },
+        {
+          "text": "Through a pointer that holds its address",
+          "correct": true,
+          "why": "Right. You get the address when you ask for the space. Keep it safe."
+        },
+        {
+          "text": "By its index, counted from the start of the heap",
+          "correct": false,
+          "why": "You never see the heap as one big array. You get an address."
+        }
+      ]
+    },
+    {
+      "q": "Which of these belongs on the heap?",
+      "options": [
+        {
+          "text": "A counter in a `for` loop",
+          "correct": false,
+          "why": "It is small, its size is known, and it is done when the loop ends."
+        },
+        {
+          "text": "A struct with three numbers, used in one function",
+          "correct": false,
+          "why": "All of that is easy for the stack."
+        },
+        {
+          "text": "A list of names, when the user decides how many",
+          "correct": true,
+          "why": "Right. You cannot know the size while you write the code."
+        }
+      ]
+    },
+    {
+      "q": "When is heap memory given back?",
+      "options": [
+        {
+          "text": "When your program frees it",
+          "correct": true,
+          "why": "Right. It stays for as long as you want. That is both the power and the risk."
+        },
+        {
+          "text": "When the function that asked for it ends",
+          "correct": false,
+          "why": "That is how the stack works. The heap does not know which function asked."
+        },
+        {
+          "text": "When no pointer points to it anymore",
+          "correct": false,
+          "why": "Some languages work that way. C does not. The space stays taken, and nobody can reach it."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

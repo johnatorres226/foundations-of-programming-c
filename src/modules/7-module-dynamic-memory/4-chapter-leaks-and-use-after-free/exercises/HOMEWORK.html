@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.4 Homework — Leaks and Use-After-Free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 7 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Leaks and Use-After-Free</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four broken programs. They all start out as <code>FAIL</code>. Run the tool from <a
+    href="../CONTENT.html#report">the last section</a> first. Then fix the cause, and not only
+    the line that crashed.</p>
+
+    <p>In the two leaking programs, <code>get</code> and <code>give_back</code> stand in for
+    <code>malloc</code> and <code>free</code>. They count, so that every computer can see the
+    leak.</p>
+  </section>
+
+  <section>
+    <h2 id="lost-block"><code>exercises/01_lost_block.c</code></h2>
+    <p>This program prints two names and then says how many blocks were never given back. It
+    says 1, and it should say 0. Find the line that <a href="../CONTENT.html#leak">loses the
+    address</a>. Give the block back before that line.</p>
+  </section>
+
+  <section>
+    <h2 id="early-return"><code>exercises/02_early_return.c</code></h2>
+    <p><code>is_polite</code> makes a copy of some text, checks it, and frees the copy. But on
+    one path it returns before it gets that far. That is the second <a
+    href="../CONTENT.html#leak">usual cause</a> of a leak.</p>
+
+    <p>Fix it so that every way out of the function gives the block back. The answers, 1 and 0,
+    are right already.</p>
+  </section>
+
+  <section>
+    <h2 id="too-soon"><code>exercises/03_too_soon.c</code></h2>
+    <p>This program adds up three numbers. It may even print the right total when you run it by
+    hand. The check stops it with <code>heap-use-after-free</code>.</p>
+
+    <p>Read all <a href="../CONTENT.html#report">three parts of the report</a>. Which of the
+    three lines is in the wrong place?</p>
+  </section>
+
+  <section>
+    <h2 id="two-owners"><code>exercises/04_two_owners.c</code></h2>
+    <p>Two players share one name, and each one frees it. The check stops the program with
+    <code>double-free</code>.</p>
+
+    <p>There are two ways to fix this. One is to give the second player <a
+    href="../CONTENT.html#double-free">its own copy</a>. The other is to decide that only the
+    first player owns the name. The first is safer. Why? The output should be <code>Ann</code>,
+    and then <code>Ann</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/4-chapter-leaks-and-use-after-free</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.1 — Why Dynamic Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 1 of 4</p>
+    <h1>Why Dynamic Memory</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why guessing a size goes wrong</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#stack-limits">What the stack cannot do</a></li>
+            <li><a href="#heap">What the heap is</a></li>
+            <li><a href="#when">When to allocate</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from needing more memory to asking for it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you let one value be one of several types with a union, and gave types
+    shorter names with <code>typedef</code>. Every array and struct so far has had a size you
+    picked while writing the code. This chapter is about what to do when you cannot know the
+    size ahead of time.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why guessing a size goes wrong</h2>
+    <p>In the grade book project, you made room for 30 students. What about a school with 31?
+    You could write 1,000 and hope. Then a class of 5 wastes nearly all of it, and a school of
+    1,001 still breaks.</p>
+
+    <p>You cannot guess well, because the answer is not known when you <strong>write</strong>
+    the program. It is known only when the program <strong>runs</strong>. So the program needs a
+    way to say, while it is running, "give me room for this many".</p>
+  </section>
+
+  <section class="core-idea">
+    Dynamic memory is space your program asks for while it runs, keeps as long as it likes, and
+    gives back when it is done.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="stack-limits">What the stack cannot do</h3>
+    <p>All your variables so far have lived on the <span class="vocab">stack</span>. You met it
+    in chapter 3.4. Each call gets a frame, and the frame is gone when the function ends. It is
+    fast, and it cleans up after itself. It has three limits.</p>
+
+    <ol>
+      <li><strong>The size is fixed early.</strong> <code>int scores[30]</code> is 30
+      forever.</li>
+      <li><strong>It does not last.</strong> When a function returns, its variables are gone. So
+      a function cannot build an array inside itself and hand it to the caller.</li>
+      <li><strong>It is small.</strong> The whole stack is often about 8 megabytes. One big
+      array can overflow it.</li>
+    </ol>
+
+    <div class="code" data-file="too_big.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int numbers[10000000];
+
+    numbers[0] = 1;
+    printf("%d\n", numbers[0]);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Ten million <code>int</code>s is 40 megabytes. The program crashes before it prints
+    anything.</p>
+
+    <div class="gotcha">
+      <p>C has an old feature that lets you write <code>int a[n];</code> with a variable. It
+      looks like the answer, and it is not. The array is still on the stack. A large
+      <code>n</code> crashes the program, and you get no chance to check.</p>
+    </div>
+
+    <h3 id="heap">What the heap is</h3>
+    <p>Your program has a second area of memory, called the <span class="vocab">heap</span>. It
+    is much bigger than the stack, and it works differently:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Stack</th><th>Heap</th></tr></thead>
+      <tbody>
+          <tr><td>Who makes the space?</td><td>C, when a function starts</td><td>you, by asking</td></tr>
+          <tr><td>How big?</td><td>fixed in your code</td><td>decided while it runs</td></tr>
+          <tr><td>How long does it last?</td><td>until the function ends</td><td>until <strong>you</strong> give it back</td></tr>
+          <tr><td>How much is there?</td><td>a few megabytes</td><td>most of the computer's memory</td></tr>
+          <tr><td>How do you reach it?</td><td>by name</td><td>through a pointer</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Space on the heap has no name. When you ask for some, you get its address, and you keep
+    that in a pointer. This is why Module 5 came first.</p>
+
+    <figure>
+      <svg viewBox="0 0 547 146" role="img" aria-label="stack: scores holds 5000 at address 2000; heap holds 90 at address 5000; a box holds 75 at address 5004; a box holds 88 at address 5008; an arrow goes from stack: scores to heap." style="max-width:100%;height:auto;max-height:146px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <defs><marker id="fa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="12" y="30" width="131" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="77" y="20">stack: scores</text><text x="77" y="58" font-size="17">5000</text><text x="77" y="92" font-size="13">2000</text>
+        <rect x="199" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="255" y="20">heap</text><text x="255" y="58" font-size="17">90</text><text x="255" y="92" font-size="13">5000</text>
+        <rect x="311" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="367" y="58" font-size="17">75</text><text x="367" y="92" font-size="13">5004</text>
+        <rect x="423" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="479" y="58" font-size="17">88</text><text x="479" y="92" font-size="13">5008</text>
+        <path d="M77 100C77 144 255 144 255 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+      </svg>
+      <figcaption>Figure 1 — The pointer lives on the stack. The space it points to is on the heap.</figcaption>
+    </figure>
+
+    <p>Asking for space is called <span class="vocab">allocating</span>. Giving it back is
+    called <span class="vocab">freeing</span>.</p>
+
+    <details class="predict">
+      <summary>A function asks for space on the heap, stores the address in a local pointer, and
+      returns the address. Is the space still there afterwards?</summary>
+      <p>Yes. The local pointer is gone, because it was on the stack. The space on the heap
+      stays until someone frees it. The caller has the address now.</p>
+    </details>
+
+    <h3 id="when">When to allocate</h3>
+    <p>The heap costs more. It is slower, and you have to clean up after yourself. So use it
+    only when you need it:</p>
+
+    <ul>
+      <li>You do not know <strong>how many</strong> until the program runs.</li>
+      <li>It must <strong>outlive</strong> the function that makes it.</li>
+      <li>It is <strong>very big</strong>.</li>
+    </ul>
+
+    <p>If none of these is true, use an ordinary variable. A loop counter, a small struct, and a
+    buffer for one line of text all belong on the stack.</p>
+
+    <details class="predict">
+      <summary>A program reads a photo file and shows it. Photos can be any size. Stack or
+      heap?</summary>
+      <p>Heap. You cannot know the size ahead of time, and photos are big.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write two short functions and fix one program. None of them uses the heap yet.
+    They are about seeing where the stack runs out.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/1-chapter-why-dynamic-memory</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from needing more memory to asking for it</h2>
+    <p>You now know what the heap is for. It holds things whose size you cannot know, things
+    that have to last, and things that are too big. And you know the price: you must give back
+    what you take.</p>
+
+    <p>Next chapter, <strong><code>malloc</code>, <code>calloc</code>, <code>realloc</code>,
+    <code>free</code></strong>, shows the four functions that do this. They are short to learn,
+    and careful habits matter more than anything else.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Dynamic_allocation">Dynamic
+  allocation lesson</a> runs in your browser. <a
+  href="https://cs50.harvard.edu/x/weeks/4/">CS50x, Week 4</a> shows the stack and the heap on
+  video.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../6-module-structs/4-chapter-unions-and-typedef/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

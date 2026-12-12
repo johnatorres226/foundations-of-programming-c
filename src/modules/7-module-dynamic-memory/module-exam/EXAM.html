@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 7 Exam — Dynamic Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Exam</p>
+    <h1>Module 7 exam: Dynamic Memory</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../8-module-memory-deep-dive/1-chapter-memory-layout/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Why Dynamic Memory",
+      "q": "Which of these is a good reason to use the heap?",
+      "options": [
+        {
+          "text": "The variable is used in a loop",
+          "correct": false,
+          "why": "A loop does not need the heap. Ordinary variables work well there."
+        },
+        {
+          "text": "You will not know how much you need until the program runs",
+          "correct": true,
+          "why": "Right. That is the most common reason."
+        },
+        {
+          "text": "The heap is faster than the stack",
+          "correct": false,
+          "why": "It is slower. You use it because you need to, and not for speed."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Why Dynamic Memory",
+      "q": "A function has `int big[10000000];`, and the program crashes when it is called. Why?",
+      "options": [
+        {
+          "text": "C limits arrays to one million elements",
+          "correct": false,
+          "why": "There is no such limit in C."
+        },
+        {
+          "text": "The array was not given starting values",
+          "correct": false,
+          "why": "That would leave junk in it, but it would not crash here."
+        },
+        {
+          "text": "The array does not fit on the stack",
+          "correct": true,
+          "why": "Right. It needs 40 megabytes, and the stack is often about 8."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Why Dynamic Memory",
+      "q": "What lives on the stack and what on the heap after `int *a = malloc(40);` inside a function?",
+      "options": [
+        {
+          "text": "Both `a` and the 40 bytes are on the heap",
+          "correct": false,
+          "why": "`a` is an ordinary local variable."
+        },
+        {
+          "text": "`a` is on the stack, and the 40 bytes are on the heap",
+          "correct": true,
+          "why": "Right. The pointer goes away with the function. The block does not."
+        },
+        {
+          "text": "Both are on the stack until you use them",
+          "correct": false,
+          "why": "`malloc` always takes space from the heap."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: malloc, calloc, realloc, free",
+      "q": "What is the safest way to ask for `n` values of type `double`?",
+      "options": [
+        {
+          "text": "`double *d = malloc(n);`",
+          "correct": false,
+          "why": "That is `n` bytes. It is room for only one `double` in eight."
+        },
+        {
+          "text": "`double *d = malloc(n * sizeof(*d));`",
+          "correct": true,
+          "why": "Right. It is the count times the size of one, whatever `d` points to."
+        },
+        {
+          "text": "`double *d = malloc(sizeof(d) * n);`",
+          "correct": false,
+          "why": "`sizeof(d)` is the size of the pointer. It happens to be 8 here, and for other types it would be wrong."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: malloc, calloc, realloc, free",
+      "q": "What should come right after every `malloc`?",
+      "options": [
+        {
+          "text": "A check for `NULL`",
+          "correct": true,
+          "why": "Right. If there was no room, you must not follow the pointer."
+        },
+        {
+          "text": "A call to `free`",
+          "correct": false,
+          "why": "That would give the memory back before you used it."
+        },
+        {
+          "text": "A loop that sets everything to 0",
+          "correct": false,
+          "why": "Only if you need zeros. And then `calloc` is easier."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: malloc, calloc, realloc, free",
+      "q": "`realloc` gives back a different address from the one you had. What does that mean?",
+      "options": [
+        {
+          "text": "It failed, and your data is gone",
+          "correct": false,
+          "why": "When it fails, it returns `NULL`."
+        },
+        {
+          "text": "You now have two copies, and you must free both",
+          "correct": false,
+          "why": "It freed the old block for you."
+        },
+        {
+          "text": "It moved your data to a place with more room",
+          "correct": true,
+          "why": "Right. Use the new address from now on, and forget the old one."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Ownership",
+      "q": "A function takes `const char *name` and prints it. Should it free `name`?",
+      "options": [
+        {
+          "text": "Yes, because it was the last one to use it",
+          "correct": false,
+          "why": "It cannot know that. The caller may still need it."
+        },
+        {
+          "text": "Yes, if the text came from `malloc`",
+          "correct": false,
+          "why": "It cannot know that either. The owner does."
+        },
+        {
+          "text": "No, because it only borrowed it",
+          "correct": true,
+          "why": "Right. The caller still owns it."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Ownership",
+      "q": "Where do you write down that the caller must free the result?",
+      "options": [
+        {
+          "text": "In a comment above the function",
+          "correct": true,
+          "why": "Right. C has no way to say it in code, so say it in words, where people will look."
+        },
+        {
+          "text": "In the type, by writing `free char *`",
+          "correct": false,
+          "why": "C has no such thing."
+        },
+        {
+          "text": "Nowhere, because the compiler tells the caller",
+          "correct": false,
+          "why": "The compiler does not know who should free what."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Ownership",
+      "q": "`team_destroy` frees the struct and then frees `team->players`. What is wrong?",
+      "options": [
+        {
+          "text": "The players should never be freed",
+          "correct": false,
+          "why": "Someone has to free them, or they leak."
+        },
+        {
+          "text": "It reads `team` after it was freed",
+          "correct": true,
+          "why": "Right. Free the parts first, and the struct last."
+        },
+        {
+          "text": "`free` can be called only once in a function",
+          "correct": false,
+          "why": "You can call it as often as you have blocks to free."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Leaks and Use-After-Free",
+      "q": "A function has `malloc` at the top and `free` at the bottom, with `if (bad) { return 0; }` between them. What is the risk?",
+      "options": [
+        {
+          "text": "The early return skips the `free`, and the block leaks",
+          "correct": true,
+          "why": "Right. Every way out has to give the block back."
+        },
+        {
+          "text": "The `free` runs twice when `bad` is true",
+          "correct": false,
+          "why": "The early return means it does not run at all."
+        },
+        {
+          "text": "The `if` frees the block by accident",
+          "correct": false,
+          "why": "An `if` does nothing to memory."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Leaks and Use-After-Free",
+      "q": "You set `p = NULL;` right after `free(p);`. What does that gain you?",
+      "options": [
+        {
+          "text": "It makes `free` work faster",
+          "correct": false,
+          "why": "It has no effect on `free`."
+        },
+        {
+          "text": "A later use of `p` crashes right away instead of reading old memory",
+          "correct": true,
+          "why": "Right. A crash at the real mistake is easy to find."
+        },
+        {
+          "text": "It frees any other pointers to the same block",
+          "correct": false,
+          "why": "They still hold the old address. Nothing warns them."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Leaks and Use-After-Free",
+      "q": "On a Mac, AddressSanitizer says nothing, but your program's memory keeps growing. What should you try?",
+      "options": [
+        {
+          "text": "Nothing, because no report means no leak",
+          "correct": false,
+          "why": "On a Mac, it does not look for leaks."
+        },
+        {
+          "text": "Add more calls to `free` until it stops growing",
+          "correct": false,
+          "why": "Guessing with `free` is how you get a double free."
+        },
+        {
+          "text": "Run it under `leaks` to see where the lost blocks came from",
+          "correct": true,
+          "why": "Right. Then work out who owned them."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>
