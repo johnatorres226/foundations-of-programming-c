@@ -7,6 +7,7 @@ levels down (`src/modules/<M>/<C>/CONTENT.html`), so it links back as `../../../
 |---|---|
 | `style.css` | The whole design system. Reproducing for another language: change `--accent` and `--accent-soft` at the top. |
 | `quiz.js` | Renders and grades quizzes from a JSON data block. Quiz content is data, not code. |
+| `stepper.js` | Steps through a code sample, showing memory and output. Also a JSON data block; the schema is at the top of the file. |
 | `mermaid.min.js` | Mermaid v11, vendored. |
 
 ## Why mermaid is committed and not linked

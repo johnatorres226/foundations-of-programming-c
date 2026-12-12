@@ -21,3 +21,6 @@ bin/
 CRITICAL-PATH.md
 SPRINT-REVIEWS.md
 .claude/worktrees/
+
+# Python
+__pycache__/

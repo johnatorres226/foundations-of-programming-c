@@ -1,7 +1,7 @@
 /* ============================================================================
    Foundations of Programming — shared stylesheet
    Reproducing for another language: change --accent and --accent-soft. That's it.
-   See .claude/DESIGN-GUIDELINES.md
+   See .claude/project-specs/DESIGN-GUIDELINES.md
    ========================================================================= */
 
 :root {
@@ -135,6 +135,7 @@ code { font-size: .92em; background: var(--code-bg); padding: .12em .35em;
 pre { margin: 0; padding: var(--s-4); overflow-x: auto; font-size: var(--t-sm);
       line-height: 1.6; }
 pre code { background: none; padding: 0; font-size: inherit; }
+:not(pre) > code { overflow-wrap: anywhere; } /* long file paths wrap on phones */
 
 .code {
   background: var(--code-bg); border: 1px solid var(--border);
@@ -230,26 +231,107 @@ figcaption { font-size: var(--t-sm); color: var(--text-muted); text-align: cente
 .quiz-q { border: 1px solid var(--border); border-radius: var(--radius);
           background: var(--surface); padding: var(--s-6); margin: var(--s-6) 0; }
 .quiz-q > h3 { margin-top: 0; }
-.quiz-opt { display: block; border: 1px solid var(--border); border-radius: var(--radius);
+.quiz-opt { display: block; width: 100%; text-align: left; color: var(--text);
+            font: inherit; border: 1px solid var(--border); border-radius: var(--radius);
             padding: var(--s-3) var(--s-4); margin-bottom: var(--s-2); cursor: pointer;
             background: var(--bg); }
 .quiz-opt:hover { border-color: var(--accent); }
-.quiz-opt input { margin-right: var(--s-2); }
-.quiz-opt.is-correct { border-color: var(--ok); background: var(--ok-soft); }
-.quiz-opt.is-wrong   { border-color: var(--err); background: var(--err-soft); }
-.quiz-opt.is-missed  { border-color: var(--ok); border-style: dashed; }
-.quiz-why { font-size: var(--t-sm); margin: var(--s-2) 0 0; padding-left: var(--s-6); }
-.quiz-answered .quiz-opt { cursor: default; }
-.quiz-btn { font: 600 var(--t-base) var(--font-sans); background: var(--accent);
-            color: #fff; border: 0; border-radius: var(--radius);
-            padding: var(--s-3) var(--s-6); cursor: pointer; }
-.quiz-btn:hover { filter: brightness(1.08); }
-.quiz-btn[disabled] { opacity: .5; cursor: not-allowed; }
-.quiz-score { font-size: var(--t-lg); font-weight: 650; margin: var(--s-6) 0; }
+.quiz-opt.is-shown { cursor: default; }
+.quiz-opt.is-shown:hover { border-color: var(--border); }
+.quiz-opt.is-correct, .quiz-opt.is-correct:hover { border-color: var(--ok); background: var(--ok-soft); }
+.quiz-opt.is-wrong, .quiz-opt.is-wrong:hover { border-color: var(--err); background: var(--err-soft); }
+.quiz-label { font-size: var(--t-xs); font-weight: 700; margin: 0; }
+.quiz-text { font-weight: 600; margin: 0; }
+.quiz-why { font-size: var(--t-sm); margin: var(--s-1) 0 0; }
+.quiz-verdict { font-weight: 650; margin: 0 0 var(--s-3); }
+.quiz-verdict:empty { margin: 0; }
+.quiz-btn { font: 600 var(--t-sm) var(--font-sans); border-radius: var(--radius);
+            padding: var(--s-2) var(--s-4); cursor: pointer; border: 1px solid var(--accent);
+            background: var(--bg); color: var(--accent); }
+.quiz-btn:hover { background: var(--accent-soft); }
+.quiz-score { font-size: var(--t-lg); font-weight: 650; margin: var(--s-6) 0 var(--s-3); }
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---- read / practice / quiz bar ---------------------------------------- */
+.journey { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; padding: 0;
+           margin: var(--s-4) 0 0; font-size: var(--t-sm); }
+.journey a { display: block; padding: var(--s-2) var(--s-4); border: 1px solid var(--border);
+             border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.journey a:hover { border-color: var(--accent); }
+.journey [aria-current] { background: var(--accent-soft); border-color: var(--accent);
+                          font-weight: 650; }
+
+/* ---- predict question (a native <details>, no script) ------------------ */
+details.predict { border: 1px solid var(--accent); border-radius: var(--radius);
+                  background: var(--surface); padding: var(--s-3) var(--s-4); margin: var(--s-6) 0; }
+details.predict > summary { cursor: pointer; font-weight: 600; list-style: none; }
+details.predict > summary::-webkit-details-marker { display: none; }
+details.predict > summary::after { content: "Show the answer"; display: block; width: fit-content;
+  margin-top: var(--s-2); font-size: var(--t-sm); color: var(--accent); text-decoration: underline; }
+details.predict[open] > summary::after { content: "Hide the answer"; }
+details.predict > :last-child { margin-bottom: 0; }
+details.predict > summary + * { margin-top: var(--s-3); }
+
+/* ---- code stepper (rendered by stepper.js) ----------------------------- */
+.stepper { border: 1px solid var(--border); border-radius: var(--radius);
+           background: var(--surface); margin: var(--s-6) 0; overflow: hidden; }
+.stepper .code { margin: 0; border: 0; border-radius: 0; }
+.stepper-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.stepper-top .code { border-right: 1px solid var(--border); }
+.stepper-top pre { padding: var(--s-3) 0; font-size: var(--t-xs); line-height: 1.75; }
+.stepper-top code { display: block; width: max-content; min-width: 100%; }
+.stepper-line { display: block; padding: 0 var(--s-3); border-left: 3px solid transparent; }
+.stepper-line.is-current { background: var(--accent-soft); border-left-color: var(--accent); }
+.stepper-panel { padding: var(--s-3) var(--s-4); }
+.stepper-label { font-size: var(--t-xs); font-weight: 700; color: var(--text-muted);
+                 margin: 0 0 var(--s-2); }
+.stepper-memory { display: flex; flex-wrap: wrap; align-items: start; gap: var(--s-3);
+                  min-height: 5.5rem; }
+.stepper-empty { font-size: var(--t-sm); color: var(--text-muted); margin: 0; }
+.stepper-var { font-family: var(--font-mono); text-align: center; }
+.stepper-var b { display: block; min-width: 4rem; padding: var(--s-1) var(--s-2);
+                 border: 2px solid var(--border); border-radius: 6px; }
+.stepper-var small { display: block; font-size: var(--t-xs); color: var(--text-muted); }
+.stepper-var.is-changed b { border-color: var(--accent); background: var(--accent-soft); }
+.stepper-var.is-target b { border-color: var(--ok); border-style: dashed; }
+.stepper-top .stepper-output { background: var(--term-bg); color: var(--term-fg);
+                  border-radius: 6px; padding: var(--s-2) var(--s-3); min-height: 7.5rem; }
+.stepper-say { border-top: 1px solid var(--border); padding: var(--s-3) var(--s-4);
+               min-height: 9.5rem; }
+.stepper-say p { margin: 0 0 var(--s-2); }
+.stepper-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+                    border-top: 1px solid var(--border); padding: var(--s-3) var(--s-4); }
+.stepper button { font: 600 var(--t-sm) var(--font-sans); padding: var(--s-2) var(--s-4);
+                  border: 1px solid var(--border); border-radius: 6px; background: var(--bg);
+                  color: var(--text); cursor: pointer; }
+.stepper button:hover { border-color: var(--accent); }
+.stepper button:disabled { opacity: .45; cursor: not-allowed; }
+.stepper button.stepper-next { background: var(--accent); border-color: var(--accent);
+                               color: var(--bg); }
+.stepper-count { margin-left: auto; font-size: var(--t-sm); color: var(--text-muted); }
+
+/* ---- course map (index.html) ------------------------------------------- */
+.course-map ol { list-style: none; padding: 0; }
+.course-map li { display: flex; gap: var(--s-3); padding: var(--s-2) 0;
+                 border-bottom: 1px solid var(--border); }
+.course-map .num { font-family: var(--font-mono); color: var(--text-muted); min-width: 3rem; }
+.course-map .later { color: var(--text-muted); }
+
+/* ---- wide screens: contents sit in the empty left margin ----------------
+   The text column stays centred. `left` is left unset on purpose: a fixed box
+   then starts where it would have sat, at the column's edge, and the negative
+   margin moves it out into the empty space. */
+@media screen and (min-width: 1200px) {
+  .chapter-toc { position: fixed; top: var(--s-8); width: 12rem;
+                 margin: 0 0 0 calc(-12rem - var(--s-8));
+                 max-height: calc(100vh - 4rem); overflow-y: auto; }
+}
 
 /* ---- narrow screens ---------------------------------------------------- */
 @media (max-width: 480px) {
   body { padding: var(--s-6) var(--s-3) var(--s-8); }
   h1 { font-size: var(--t-xl); }
   .core-idea, .try-it, .big-picture, .zoom-out, .quiz-q { padding: var(--s-4); }
+  .stepper-top { grid-template-columns: minmax(0, 1fr); }
+  .stepper-top .code { border-right: 0; border-bottom: 1px solid var(--border); }
 }

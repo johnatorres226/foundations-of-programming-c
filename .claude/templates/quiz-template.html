@@ -1,7 +1,9 @@
 <!--
   QUIZ TEMPLATE — copy to src/modules/<M>-module-<slug>/<C>-chapter-<slug>/QUIZ.html
   Quiz content is DATA. Edit only the JSON block. Every option needs a "why",
-  wrong ones included. See .claude/project-specs/PRD.md §10.
+  wrong ones included. Options are shuffled on the page, so never write "the first
+  option". Make wrong answers as long and as specific as the right one.
+  See .claude/project-specs/PRD.md §10.
   Asset paths assume this template's own location (.claude/) — chapters use ../../../../assets/
 -->
 <!doctype html>
@@ -15,17 +17,24 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 0 · Chapter 0 · Quiz</p>
+    <p class="crumb"><a href="../../index.html">Course map</a> · Module 0 · Chapter 0 of 0 · Quiz</p><!-- chapters: ../../../../index.html -->
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <!-- Last chapter written so far? Link ../../../../index.html "Back to the course map →"
+         and fix it when the next chapter ships. -->
     <a href="../2-chapter-next/CONTENT.html">Next chapter →</a>
   </nav>
 
