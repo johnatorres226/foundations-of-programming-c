@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone — Flash Cards · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../index.html">Course map</a> · Capstone</p>
+    <h1>Capstone: Flash Cards</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>You will build one real program from start to finish. It helps people learn: it asks
+    questions, checks the answers, and remembers which ones were hard. When it is done, you can
+    use it yourself.</p>
+
+    <p>It has five milestones. Each one is a sitting or two, and each ends with something that
+    works. Take your time. You have done every single part of this before.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./cards c.txt
+Loaded 2 cards.
+add What does malloc return? = a pointer
+Card 3 added.
+star 3
+list
+1   What does &amp; give you? (1/0)
+2   Which call gives memory back? (0/2)
+3 * What does malloc return? (0/0)
+study 2
+Which call gives memory back?
+free
+Right.
+What does malloc return?
+an address
+No. It is: a pointer
+1 of 2 right.
+save
+Saved 3 cards.
+quit</pre>
+    </div>
+
+    <p>The numbers in brackets are how often you were right and wrong. <code>study</code> asks
+    the cards that you find hardest first.</p>
+  </section>
+
+  <section>
+    <h2>The files</h2>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>File</th><th>What it is about</th><th>You know it from</th></tr></thead>
+      <tbody>
+          <tr><td><code>deck.h</code>, <code>deck.c</code></td><td>the cards in memory</td><td>Modules 5 to 8</td></tr>
+          <tr><td><code>storage.h</code>, <code>storage.c</code></td><td>loading and saving</td><td>Module 9</td></tr>
+          <tr><td><code>study.h</code>, <code>study.c</code></td><td>asking questions</td><td>Modules 2, 3, and 14</td></tr>
+          <tr><td><code>commands.h</code>, <code>commands.c</code></td><td>what the user can type</td><td>Modules 4, 10, and 14</td></tr>
+          <tr><td><code>main.c</code></td><td>starting up and shutting down</td><td>Modules 1 and 9</td></tr>
+          <tr><td><code>deck_test.c</code></td><td>your own test</td><td>Module 11</td></tr>
+          <tr><td><code>Makefile</code></td><td>building and testing</td><td>Module 10</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><strong>The four headers are finished.</strong> They say exactly what each function
+    promises. Read all four before you write a line. The <code>.c</code> files are yours.</p>
+
+    <figure>
+      <svg viewBox="0 0 674 128" role="img" aria-label="deck holds cards; card 0 holds front, back; card 1 holds front, back; text holds What does &amp; give you?; an arrow goes from deck to card 0; an arrow goes from card 0 to text." style="max-width:100%;height:auto;max-height:128px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <defs><marker id="fa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">deck</text><text x="68" y="58" font-size="17">cards</text>
+        <rect x="180" y="30" width="114" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="237" y="20">card 0</text><text x="237" y="58" font-size="17">front, back</text>
+        <rect x="294" y="30" width="114" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="351" y="20">card 1</text><text x="351" y="58" font-size="17">front, back</text>
+        <rect x="464" y="30" width="198" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="563" y="20">text</text><text x="563" y="58" font-size="17">What does &amp; give you?</text>
+        <path d="M68 82C68 126 237 126 237 84" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+        <path d="M253 82C253 126 563 126 563 84" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+      </svg>
+      <figcaption>Figure 1 — A deck owns its array of cards. Each card owns its two texts.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Milestone 1: the deck</h2>
+    <p>Write <code>deck.c</code>. The array grows with <code>realloc</code>, as your list did in
+    Module 7. Each card has its own copies of both texts, and the deck owns them all.</p>
+
+    <p><code>deck_find</code> looks for a word in the front and the back. It starts at card
+    number <code>from</code>, so that the caller can go on looking after a hit.</p>
+
+    <p><strong>Before you write,</strong> draw the memory for a deck with two cards. How many
+    calls to <code>free</code> does it take to get rid of it?</p>
+  </section>
+
+  <section>
+    <h2>Milestone 2: the file</h2>
+    <p>Write <code>storage.c</code>. Each card is one line, with <code>|</code> between its five
+    parts:</p>
+
+    <div class="code" data-file="c.txt">
+<pre><code>0|1|0|What does &amp; give you?|an address
+1|0|2|Which call gives memory back?|free</code></pre>
+    </div>
+
+    <p>They are: flags, right, wrong, front, back. People may edit this file by hand, so
+    <code>deck_load</code> skips every line that does not have all five parts.
+    <code>deck_save</code> never damages the old file. You wrote a safe save in chapter 9.4.</p>
+
+    <p>A text with a <code>|</code> or a new line in it would spoil the file.
+    <code>deck_add</code> turns those away, so no such card can exist.</p>
+  </section>
+
+  <section>
+    <h2>Milestone 3: studying</h2>
+    <p>Write <code>study.c</code>. First pick the cards that are not learned yet. Then put the
+    hardest first: the one with the highest <code>wrong - right</code>. If two are equal, the
+    one that comes first in the deck goes first.</p>
+
+    <p><strong>Do not sort the deck itself.</strong> The numbers of the cards would change under
+    the user's feet. Make an array of <strong>pointers</strong> to the cards, and sort that with
+    <code>qsort</code>.</p>
+
+    <p>Compare answers without looking at capital letters. When a card has been right 3 times
+    more than wrong, set its <code>CARD_LEARNED</code> bit. If it is answered wrong later, clear
+    the bit.</p>
+
+    <p>The function gets its streams as parameters, like your first exercise in Module 9. That
+    is what makes it easy to test.</p>
+  </section>
+
+  <section>
+    <h2>Milestone 4: the commands</h2>
+    <p>Write <code>commands.c</code> and <code>main.c</code>. Use a dispatch table, with a name,
+    a function, and a line of help for each command:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Command</th><th>What it does, and what it prints</th></tr></thead>
+      <tbody>
+          <tr><td><code>add FRONT = BACK</code></td><td>adds a card: <code>Card 3 added.</code></td></tr>
+          <tr><td><code>remove 2</code></td><td>removes a card: <code>Card 2 removed.</code></td></tr>
+          <tr><td><code>star 2</code></td><td>switches the star on or off, and prints nothing</td></tr>
+          <tr><td><code>list</code></td><td>prints all cards, as shown above</td></tr>
+          <tr><td><code>find WORD</code></td><td>the same, for cards with that word in them</td></tr>
+          <tr><td><code>study 5</code></td><td>asks up to 5 cards</td></tr>
+          <tr><td><code>save</code></td><td><code>Saved 3 cards.</code> or <code>Could not save.</code></td></tr>
+          <tr><td><code>help</code></td><td>the name of each command, and what it does</td></tr>
+          <tr><td><code>quit</code></td><td>stops</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>If a number is wrong, print <code>No such card.</code> If an <code>add</code> has no
+    <code>=</code> with a space on each side, or a text is empty or has a <code>|</code> in it,
+    print <code>Write it like this: add FRONT = BACK</code>. For anything else, print
+    <code>Unknown command. Try help.</code></p>
+
+    <p>In <code>main</code>, the name of the file is <code>argv[1]</code>. If there is none,
+    explain that on <code>stderr</code>, and return 1. If the file does not exist yet, print
+    <code>Starting a new deck.</code> That is not an error.</p>
+  </section>
+
+  <section>
+    <h2>Milestone 5: finish it</h2>
+    <p>A program is not finished when it works once. Three things are missing.</p>
+
+    <p><strong>A <code>Makefile</code>.</strong> <code>make</code> builds <code>cards</code>.
+    <code>make test</code> builds <code>deck_test</code> from your test and <code>deck.c</code>,
+    and runs it. <code>make clean</code> removes whatever can be built again.</p>
+
+    <p><strong>A test.</strong> Write <code>deck_test.c</code> with at least ten
+    <code>assert</code> calls. Think about the edges: an empty deck, the last card, a card that
+    is not there.</p>
+
+    <p><strong>No leaks, and no reports.</strong> The check runs a long session, with the
+    sanitizers on, and looks at every byte.</p>
+  </section>
+
+  <section>
+    <h2>Why there are no threads in it</h2>
+    <p>You spent two modules on threads, and this program uses none. That is on purpose. It
+    waits for a person, and it has a few hundred cards at most. Threads would add risk, and give
+    nothing back. Knowing when <strong>not</strong> to use a tool is part of knowing it.</p>
+
+    <p>If you want to practice them all the same, see below.</p>
+  </section>
+
+  <section>
+    <h2>When it is finished</h2>
+    <p>Use it for a week. Then you will know better than anyone what it needs next. Some
+    ideas:</p>
+
+    <ul>
+      <li><code>import</code> adds the cards from several other files. Load each one in a thread
+      of its own, into its own deck, and join them at the end. (Modules 12 and 13.)</li>
+      <li>Show the cards of today only, and make learned cards come back after a few days.</li>
+      <li>Give it to a friend, and watch them use it without helping.</li>
+    </ul>
+
+    <p>You have built a whole program in C, with nobody holding your hand. Well done.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/capstone/exercises/project/</code>. Check them with
+    <code>make check-mine CHAPTER=capstone</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../modules/14-module-advanced/module-exam/EXAM.html">← Back to the last exam</a>
+    <a href="../../index.html">Course map →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BCapstone%5D+">
+      Something wrong with this capstone?</a>
+  </footer>
+
+</article>
+</body>
+</html>
