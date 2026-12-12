@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 4 Project — A Grade Book · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Project</p>
+    <h1>Project: A Grade Book</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a grade book for a small class. It reads names and scores, then prints a report.
+    This is the first project where one program handles many values at once, so arrays and text
+    do most of the work.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p>The input has one student per line: a name and three scores. The program prints this:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./grade_book &lt; class.txt
+Name         T1  T2  T3  Avg
+Ann          90  80 100   90
+Bo           70  65  60   65
+Christina    88  92  96   92
+Best: Christina
+Class average: 82</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The plan</h2>
+    <ol>
+      <li>Write the two checking functions. Each one works on a single row.</li>
+      <li>Write a program that reads the class and prints only the names.</li>
+      <li>Add the scores, then the averages, and then the last two lines.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>How to keep the data</h2>
+    <p>Use two arrays that match. <code>names[i]</code> is a student's name, and
+    <code>scores[i]</code> is that student's row of three scores:</p>
+
+    <div class="code" data-file="two_arrays.c">
+<pre><code>char names[MAX_STUDENTS][20];
+int scores[MAX_STUDENTS][3];
+int count = 0;</code></pre>
+    </div>
+
+    <p>Student <code>i</code> is in the same position in both. A <code>count</code> says how
+    many rows are in use. Make room for 30 students.</p>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_row_average.c</code></strong> holds <code>int row_average(const int
+    scores[], int size)</code>. It returns the average as a whole number, with the decimal part
+    cut off.</p>
+
+    <p><strong><code>02_find_name.c</code></strong> holds <code>int find_name(const char
+    names[][20], int count, const char wanted[])</code>. It returns the index of that name, or
+    <code>-1</code>.</p>
+
+    <p><strong><code>03_grade_book.c</code></strong> is the whole program.</p>
+  </section>
+
+  <section>
+    <h2>Reading until the input ends</h2>
+    <p><code>scanf</code> returns how many values it read. At the end of the input it cannot
+    read four, so the loop stops:</p>
+
+    <div class="code" data-file="read_rows.c">
+<pre><code>while (count &lt; MAX_STUDENTS &amp;&amp;
+       scanf("%19s %d %d %d", names[count], &amp;scores[count][0],
+             &amp;scores[count][1], &amp;scores[count][2]) == 4) {
+    count++;
+}</code></pre>
+    </div>
+
+    <p><code>%19s</code> reads at most 19 letters, so a long name cannot overflow.
+    <code>names[count]</code> has no <code>&amp;</code>, because it is already an array.</p>
+  </section>
+
+  <section>
+    <h2>The exact layout</h2>
+    <p>The name uses 11 spaces, lined up left. Each score uses 4. The average uses 5. "Best" is
+    the student with the highest average. The class average is the average of the student
+    averages, with the decimal part cut off.</p>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Sort the class from best to worst. Or ask for a name and use <code>find_name</code> to
+    print one student's row.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/4-module-arrays-strings/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../5-chapter-multidimensional-arrays/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

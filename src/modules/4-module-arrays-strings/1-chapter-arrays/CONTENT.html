@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.1 — Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 1 of 5</p>
+    <h1>Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why programs need rows of boxes</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#declaring">Declaring and filling an array</a></li>
+            <li><a href="#zero">Indexes start at 0</a></li>
+            <li><a href="#side-by-side">Side by side in memory</a></li>
+            <li><a href="#bounds">C does not check bounds</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from a row of boxes to walking along it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 3 gave you functions: how to write and declare them, what their variables can see,
+    and how one can call itself. Every variable so far has held one value. This chapter holds
+    many values under one name.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why programs need rows of boxes</h2>
+    <p>Suppose you record the temperature every day for a month. You could make
+    <code>day1</code>, <code>day2</code>, all the way to <code>day31</code>. But then how would
+    you add them up? You cannot write a loop over 31 different names.</p>
+
+    <p>An <span class="vocab">array</span> fixes this. It is a row of boxes, all the same type,
+    with one name and a number for each box. A loop can walk along the numbers. Most real
+    programs are built around this one idea.</p>
+  </section>
+
+  <section class="core-idea">
+    An array is a row of same-sized boxes with one name, and you reach each box by its number.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="declaring">Declaring and filling an array</h3>
+    <p>Give the type, the name, and how many boxes:</p>
+
+    <div class="code" data-file="days.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int temps[4] = {18, 21, 19, 24};
+
+    printf("%d\n", temps[0]);
+    printf("%d\n", temps[3]);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror days.c -o days
+<span class="prompt">$</span> ./days
+18
+24</pre>
+    </div>
+
+    <p>Each box is called an <span class="vocab">element</span>. The size is fixed. You cannot
+    add a fifth one later.</p>
+
+    <p>There are a few ways to fill it:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Write</th><th>You get</th></tr></thead>
+      <tbody>
+          <tr><td><code>int a[3] = {5, 6, 7};</code></td><td>5, 6, 7</td></tr>
+          <tr><td><code>int a[] = {5, 6, 7};</code></td><td>The same. C counts for you.</td></tr>
+          <tr><td><code>int a[3] = {5};</code></td><td>5, 0, 0. The rest become 0.</td></tr>
+          <tr><td><code>int a[3] = {0};</code></td><td>0, 0, 0</td></tr>
+          <tr><td><code>int a[3];</code></td><td>Leftover junk. Do not read it yet.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="zero">Indexes start at 0</h3>
+    <p>The number in <code>[ ]</code> is the <span class="vocab">index</span>. The first element
+    is number 0, not number 1. So four elements are 0, 1, 2, and 3.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="swap.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[3] = {10, 20, 30};
+    int i = 1;
+
+    a[0] = 99;
+    a[i] = a[2];
+    a[i + 1] = 5;
+    printf("%d %d %d\n", a[0], a[1], a[2]);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"a[0]": "10", "a[1]": "20", "a[2]": "30"}, "out": "", "say": "Three boxes in a row, numbered 0, 1, and 2."},
+  {"line": 5, "vars": {"a[0]": "10", "a[1]": "20", "a[2]": "30", "i": "1"}, "out": "", "say": "`i` is a normal variable. We will use it as an index."},
+  {"line": 7, "vars": {"a[0]": "99", "a[1]": "20", "a[2]": "30", "i": "1"}, "out": "", "say": "This changes the first box only."},
+  {"line": 8, "vars": {"a[0]": "99", "a[1]": "30", "a[2]": "30", "i": "1"}, "out": "", "say": "`i` is 1, so this copies box 2 into box 1.", "ask": {"q": "Line 9 says a[i + 1] = 5. Which box changes?", "options": [{"text": "a[2]", "correct": true, "why": "`i + 1` is 2. An index can be any whole-number sum."}, {"text": "a[1]", "correct": false, "why": "That is `a[i]`. The `+ 1` is inside the brackets, so it moves one box along."}, {"text": "a[3]", "correct": false, "why": "`i` is 1, not 2. And there is no box 3."}]}},
+  {"line": 9, "vars": {"a[0]": "99", "a[1]": "30", "a[2]": "5", "i": "1"}, "out": "", "say": "Box 2 is now 5. Box 1 keeps the 30 it was given."},
+  {"line": 10, "vars": {"a[0]": "99", "a[1]": "30", "a[2]": "5", "i": "1"}, "out": "99 30 5\n", "say": "Here they are in order."}
+] }
+      </script>
+    </div>
+
+    <div class="gotcha">
+      <p>An array of 10 elements has no element 10. The last one is 9. The last index is always
+      the size minus 1.</p>
+    </div>
+
+    <h3 id="side-by-side">Side by side in memory</h3>
+    <p>An <code>int</code> is usually 4 bytes. An array of 4 of them is 16 bytes in one unbroken
+    row.</p>
+
+    <figure>
+      <svg viewBox="0 0 560 120" role="img" aria-label="Four boxes side by side holding 18, 21, 19 and 24, at addresses 1000, 1004, 1008 and 1012." style="max-width:100%;height:auto" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="34" width="120" height="44"/><rect x="160" y="34" width="120" height="44"/><rect x="280" y="34" width="120" height="44"/><rect x="400" y="34" width="120" height="44"/></g>
+        <text x="100" y="24">temps[0]</text><text x="220" y="24">temps[1]</text><text x="340" y="24">temps[2]</text><text x="460" y="24">temps[3]</text>
+        <text x="100" y="62" font-size="18">18</text><text x="220" y="62" font-size="18">21</text><text x="340" y="62" font-size="18">19</text><text x="460" y="62" font-size="18">24</text>
+        <text x="100" y="102">1000</text><text x="220" y="102">1004</text><text x="340" y="102">1008</text><text x="460" y="102">1012</text>
+      </svg>
+      <figcaption>Figure 1 — Four ints in a row. The numbers below are their places in memory, counted in bytes.</figcaption>
+    </figure>
+
+    <p>To find <code>temps[3]</code>, the computer starts at the first box and moves 3 boxes
+    along. It does not look at the ones in between. So reaching element 900 is as fast as
+    reaching element 0. It also explains why counting starts at 0: the index says <strong>how
+    far to move</strong>.</p>
+
+    <h3 id="bounds">C does not check bounds</h3>
+    <p>What if you ask for <code>temps[7]</code> when there are only 4? C moves 7 boxes along
+    and uses whatever is there. It does not warn you. This is called going <span
+    class="vocab">out of bounds</span>.</p>
+
+    <div class="code" data-file="too_far.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int temps[4] = {18, 21, 19, 24};
+
+    for (int i = 0; i &lt;= 4; i++) {
+        printf("%d\n", temps[i]);
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>The last trip reads <code>temps[4]</code>, which belongs to something else. You may see a
+    strange number. Writing there is worse, because it quietly changes some other variable. A
+    great many security holes in real software have been this exact mistake.</p>
+
+    <p>Why does C allow it? Checking every index would take time, and C leaves that choice to
+    you. So the job is yours. Keep every index from 0 to the size minus 1.</p>
+
+    <div class="gotcha">
+      <p>AddressSanitizer does check, while your program runs. <code>make check-mine</code> uses
+      it. When it says <code>stack-buffer-overflow</code>, look for an index that went too
+      far.</p>
+    </div>
+
+    <details class="predict">
+      <summary><code>int a[10];</code> Which of these are out of bounds: <code>a[0]</code>,
+      <code>a[9]</code>, <code>a[10]</code>, <code>a[-1]</code>?</summary>
+      <p><code>a[10]</code> and <code>a[-1]</code>. C accepts both without complaint, and both
+      touch memory that is not yours.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions that work with the elements of an array. In each, the test
+    sends the array in.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/1-chapter-arrays</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from a row of boxes to walking along it</h2>
+    <p>You can now keep many values together and reach any one of them at once. You also know
+    the price: C trusts your index, so you have to be right.</p>
+
+    <p>One element at a time is a slow way to use an array. Next chapter, <strong>Arrays and
+    Loops</strong>, puts a loop and an index together. That pair does most of the work in most
+    programs.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Arrays">Arrays lesson</a> runs
+  in your browser. cppreference's <a
+  href="https://en.cppreference.com/w/c/language/array">array</a> page lists every way to fill
+  one.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../3-module-functions/4-chapter-recursion/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.2 — Arrays and Loops · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 2 of 5</p>
+    <h1>Arrays and Loops</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why arrays and loops belong together</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#walking">Walking an array with <code>for</code></a></li>
+            <li><a href="#length">Tracking the length</a></li>
+            <li><a href="#patterns">Sum, largest, and search</a></li>
+            <li><a href="#passing">Passing an array and its length</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from lists of numbers to words</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you made arrays and reached each element by its index. You also learned that
+    C never checks whether an index is in bounds. This chapter uses loops to work through a
+    whole array safely.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why arrays and loops belong together</h2>
+    <p>An array gives you boxes numbered 0, 1, 2, 3. A <code>for</code> loop gives you a counter
+    that goes 0, 1, 2, 3. They fit together so well that you will write this pair hundreds of
+    times.</p>
+
+    <p>Adding up a list, finding the biggest, searching for a name: they are all the same loop
+    with a different line in the middle.</p>
+  </section>
+
+  <section class="core-idea">
+    To work through an array, count an index from 0 up to, but not including, the number of
+    elements.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="walking">Walking an array with <code>for</code></h3>
+    <div class="code" data-file="walk.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int scores[4] = {70, 85, 90, 65};
+
+    for (int i = 0; i &lt; 4; i++) {
+        printf("%d: %d\n", i, scores[i]);
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror walk.c -o walk
+<span class="prompt">$</span> ./walk
+0: 70
+1: 85
+2: 90
+3: 65</pre>
+    </div>
+
+    <p>Learn this line by heart: <code>for (int i = 0; i &lt; size; i++)</code>. It starts at 0
+    and uses <code>&lt;</code>, not <code>&lt;=</code>. That is the right edge every time,
+    because the last index is the size minus 1.</p>
+
+    <p><code>i</code> is the <strong>position</strong>. <code>scores[i]</code> is the
+    <strong>value</strong> there. Mixing up the two is a common slip.</p>
+
+    <details class="predict">
+      <summary>You write <code>i &lt;= 4</code> by mistake. What goes wrong?</summary>
+      <p>The loop runs a fifth time and reads <code>scores[4]</code>, which does not exist. It
+      is an off-by-one error, and C will not tell you.</p>
+    </details>
+
+    <h3 id="length">Tracking the length</h3>
+    <p>An array does not know its own size. You have to keep track of it. Where you make the
+    array, C can work it out:</p>
+
+    <div class="code" data-file="count.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int scores[] = {70, 85, 90, 65, 88};
+    int size = sizeof(scores) / sizeof(scores[0]);
+
+    printf("%d\n", size);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror count.c -o count
+<span class="prompt">$</span> ./count
+5</pre>
+    </div>
+
+    <p><code>sizeof(scores)</code> is all the bytes, 20 here. <code>sizeof(scores[0])</code> is
+    the bytes in one element, 4. Divide, and you get 5 elements. Now you can add a score to the
+    list and the size fixes itself.</p>
+
+    <div class="gotcha">
+      <p>This works only in the function where the array was made. Inside another function it
+      gives a wrong answer. Chapter 5.4 explains why.</p>
+    </div>
+
+    <p>Sometimes an array is only partly full. A class has room for 30 students, and 22 signed
+    up. Keep a separate <code>count</code> for how many boxes are in use, and loop to that.</p>
+
+    <h3 id="patterns">Sum, largest, and search</h3>
+    <p>Three patterns cover most array work.</p>
+
+    <p><strong>Sum.</strong> Start at 0 and add each element.</p>
+
+    <p><strong>Largest.</strong> Start with the first element. Replace it whenever you find a
+    bigger one.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="largest.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[4] = {3, 8, 5, 9};
+    int best = a[0];
+
+    for (int i = 1; i &lt; 4; i++) {
+        if (a[i] &gt; best) {
+            best = a[i];
+        }
+    }
+    printf("%d\n", best);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9"}, "out": "", "say": "Four numbers. Which is the largest?"},
+  {"line": 5, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "3"}, "out": "", "say": "Start with the first one, 3. It is the best we have seen so far."},
+  {"line": 7, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "3", "i": "1"}, "out": "", "say": "The loop starts at 1, because element 0 is already counted."},
+  {"line": 9, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "8", "i": "1"}, "out": "", "say": "8 is more than 3, so `best` becomes 8."},
+  {"line": 7, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "8", "i": "2"}, "out": "", "say": "Next is element 2.", "ask": {"q": "What will happen to best?", "options": [{"text": "Nothing, it stays 8", "correct": true, "why": "5 is not more than 8, so the `if` skips it."}, {"text": "It becomes 5", "correct": false, "why": "`best` changes only when the new value is bigger."}, {"text": "It becomes 13", "correct": false, "why": "That would be a sum. Here we replace. We do not add."}]}},
+  {"line": 7, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "8", "i": "3"}, "out": "", "say": "Now element 3, which is 9."},
+  {"line": 9, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "9", "i": "3"}, "out": "", "say": "9 is more than 8. It is the new best."},
+  {"line": 12, "vars": {"a[0]": "3", "a[1]": "8", "a[2]": "5", "a[3]": "9", "best": "9"}, "out": "9\n", "say": "All done. The largest is 9."}
+] }
+      </script>
+    </div>
+
+    <div class="gotcha">
+      <p>Do not start <code>best</code> at 0. If every number is negative, 0 would win, and 0 is
+      not even in the list.</p>
+    </div>
+
+    <p><strong>Search.</strong> Look at each element and stop when you find it. Return its
+    index. If the loop ends with no match, return <code>-1</code>, which can never be a real
+    index.</p>
+
+    <div class="code" data-file="find.c">
+<pre><code>int find(int a[], int size, int wanted) {
+    for (int i = 0; i &lt; size; i++) {
+        if (a[i] == wanted) {
+            return i;
+        }
+    }
+    return -1;
+}</code></pre>
+    </div>
+
+    <details class="predict">
+      <summary>Someone adds <code>else { return -1; }</code> inside the loop. Why is that
+      wrong?</summary>
+      <p>It gives up after the first element. You know it is missing only after checking all of
+      them, so <code>return -1</code> goes after the loop.</p>
+    </details>
+
+    <h3 id="passing">Passing an array and its length</h3>
+    <p>A function that gets an array has no way to know how long it is. So pass the length too.
+    Nearly every C function that takes an array also takes a size.</p>
+
+    <div class="code" data-file="total.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int total(int a[], int size) {
+    int sum = 0;
+
+    for (int i = 0; i &lt; size; i++) {
+        sum += a[i];
+    }
+    return sum;
+}
+
+int main(void) {
+    int scores[] = {70, 85, 90};
+
+    printf("%d\n", total(scores, 3));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror total.c -o total
+<span class="prompt">$</span> ./total
+245</pre>
+    </div>
+
+    <p>In the call, write the array's name with no brackets: <code>total(scores, 3)</code>.</p>
+
+    <p>An array is not copied the way an <code>int</code> is. If a function changes
+    <code>a[0]</code>, the caller's array changes. When a function should only look, say so with
+    <code>const</code>: <code>int total(const int a[], int size)</code>. Then the compiler stops
+    you if you change an element by accident.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions. Each is one of the patterns on this page, with a
+    twist.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/2-chapter-arrays-and-loops</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from lists of numbers to words</h2>
+    <p>You can now do real work on a list: add it up, find the biggest, look for one value. The
+    loop is nearly the same each time. What is inside it changes.</p>
+
+    <p>There is one kind of array you have been using since the first chapter without knowing
+    it. Text in quotes is an array of characters. Next chapter, <strong>Strings Are
+    Arrays</strong>, opens one up.</p>
+  </section>
+
+  <p>Go deeper: <a href="https://cs50.harvard.edu/x/weeks/2/">CS50x, Week 2</a> covers arrays
+  and loops on video, free. learn-c.org's <a href="https://www.learn-c.org/en/Arrays">Arrays
+  lesson</a> runs in your browser.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-arrays/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

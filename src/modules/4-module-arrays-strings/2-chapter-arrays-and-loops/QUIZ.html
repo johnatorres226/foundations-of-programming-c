@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.2 Quiz — Arrays and Loops · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 2 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-strings-are-arrays/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Which loop visits every element of an array of `size` elements, and no more?",
+      "options": [
+        {
+          "text": "`for (int i = 1; i <= size; i++)`",
+          "correct": false,
+          "why": "It misses element 0 and reads one past the end."
+        },
+        {
+          "text": "`for (int i = 0; i < size; i++)`",
+          "correct": true,
+          "why": "Right. It covers 0 to `size - 1`."
+        },
+        {
+          "text": "`for (int i = 0; i <= size; i++)`",
+          "correct": false,
+          "why": "It starts well, but `a[size]` is one past the end."
+        }
+      ]
+    },
+    {
+      "q": "Why does a function need the array's size as a separate parameter?",
+      "options": [
+        {
+          "text": "It has no way to find out the size from the array",
+          "correct": true,
+          "why": "Right. The function gets the elements and nothing that says how many there are."
+        },
+        {
+          "text": "Passing it makes the function run faster",
+          "correct": false,
+          "why": "It is there so the function is correct. Without it, the loop does not know where to stop."
+        },
+        {
+          "text": "C refuses to pass an array on its own",
+          "correct": false,
+          "why": "C allows it. The function would have to guess where the array ends."
+        }
+      ]
+    },
+    {
+      "q": "You look for the largest element and start with `best = 0`. When does this give a wrong answer?",
+      "options": [
+        {
+          "text": "When the array has more than 10 elements",
+          "correct": false,
+          "why": "The number of elements does not matter here."
+        },
+        {
+          "text": "When the largest element comes first",
+          "correct": false,
+          "why": "It would still be found, as long as it is more than 0."
+        },
+        {
+          "text": "When every element is negative",
+          "correct": true,
+          "why": "Right. Nothing beats 0, so it returns 0, which is not in the array."
+        }
+      ]
+    },
+    {
+      "q": "A search function returns `-1` for \"not found\". Why not `0`?",
+      "options": [
+        {
+          "text": "C does not let a function return 0",
+          "correct": false,
+          "why": "It does, all the time. `main` returns 0."
+        },
+        {
+          "text": "0 is a real index, so it would mean \"found in the first box\"",
+          "correct": true,
+          "why": "Right. -1 can never be a real position, so it is safe to use as a signal."
+        },
+        {
+          "text": "0 would end the program early",
+          "correct": false,
+          "why": "Only `main` ending does that. A search function can return any number."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

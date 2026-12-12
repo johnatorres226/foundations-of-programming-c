@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.3 — Strings Are Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 3 of 5</p>
+    <h1>Strings Are Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why C has no text type</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#char-array">A string is a <code>char</code> array</a></li>
+            <li><a href="#terminator">The null terminator</a></li>
+            <li><a href="#walking">Walking a string</a></li>
+            <li><a href="#room">Leaving room for the terminator</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one marker to a toolkit</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you walked through arrays with a loop and kept track of their length
+    yourself. This chapter shows that text is an array too, and that C marks its end in a clever
+    way.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why C has no text type</h2>
+    <p>Many languages have a special type for text. C does not. It has <code>char</code>, which
+    holds one letter, and it has arrays. Put them together and you have a word.</p>
+
+    <p>That leaves one question. An array does not know its own length, so how does
+    <code>printf</code> know where a word ends? C's answer is a marker. Every piece of text ends
+    with a special character that means "stop here".</p>
+
+    <p>This is one of the simplest ideas in C. It is also behind some of its worst bugs.</p>
+  </section>
+
+  <section class="core-idea">
+    A string in C is an array of characters that ends with a special zero character.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="char-array">A string is a <code>char</code> array</h3>
+    <div class="code" data-file="word.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char word[] = "cat";
+
+    printf("%s\n", word);
+    printf("%c\n", word[0]);
+    word[0] = 'b';
+    printf("%s\n", word);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror word.c -o word
+<span class="prompt">$</span> ./word
+cat
+c
+bat</pre>
+    </div>
+
+    <p><code>word</code> is an array, so everything from the last two chapters works.
+    <code>word[0]</code> is the first letter, and you can change it.</p>
+
+    <p>Double quotes make a <span class="vocab">string</span>, which is many characters. Single
+    quotes make one <code>char</code>. <code>"a"</code> and <code>'a'</code> are not the same
+    thing.</p>
+
+    <div class="gotcha">
+      <p>You can write <code>char word[] = "cat";</code> when you <strong>make</strong> the
+      array. You cannot write <code>word = "dog";</code> later. Arrays cannot be assigned. The
+      next chapter shows how to copy text.</p>
+    </div>
+
+    <h3 id="terminator">The null terminator</h3>
+    <p>How many boxes does <code>"cat"</code> need? Not three. Four.</p>
+
+    <figure>
+      <svg viewBox="0 0 440 100" role="img" aria-label="Four boxes holding c, a, t and backslash zero." style="max-width:100%;height:auto" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="34" width="90" height="44"/><rect x="130" y="34" width="90" height="44"/><rect x="220" y="34" width="90" height="44"/><rect x="310" y="34" width="90" height="44" stroke-dasharray="6 4"/></g>
+        <text x="85" y="24">word[0]</text><text x="175" y="24">word[1]</text><text x="265" y="24">word[2]</text><text x="355" y="24">word[3]</text>
+        <text x="85" y="62" font-size="18">'c'</text><text x="175" y="62" font-size="18">'a'</text><text x="265" y="62" font-size="18">'t'</text><text x="355" y="62" font-size="18">'\0'</text>
+      </svg>
+      <figcaption>Figure 1 — The last box holds the end marker. You do not see it when you print.</figcaption>
+    </figure>
+
+    <p>The fourth box holds <code>'\0'</code>, the <span class="vocab">null terminator</span>.
+    It is a character whose code is 0. When you write text in double quotes, C adds it for
+    you.</p>
+
+    <p><code>printf("%s")</code> prints characters one by one until it meets <code>'\0'</code>.
+    It never asks how long the array is. It trusts the marker.</p>
+
+    <div class="gotcha">
+      <p><code>'\0'</code> and <code>'0'</code> are different. <code>'\0'</code> has the code 0
+      and means "the end". <code>'0'</code> is the digit you see on your keyboard, and its code
+      is 48.</p>
+    </div>
+
+    <details class="predict">
+      <summary>You set <code>word[1] = '\0';</code> on the word <code>cat</code>. What does
+      <code>printf("%s", word)</code> show?</summary>
+      <p><code>c</code>. Printing stops at the first <code>'\0'</code>. The <code>t</code> is
+      still in memory, but nothing looks at it.</p>
+    </details>
+
+    <h3 id="walking">Walking a string</h3>
+    <p>With numbers, you loop up to a size. With text, you loop until you meet the marker.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="length.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char word[] = "hi";
+    int i = 0;
+
+    while (word[i] != '\0') {
+        i++;
+    }
+    printf("%d\n", i);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'"}, "out": "", "say": "Two letters and the marker. Three boxes."},
+  {"line": 5, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "0"}, "out": "", "say": "We start looking at box 0."},
+  {"line": 7, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "0"}, "out": "", "say": "Box 0 holds `'h'`. That is not the marker, so the body runs."},
+  {"line": 8, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "1"}, "out": "", "say": "`i` is 1."},
+  {"line": 7, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "1"}, "out": "", "say": "Box 1 holds `'i'`. Not the marker."},
+  {"line": 8, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "2"}, "out": "", "say": "`i` is 2.", "ask": {"q": "Will the body run again?", "options": [{"text": "No, box 2 holds the marker", "correct": true, "why": "`word[2]` is `'\\0'`, so the condition is false and the loop ends."}, {"text": "Yes, because the array has three boxes", "correct": false, "why": "The loop does not count boxes. It looks for `'\\0'`, and that is what is in box 2."}]}},
+  {"line": 10, "vars": {"word[0]": "'h'", "word[1]": "'i'", "word[2]": "'\\0'", "i": "2"}, "out": "2\n", "say": "`i` is 2, which is the length of the word. The marker is not counted."}
+] }
+      </script>
+    </div>
+
+    <p>So the same loop has two uses. You can do something with each letter, and at the end
+    <code>i</code> is the length.</p>
+
+    <p>Here is the usual shape for changing or counting letters:</p>
+
+    <div class="code" data-file="each_letter.c">
+<pre><code>for (int i = 0; s[i] != '\0'; i++) {
+    /* use s[i] here */
+}</code></pre>
+    </div>
+
+    <p>Letters are small numbers, so you can compare them. <code>s[i] &gt;= 'a' &amp;&amp; s[i]
+    &lt;= 'z'</code> asks whether a letter is lowercase. <code>&lt;ctype.h&gt;</code> has
+    ready-made checks too: <code>isdigit</code>, <code>isalpha</code>, and <code>toupper</code>,
+    which gives back a capital.</p>
+
+    <h3 id="room">Leaving room for the terminator</h3>
+    <p>A 5-letter word needs 6 boxes. Forget the sixth, and there is nowhere for the marker to
+    go:</p>
+
+    <div class="code" data-file="no_room.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char word[3] = {'c', 'a', 't'};
+
+    printf("%s\n", word);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p><code>word</code> has three letters and no marker. <code>printf</code> prints
+    <code>cat</code>, then keeps going into whatever comes next, looking for a zero. You might
+    see <code>cat</code> and some junk. AddressSanitizer stops it.</p>
+
+    <p>The same thing happens when <strong>you</strong> build text one letter at a time. C adds
+    the marker only for text in double quotes. If you fill the boxes yourself, you have to put
+    <code>'\0'</code> at the end.</p>
+
+    <details class="predict">
+      <summary>How many boxes does <code>"hello, world"</code> need?</summary>
+      <ol>
+        <li>There are 12 characters, counting the comma and the space, and then the marker.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions that walk through text. None of them gets a size. The
+    marker is all you need.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/3-chapter-strings-are-arrays</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one marker to a toolkit</h2>
+    <p>A string is an array with a promise: there is a zero at the end. Every text function in C
+    trusts that promise. If you keep it, text is easy. If you break it, programs read memory
+    they should not.</p>
+
+    <p>You have now written the loop that finds a word's length. You do not have to write it
+    every time. Next chapter, <strong>The string.h Toolkit</strong>, has ready-made functions
+    for measuring, comparing, and copying text.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Strings">Strings lesson</a>
+  runs in your browser. cppreference's <a
+  href="https://en.cppreference.com/w/c/string/byte">null-terminated strings</a> page lists the
+  letter checks in <code>&lt;ctype.h&gt;</code>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-arrays-and-loops/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

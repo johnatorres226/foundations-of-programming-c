@@ -1,6 +1,6 @@
 # 4.5 — Multi-dimensional Arrays
 
-**Status:** 🚧 Not yet written · **Module 4 — Arrays & Strings** · **Exercises:** 4
+**Status:** ✅ Written · **Module 4 — Arrays & Strings** · **Exercises:** 4
 
 ## Outcome
 

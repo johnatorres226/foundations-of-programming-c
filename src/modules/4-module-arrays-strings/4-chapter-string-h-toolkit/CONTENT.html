@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.4 — The string.h Toolkit · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 4 of 5</p>
+    <h1>The <code>string.h</code> Toolkit</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a toolkit, and why be careful with it</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#strlen"><code>strlen</code></a></li>
+            <li><a href="#strcmp"><code>strcmp</code></a></li>
+            <li><a href="#strcpy"><code>strcpy</code> and running out of room</a></li>
+            <li><a href="#strncpy"><code>strncpy</code> and its trap</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one line of text to a grid</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you saw that a string is a <code>char</code> array with a <code>'\0'</code>
+    at the end. You wrote loops that walk along until they meet it. Those loops are so common
+    that C ships with them ready-made. This chapter is about four of them.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a toolkit, and why be careful with it</h2>
+    <p>Measuring, comparing, and copying text are jobs nearly every program does.
+    <code>&lt;string.h&gt;</code> has a short function for each one.</p>
+
+    <p>These functions are from the 1970s. They are fast, and they trust you completely. They
+    never ask whether your array is big enough. Two of them are behind many of the most famous
+    security holes in history. So you will learn what each one does, and also what it
+    assumes.</p>
+  </section>
+
+  <section class="core-idea">
+    The functions in <code>string.h</code> do the common jobs with text, and each one trusts you
+    to give it enough room.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="strlen"><code>strlen</code></h3>
+    <p><code>strlen</code> counts the characters before the <code>'\0'</code>. It is the loop
+    you wrote last chapter.</p>
+
+    <div class="code" data-file="measure.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char name[20] = "Ada";
+
+    printf("%zu\n", strlen(name));
+    printf("%zu\n", sizeof(name));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror measure.c -o measure
+<span class="prompt">$</span> ./measure
+3
+20</pre>
+    </div>
+
+    <p><code>strlen</code> is the length of the <strong>text</strong>. <code>sizeof</code> is
+    the size of the <strong>array</strong>. <code>name</code> has room for 20 and is using 3,
+    plus the marker.</p>
+
+    <p>Both give a <code>size_t</code>, an unsigned type for sizes. Print it with
+    <code>%zu</code>.</p>
+
+    <div class="gotcha">
+      <p><code>strlen</code> walks the whole string every time. Do not call it in a loop's
+      condition, as in <code>i &lt; strlen(s)</code>. On long text, that is a lot of walking.
+      Check <code>s[i] != '\0'</code> instead.</p>
+    </div>
+
+    <h3 id="strcmp"><code>strcmp</code></h3>
+    <p>You cannot compare strings with <code>==</code>. That asks whether they are in the same
+    place in memory, not whether they say the same thing.</p>
+
+    <p><code>strcmp(a, b)</code> compares letter by letter. It returns <strong>0 when they are
+    equal</strong>.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th><code>strcmp(a, b)</code></th><th>Means</th></tr></thead>
+      <tbody>
+          <tr><td><code>0</code></td><td>The same text</td></tr>
+          <tr><td>less than 0</td><td><code>a</code> comes first in the dictionary</td></tr>
+          <tr><td>more than 0</td><td><code>b</code> comes first</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="code" data-file="password.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char typed[] = "apple";
+
+    if (strcmp(typed, "apple") == 0) {
+        printf("Come in.\n");
+    }
+    printf("%d\n", strcmp("ant", "bee") &lt; 0);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror password.c -o password
+<span class="prompt">$</span> ./password
+Come in.
+1</pre>
+    </div>
+
+    <div class="gotcha">
+      <p>0 means equal, and 0 is also false. So <code>if (strcmp(a, b))</code> is true when they
+      are <strong>different</strong>. Always write <code>== 0</code>.</p>
+    </div>
+
+    <details class="predict">
+      <summary>Is <code>"Zoo"</code> before or after <code>"apple"</code>?</summary>
+      <p>Before. Capitals have smaller codes than lowercase letters, so <code>'Z'</code> (90)
+      comes before <code>'a'</code> (97). It is not quite a real dictionary.</p>
+    </details>
+
+    <h3 id="strcpy"><code>strcpy</code> and running out of room</h3>
+    <p>You cannot copy a string with <code>=</code>. <code>strcpy(to, from)</code> copies the
+    letters and the marker. The box you are filling comes first, the same way around as <code>to
+    = from</code>.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="copy.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char a[4] = "cat";
+    char b[4] = "";
+
+    strcpy(b, a);
+    b[0] = 'h';
+    printf("%s %s\n", a, b);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"a": "\"cat\""}, "out": "", "say": "`a` holds `cat`. It needs all four boxes."},
+  {"line": 6, "vars": {"a": "\"cat\"", "b": "\"\""}, "out": "", "say": "`b` is empty text. It has four boxes too."},
+  {"line": 8, "vars": {"a": "\"cat\"", "b": "\"cat\""}, "out": "", "say": "Every letter is copied, and the marker too."},
+  {"line": 9, "vars": {"a": "\"cat\"", "b": "\"hat\""}, "out": "", "say": "Now change the first letter of `b`.", "ask": {"q": "What is in a?", "options": [{"text": "cat", "correct": true, "why": "`strcpy` made a second copy. Changing one leaves the other alone."}, {"text": "hat", "correct": false, "why": "That would mean both names share one array. They do not."}]}},
+  {"line": 10, "vars": {"a": "\"cat\"", "b": "\"hat\""}, "out": "cat hat\n", "say": "Two arrays, two words."}
+] }
+      </script>
+    </div>
+
+    <p>Now the danger. <code>strcpy</code> does not know how big <code>b</code> is. It copies
+    until it meets the marker. If the text is too long, it writes past the end and over whatever
+    is next. That is a <span class="vocab">buffer overflow</span>.</p>
+
+    <div class="code" data-file="overflow.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char small[5];
+    char from_user[] = "a much longer line";
+
+    strcpy(small, from_user);
+    printf("%s\n", small);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>If a stranger chooses the text, a stranger chooses what gets written over your memory.
+    Attackers have used this for decades. So check first: <code>if (strlen(from) &lt;
+    sizeof(to))</code>. It is <code>&lt;</code>, not <code>&lt;=</code>, because the marker
+    needs a box.</p>
+
+    <h3 id="strncpy"><code>strncpy</code> and its trap</h3>
+    <p><code>strncpy(to, from, n)</code> copies at most <code>n</code> characters. The
+    <code>n</code> is there to stop an overflow. But there is a catch: if the text is too long,
+    it fills all <code>n</code> boxes with letters and <strong>leaves out the
+    marker</strong>.</p>
+
+    <p>So use it with two habits. Copy one less than the room you have, and write the marker
+    yourself:</p>
+
+    <div class="code" data-file="safe_copy.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char small[5];
+
+    strncpy(small, "elephant", sizeof(small) - 1);
+    small[sizeof(small) - 1] = '\0';
+    printf("%s\n", small);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror safe_copy.c -o safe_copy
+<span class="prompt">$</span> ./safe_copy
+elep</pre>
+    </div>
+
+    <p>The text was cut, but the program is safe.</p>
+
+    <p><code>snprintf(small, sizeof(small), "%s", from)</code> does both steps for you. It never
+    writes too much, and it always adds the marker. It is often the better choice.</p>
+
+    <details class="predict">
+      <summary><code>char s[4];</code> then <code>strncpy(s, "four", 4);</code> and then
+      <code>printf("%s", s);</code>. What is wrong?</summary>
+      <p>All four boxes hold letters, so there is no marker. <code>printf</code> runs past the
+      end.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write five functions. Use the toolkit where it helps.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/4-chapter-string-h-toolkit</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one line of text to a grid</h2>
+    <p>You can now measure, compare, and copy text, and you know what each tool takes on trust.
+    The rule is short: <strong>before you copy, know how much room there is.</strong> You will
+    need it again in Module 7, where you make the room yourself.</p>
+
+    <p>Arrays so far have been one long row. A game board or a page of seats has rows
+    <strong>and</strong> columns. Next chapter, <strong>Multi-dimensional Arrays</strong>,
+    builds those.</p>
+  </section>
+
+  <p>Go deeper: cppreference has pages for <a
+  href="https://en.cppreference.com/w/c/string/byte/strlen">strlen</a>, <a
+  href="https://en.cppreference.com/w/c/string/byte/strcmp">strcmp</a>, <a
+  href="https://en.cppreference.com/w/c/string/byte/strcpy">strcpy</a>, and <a
+  href="https://en.cppreference.com/w/c/string/byte/strncpy">strncpy</a>. <a
+  href="https://cs50.harvard.edu/x/weeks/2/">CS50x, Week 2</a> covers strings on video.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-strings-are-arrays/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>
