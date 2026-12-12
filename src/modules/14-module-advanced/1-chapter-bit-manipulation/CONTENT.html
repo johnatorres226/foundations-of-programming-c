@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.1 — Bit Manipulation · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 1 of 5</p>
+    <h1>Bit Manipulation</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why you would touch a single bit</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#binary-hex">Binary and hex</a></li>
+            <li><a href="#operators"><code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code></a></li>
+            <li><a href="#shifting">Shifting</a></li>
+            <li><a href="#flags">Packing flags into one integer</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from data in an integer to code in a variable</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 13 ended with C11 threads: the same ideas as pthreads under other names, and
+    rarely there. You can now handle many threads at once. This module gathers advanced tools,
+    and it starts with the smallest piece of data there is.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why you would touch a single bit</h2>
+    <p>An <code>int</code> can hold a number. It can also hold <strong>32 separate
+    answers</strong>, each of them yes or no. A bit is enough for "is the door open?". With 32
+    doors, you could use 32 <code>int</code>s, or one.</p>
+
+    <p>You will meet this in many places. Permissions on a file, colors in a picture, and
+    messages to a sensor all come packed into bits. In chapter 9.3, you split a number into
+    bytes with <code>&gt;&gt;</code> and <code>&amp;</code>, and you had to take it on trust.
+    Now you will see how it works.</p>
+  </section>
+
+  <section class="core-idea">
+    An integer is a row of bits, and C has operators that work on each bit of that row.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="binary-hex">Binary and hex</h3>
+    <p>In our usual numbers, each place is worth ten times the one to its right. In <span
+    class="vocab">binary</span>, each place is worth <strong>twice</strong> as much, and there
+    are only the digits 0 and 1:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Place</th><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr></thead>
+      <tbody>
+          <tr><td>13</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>8 + 4 + 1 is 13. We count the bits <strong>from the right, starting at 0</strong>. So in
+    13, bits 0, 2, and 3 are on.</p>
+
+    <p>Long rows of 0 and 1 are hard to read. So people write them in <span
+    class="vocab">hex</span>, which has 16 digits: 0 to 9, and then A to F. One hex digit stands
+    for exactly four bits:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Bits</th><th>0000</th><th>0101</th><th>1001</th><th>1010</th><th>1111</th></tr></thead>
+      <tbody>
+          <tr><td>Hex</td><td>0</td><td>5</td><td>9</td><td>A</td><td>F</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>In C, a hex number starts with <code>0x</code>. <code>0x0D</code> is 13, and
+    <code>0xFF</code> is 255, with all eight bits on. <code>printf</code> shows hex with
+    <code>%X</code>.</p>
+
+    <details class="predict">
+      <summary>What is <code>0x21</code> in our usual numbers?</summary>
+      <ol>
+        <li>The bits are 0010 0001, and 32 + 1 is 33.</li>
+      </ol>
+    </details>
+
+    <h3 id="operators"><code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code></h3>
+    <p>These work on each pair of bits by itself:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Operator</th><th>Name</th><th>The result bit is 1 if</th><th>Example with 1100 and 1010</th></tr></thead>
+      <tbody>
+          <tr><td><code>a &amp; b</code></td><td>and</td><td>both are 1</td><td>1000</td></tr>
+          <tr><td><code>a | b</code></td><td>or</td><td>at least one is 1</td><td>1110</td></tr>
+          <tr><td><code>a ^ b</code></td><td>exclusive or</td><td>they are different</td><td>0110</td></tr>
+          <tr><td><code>~a</code></td><td>not</td><td>the bit was 0</td><td>(all bits flip)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Do not mix them up with <code>&amp;&amp;</code> and <code>||</code>. Those ask about
+    whole numbers, and answer 0 or 1. <code>4 &amp;&amp; 2</code> is 1, because neither is zero.
+    <code>4 &amp; 2</code> is 0, because they share no bit.</p>
+
+    <div class="gotcha">
+      <p><code>&amp;</code>, <code>|</code>, and <code>^</code> come <strong>after</strong>
+      <code>==</code> in C's order of work. So <code>x &amp; 1 == 0</code> means <code>x &amp;
+      (1 == 0)</code>. Always use brackets: <code>(x &amp; 1) == 0</code>.</p>
+    </div>
+
+    <h3 id="shifting">Shifting</h3>
+    <p><code>x &lt;&lt; n</code> moves all bits <code>n</code> places to the left, and zeros
+    come in from the right. <code>x &gt;&gt; n</code> moves them to the right.</p>
+
+    <div class="code" data-file="shifts.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    unsigned int x = 5;
+
+    printf("%u %u %u\n", x &lt;&lt; 1, x &lt;&lt; 3, x &gt;&gt; 1);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror shifts.c -o shifts
+<span class="prompt">$</span> ./shifts
+10 40 2</pre>
+    </div>
+
+    <p>Each step to the left doubles the number. Each step to the right halves it, and drops the
+    rest.</p>
+
+    <p>The most useful one is <code>1u &lt;&lt; n</code>. It is a number with <strong>only bit
+    n</strong> switched on. Such a number is called a <span class="vocab">mask</span>.</p>
+
+    <div class="gotcha">
+      <p>Use <code>unsigned</code> types for bits. Shifting a signed number into its sign is
+      undefined behavior, and so is shifting by 32 or more places.</p>
+    </div>
+
+    <h3 id="flags">Packing flags into one integer</h3>
+    <p>Give each yes or no question a bit of its own. An enum is a good place for the names:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="door.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+enum {
+    IS_OPEN = 1u &lt;&lt; 0,
+    IS_LOCKED = 1u &lt;&lt; 1,
+    HAS_ALARM = 1u &lt;&lt; 2
+};
+
+int main(void) {
+    unsigned int door = 0;
+
+    door |= IS_OPEN;
+    door |= HAS_ALARM;
+    door &amp;= ~(unsigned int) IS_OPEN;
+    door ^= IS_LOCKED;
+    if (door &amp; HAS_ALARM) {
+        printf("alarm is on\n");
+    }
+    printf("%u\n", door);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 10, "vars": {"door": "0", "bits 2 1 0": "0 0 0"}, "out": "", "say": "All three answers are \"no\"."},
+  {"line": 12, "vars": {"door": "1", "bits 2 1 0": "0 0 1"}, "out": "", "say": "`|=` switches a bit on. The others stay as they are."},
+  {"line": 13, "vars": {"door": "5", "bits 2 1 0": "1 0 1"}, "out": "", "say": "Bit 2 is on as well. The number is now 5, but think of it as three answers.", "ask": {"q": "What does ~IS_OPEN look like in its last three bits?", "options": [{"text": "0 0 1", "correct": false, "why": "That is `IS_OPEN` itself. The `~` flips every bit."}, {"text": "1 1 0", "correct": true, "why": "Every bit is on, except for the one we want to get rid of."}, {"text": "0 0 0", "correct": false, "why": "Flipping turns the zeros into ones."}]}},
+  {"line": 14, "vars": {"door": "4", "bits 2 1 0": "1 0 0"}, "out": "", "say": "`&= ~` switches a bit off. Everything else is kept."},
+  {"line": 15, "vars": {"door": "6", "bits 2 1 0": "1 1 0"}, "out": "", "say": "`^=` flips a bit. It was off, and now it is on."},
+  {"line": 17, "vars": {"door": "6", "bits 2 1 0": "1 1 0"}, "out": "alarm is on\n", "say": "`door & HAS_ALARM` keeps only that bit. It is not zero, so the answer is \"yes\"."},
+  {"line": 19, "vars": {"door": "6", "bits 2 1 0": "1 1 0"}, "out": "alarm is on\n6\n", "say": "As a number, it is 6."}
+] }
+      </script>
+    </div>
+
+    <p>These four lines are worth learning by heart:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>You want to</th><th>Write</th></tr></thead>
+      <tbody>
+          <tr><td>switch a bit on</td><td><code>x |= mask</code></td></tr>
+          <tr><td>switch it off</td><td><code>x &amp;= ~mask</code></td></tr>
+          <tr><td>flip it</td><td><code>x ^= mask</code></td></tr>
+          <tr><td>ask about it</td><td><code>(x &amp; mask) != 0</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <details class="predict">
+      <summary><code>x</code> is 12. What is it after <code>x &amp;= ~4u</code>?</summary>
+      <ol>
+        <li>The bits of 12 are 1100. The 4 is bit 2, and it goes off. That leaves 1000.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Five small functions. Write the bits on paper first, one row under the other, and do it
+    column by column.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/1-chapter-bit-manipulation</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from data in an integer to code in a variable</h2>
+    <p>You can read binary and hex, and you can switch, flip, and test any single bit. You will
+    need this for hardware, for file formats, and for other people's code.</p>
+
+    <p>You have seen that an <code>int</code> can hold more than a number. Next comes a variable
+    that holds something stranger still: a <strong>function</strong>. The next chapter is
+    <strong>Function Pointers</strong>.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/operator_arithmetic">arithmetic operators</a>
+  page covers shifts and bits.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../13-module-concurrency-ii/4-chapter-c11-threads/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

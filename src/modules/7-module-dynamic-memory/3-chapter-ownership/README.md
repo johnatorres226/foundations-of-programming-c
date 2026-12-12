@@ -1,6 +1,6 @@
 # 7.3 — Ownership
 
-**Status:** 🚧 Not yet written · **Module 7 — Dynamic Memory** · **Exercises:** 4
+**Status:** ✅ Written · **Module 7 — Dynamic Memory** · **Exercises:** 4
 
 ## Outcome
 

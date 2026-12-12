@@ -1,6 +1,6 @@
 # 7.1 — Why Dynamic Memory
 
-**Status:** 🚧 Not yet written · **Module 7 — Dynamic Memory** · **Exercises:** 3
+**Status:** ✅ Written · **Module 7 — Dynamic Memory** · **Exercises:** 3
 
 ## Outcome
 

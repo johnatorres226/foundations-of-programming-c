@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.3 Quiz — Deadlock and Lock Ordering · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-c11-threads/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is a deadlock?",
+      "options": [
+        {
+          "text": "A thread that ended without giving its lock back",
+          "correct": false,
+          "why": "Then others wait for a lock that nobody will return. It is related, but there is no circle."
+        },
+        {
+          "text": "Threads waiting for each other in a circle",
+          "correct": true,
+          "why": "Right. Each has what another one needs."
+        },
+        {
+          "text": "A loop that never ends",
+          "correct": false,
+          "why": "That keeps the computer busy. A deadlock uses no time at all."
+        }
+      ]
+    },
+    {
+      "q": "What does the lock ordering rule say?",
+      "options": [
+        {
+          "text": "Unlock in the same order in which you locked",
+          "correct": false,
+          "why": "The order of unlocking makes no difference."
+        },
+        {
+          "text": "The fastest thread goes first",
+          "correct": false,
+          "why": "You cannot know which one that is."
+        },
+        {
+          "text": "Always take locks in the same order",
+          "correct": true,
+          "why": "Right. Then no circle can form."
+        }
+      ]
+    },
+    {
+      "q": "Thread 1 takes A and then B. Thread 2 takes A and then B. Can they deadlock?",
+      "options": [
+        {
+          "text": "No, because whoever waits for A holds nothing",
+          "correct": true,
+          "why": "Right. The other one can take B, finish, and give both back."
+        },
+        {
+          "text": "Yes, any two locks can deadlock",
+          "correct": false,
+          "why": "Only if they are taken in different orders."
+        },
+        {
+          "text": "Yes, if they start at the same moment",
+          "correct": false,
+          "why": "Even then, only one of them gets A."
+        }
+      ]
+    },
+    {
+      "q": "Your program stands still and uses 0% of the CPU. What do you suspect?",
+      "options": [
+        {
+          "text": "An endless loop",
+          "correct": false,
+          "why": "That would keep a core at 100%."
+        },
+        {
+          "text": "A deadlock",
+          "correct": true,
+          "why": "Right. Look at what every thread is doing, in the debugger."
+        },
+        {
+          "text": "A stack overflow",
+          "correct": false,
+          "why": "That would crash the program."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

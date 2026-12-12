@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.4 — Unions and typedef · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 4 of 4</p>
+    <h1>Unions and <code>typedef</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why one box might hold different things</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#sharing">What a union shares</a></li>
+            <li><a href="#tagging">Tagging a union</a></li>
+            <li><a href="#typedef"><code>typedef</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from types with a fixed size to memory you ask for</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you used enums to give names to a small set of choices. A struct holds
+    <strong>all</strong> of its fields at once. This chapter is about a type that holds only
+    <strong>one</strong> of them at a time, and about giving your types shorter names.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why one box might hold different things</h2>
+    <p>A settings file has lines such as <code>volume = 80</code> and <code>name = Ann</code>.
+    One value is a number, and the other is text. You would like to keep them all in one list.
+    But an array needs every element to have the same type.</p>
+
+    <p>You could use a struct with a number <strong>and</strong> some text, and leave one empty.
+    That wastes space, and a reader cannot tell which one counts. C has something made for
+    this.</p>
+  </section>
+
+  <section class="core-idea">
+    A union is one piece of memory that can hold one of several types, but only one at a time.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="sharing">What a union shares</h3>
+    <p>A <span class="vocab">union</span> looks like a struct. The difference is underneath. In
+    a struct, the fields sit side by side. In a union, they all start at the <strong>same
+    place</strong>.</p>
+
+    <div class="code" data-file="sizes.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct both {
+    int number;
+    char text[8];
+};
+
+union either {
+    int number;
+    char text[8];
+};
+
+int main(void) {
+    printf("struct: %zu bytes\n", sizeof(struct both));
+    printf("union:  %zu bytes\n", sizeof(union either));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror sizes.c -o sizes
+<span class="prompt">$</span> ./sizes
+struct: 12 bytes
+union:  8 bytes</pre>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 529 88" role="img" aria-label="struct: number holds 4 bytes; text holds 8 bytes; union: number or text holds 8 bytes." style="max-width:100%;height:auto;max-height:88px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="139" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="81" y="20">struct: number</text><text x="81" y="58" font-size="17">4 bytes</text>
+        <rect x="151" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="207" y="20">text</text><text x="207" y="58" font-size="17">8 bytes</text>
+        <rect x="319" y="30" width="198" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="418" y="20">union: number or text</text><text x="418" y="58" font-size="17">8 bytes</text>
+      </svg>
+      <figcaption>Figure 1 — A struct has room for everything. A union has room for its biggest member, and the members share it.</figcaption>
+    </figure>
+
+    <p>Since they share, writing one wipes out the other:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="share.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+union either {
+    int number;
+    double price;
+};
+
+int main(void) {
+    union either u;
+
+    u.number = 5;
+    printf("%d\n", u.number);
+    u.price = 2.5;
+    printf("%.1f\n", u.price);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 11, "vars": {"u.number": "5"}, "out": "", "say": "The union holds an `int` now."},
+  {"line": 12, "vars": {"u.number": "5"}, "out": "5\n", "say": "You stored a number, and you read a number. That is right.", "ask": {"q": "Line 13 stores 2.5 in u.price. What happens to the 5?", "options": [{"text": "It is gone", "correct": true, "why": "Both members use the same bytes, so the new value is written over the old one."}, {"text": "It stays, because number and price are different members", "correct": false, "why": "That is true for a struct. In a union, they share one place."}]}},
+  {"line": 13, "vars": {"u.price": "2.5"}, "out": "5\n", "say": "The same bytes now hold a `double`. If you read `u.number` here, you would get nonsense."},
+  {"line": 14, "vars": {"u.price": "2.5"}, "out": "5\n2.5\n", "say": "You stored a price, and you read a price."}
+] }
+      </script>
+    </div>
+
+    <p>The rule: <strong>read only the member you wrote last.</strong> C does not check. It will
+    hand you the bytes, whatever they mean.</p>
+
+    <h3 id="tagging">Tagging a union</h3>
+    <p>So who remembers which member is in use? You do. Put the union in a struct, next to an
+    enum that says what is inside. That enum is called the <span class="vocab">tag</span>.</p>
+
+    <div class="code" data-file="setting.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+enum kind { NUMBER, TEXT };
+
+struct setting {
+    enum kind kind;
+    union {
+        int number;
+        char text[16];
+    } value;
+};
+
+void show(const struct setting *s) {
+    switch (s-&gt;kind) {
+    case NUMBER:
+        printf("%d\n", s-&gt;value.number);
+        break;
+    case TEXT:
+        printf("%s\n", s-&gt;value.text);
+        break;
+    }
+}
+
+int main(void) {
+    struct setting list[] = {
+        {.kind = NUMBER, .value.number = 80},
+        {.kind = TEXT, .value.text = "Ann"},
+    };
+
+    show(&amp;list[0]);
+    show(&amp;list[1]);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror setting.c -o setting
+<span class="prompt">$</span> ./setting
+80
+Ann</pre>
+    </div>
+
+    <p>Now one array holds both kinds. The rule is: check the tag before you touch the union,
+    and set the tag every time you set the value.</p>
+
+    <details class="predict">
+      <summary>Someone sets <code>list[0].value.text</code> to <code>"Bo"</code> and forgets to
+      change <code>kind</code>. What does <code>show</code> print?</summary>
+      <p>A strange number. The tag still says <code>NUMBER</code>, so <code>show</code> reads
+      the letters as if they were an <code>int</code>.</p>
+    </details>
+
+    <p>When is a union the right tool? When a value is one of a few types, and you have many of
+    them. If you have only one or two, a plain struct with both fields is easier.</p>
+
+    <h3 id="typedef"><code>typedef</code></h3>
+    <p>Writing <code>struct setting</code> everywhere gets long. <code>typedef</code> gives a
+    type a second name:</p>
+
+    <div class="code" data-file="with_typedef.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+typedef struct {
+    int x;
+    int y;
+} Point;
+
+int main(void) {
+    Point p = {3, 4};
+
+    printf("%d %d\n", p.x, p.y);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror with_typedef.c -o with_typedef
+<span class="prompt">$</span> ./with_typedef
+3 4</pre>
+    </div>
+
+    <p>After that, <code>Point</code> is a type, the same as <code>int</code>. It works for any
+    type: <code>typedef unsigned char Byte;</code>.</p>
+
+    <p>It makes no new kind of thing. It only gives a name. Many C programmers use it for
+    structs, and others prefer to see the word <code>struct</code>. Both are fine. Pick one and
+    stick to it.</p>
+
+    <div class="gotcha">
+      <p>Do not hide a pointer inside a <code>typedef</code>, as in <code>typedef struct node
+      *Node;</code>. The reader can no longer see the star, and the star is the thing they most
+      need to know about.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and fix one program. Look for the tag before you read from
+    a union.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/4-chapter-unions-and-typedef</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from types with a fixed size to memory you ask for</h2>
+    <p>That completes Module 6. You can group values, name choices, store one of several types,
+    and give your types good names. Together, these let your program's data look like the
+    problem it solves.</p>
+
+    <p>But everything so far has had a size you chose when you wrote the code: 30 students, 100
+    words. What if you do not know how many there will be? Module 7 answers that, and it begins
+    with <strong>Why Dynamic Memory</strong>.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Unions">Unions lesson</a> runs
+  in your browser. cppreference has pages on <a
+  href="https://en.cppreference.com/w/c/language/union">unions</a> and <a
+  href="https://en.cppreference.com/w/c/language/typedef">typedef</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-enums/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 5 Exam — Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Exam</p>
+    <h1>Module 5 exam: Pointers</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../6-module-structs/1-chapter-structs/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: What a Pointer Is",
+      "q": "`int n = 7; int *p = &n;`. Which one gives you the number 7?",
+      "options": [
+        {
+          "text": "`&n`",
+          "correct": false,
+          "why": "That is the address of `n`."
+        },
+        {
+          "text": "`p`",
+          "correct": false,
+          "why": "That is the same address, because it is what `p` holds."
+        },
+        {
+          "text": "`*p`",
+          "correct": true,
+          "why": "Right. The star follows the arrow to the value."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: What a Pointer Is",
+      "q": "`int a = 1; int b = 2; int *p = &a; *p = b;`. What has changed?",
+      "options": [
+        {
+          "text": "`a` is 2, and `p` still points to `a`",
+          "correct": true,
+          "why": "Right. The star means the value goes to where the arrow points."
+        },
+        {
+          "text": "`p` points to `b`, and `a` is still 1",
+          "correct": false,
+          "why": "That would be `p = &b;`. There is no `&` here, and there is a star."
+        },
+        {
+          "text": "Both `a` and `b` now share one box",
+          "correct": false,
+          "why": "They are still two boxes. They hold the same number, that is all."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: What a Pointer Is",
+      "q": "Why is `int *p;` with no starting value worse than `int *p = NULL;`?",
+      "options": [
+        {
+          "text": "It takes more memory",
+          "correct": false,
+          "why": "Both are the same size. What matters is what is in the box."
+        },
+        {
+          "text": "It points to a random place, so the bug may go unnoticed",
+          "correct": true,
+          "why": "Right. Following `NULL` crashes at once. Following junk may quietly damage something."
+        },
+        {
+          "text": "The compiler refuses to build it",
+          "correct": false,
+          "why": "It builds, though you may get a warning. The danger comes when it runs."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Pointers and Functions",
+      "q": "`void reset(int *n) { n = 0; }` does not reset the caller's number. Why?",
+      "options": [
+        {
+          "text": "`0` cannot be stored through a pointer",
+          "correct": false,
+          "why": "It can. The star is missing."
+        },
+        {
+          "text": "It changes the function's own arrow, not the value it points to",
+          "correct": true,
+          "why": "Right. It should be `*n = 0;`."
+        },
+        {
+          "text": "The caller has to store the result",
+          "correct": false,
+          "why": "The function returns nothing. With the star, it would work as it is."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Pointers and Functions",
+      "q": "A function needs to give back a width, a height, and whether it worked. What is the usual C way?",
+      "options": [
+        {
+          "text": "Call it three times, once for each answer",
+          "correct": false,
+          "why": "That does the same work three times. Out parameters do it in one call."
+        },
+        {
+          "text": "Return all three at once, separated by commas",
+          "correct": false,
+          "why": "A function returns one value. The commas would not do what you want."
+        },
+        {
+          "text": "Return whether it worked, and fill in the other two through pointers",
+          "correct": true,
+          "why": "Right. The caller checks the result first, and then uses the numbers."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Pointers and Functions",
+      "q": "In `scanf(\"%d\", &age)`, what does `&age` give to `scanf`?",
+      "options": [
+        {
+          "text": "The place to put the new number",
+          "correct": true,
+          "why": "Right. It is an out parameter."
+        },
+        {
+          "text": "The value of `age`, so that it knows what was there before",
+          "correct": false,
+          "why": "`scanf` does not care about the old value."
+        },
+        {
+          "text": "Permission to read from the keyboard",
+          "correct": false,
+          "why": "No permission is involved. It needs somewhere to put the number."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Pointer Arithmetic",
+      "q": "`char *c` holds the address 500. What is `c + 4`?",
+      "options": [
+        {
+          "text": "504",
+          "correct": true,
+          "why": "Right. A `char` is 1 byte, so four steps is four bytes."
+        },
+        {
+          "text": "516",
+          "correct": false,
+          "why": "That is for a 4-byte type, such as `int`."
+        },
+        {
+          "text": "501",
+          "correct": false,
+          "why": "One step would give 501. This is four."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Pointer Arithmetic",
+      "q": "A loop walks `p` from `a` while `p < a + n`. What is special about `a + n`?",
+      "options": [
+        {
+          "text": "It is the last element",
+          "correct": false,
+          "why": "The last element is at `a + n - 1`."
+        },
+        {
+          "text": "It holds a 0 that marks the end",
+          "correct": false,
+          "why": "Strings have a marker like that. Other arrays do not."
+        },
+        {
+          "text": "It is one past the last element, and you may compare with it but not follow it",
+          "correct": true,
+          "why": "Right. It is a place to stop, and not a place to read."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Pointer Arithmetic",
+      "q": "`int *x` and `int *y` point into the same array, and `y - x` is 6. How many bytes apart are they, if an `int` is 4 bytes?",
+      "options": [
+        {
+          "text": "6",
+          "correct": false,
+          "why": "Subtracting gives elements. Each one is 4 bytes."
+        },
+        {
+          "text": "24",
+          "correct": true,
+          "why": "Right. Six elements of 4 bytes."
+        },
+        {
+          "text": "1.5",
+          "correct": false,
+          "why": "You multiply to go from elements to bytes. You do not divide."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Pointers and Arrays",
+      "q": "`int a[5];`. What does `a` turn into when you pass it to a function?",
+      "options": [
+        {
+          "text": "A copy of the five elements",
+          "correct": false,
+          "why": "C never copies an array for a call."
+        },
+        {
+          "text": "A pointer to `a[0]`",
+          "correct": true,
+          "why": "Right. That is array decay."
+        },
+        {
+          "text": "The number 5",
+          "correct": false,
+          "why": "The size is exactly what gets lost. You have to pass it yourself."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Pointers and Arrays",
+      "q": "What does `sum(a + 2, 3)` ask for, if `sum` takes a pointer and a size?",
+      "options": [
+        {
+          "text": "The total of `a[2]`, `a[3]`, and `a[4]`",
+          "correct": true,
+          "why": "Right. Start two along, and take three."
+        },
+        {
+          "text": "The total of `a[0]`, `a[1]`, and `a[2]`, plus 2",
+          "correct": false,
+          "why": "The 2 moves the start. It is not added to the answer."
+        },
+        {
+          "text": "The total of `a[2]` and `a[3]`",
+          "correct": false,
+          "why": "The 3 is how many to take, not where to stop."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Pointers and Arrays",
+      "q": "Why can a function not work out how long an array parameter is?",
+      "options": [
+        {
+          "text": "The array might be empty",
+          "correct": false,
+          "why": "Even then, the trouble is the same: nothing in the pointer says so."
+        },
+        {
+          "text": "`sizeof` works only in `main`",
+          "correct": false,
+          "why": "It works anywhere. It measures the pointer here, because that is what the function has."
+        },
+        {
+          "text": "It has only the address of the first element",
+          "correct": true,
+          "why": "Right. An address says where a row starts, and not where it ends."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Pointers to Pointers, and const",
+      "q": "`int n = 4; int *p = &n; int **pp = &p;`. How do you set `n` to 9 using `pp`?",
+      "options": [
+        {
+          "text": "`*pp = 9;`",
+          "correct": false,
+          "why": "One step lands on `p`. You would be putting 9 where an address belongs."
+        },
+        {
+          "text": "`**pp = 9;`",
+          "correct": true,
+          "why": "Right. Two steps: from `pp` to `p`, and from `p` to `n`."
+        },
+        {
+          "text": "`pp = 9;`",
+          "correct": false,
+          "why": "That changes `pp` itself, and 9 is not an address."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Pointers to Pointers, and const",
+      "q": "Read `const char *s` from right to left. What does it say?",
+      "options": [
+        {
+          "text": "`s` is a constant pointer, so it can never move",
+          "correct": false,
+          "why": "That is `char *const s`, with `const` after the star."
+        },
+        {
+          "text": "The text can never be changed by anyone",
+          "correct": false,
+          "why": "Only `s` is limited. Another pointer may still change the text."
+        },
+        {
+          "text": "`s` is a pointer to characters that you may not change through it",
+          "correct": true,
+          "why": "Right. `s` can move, and the text is for reading only."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Pointers to Pointers, and const",
+      "q": "You see `void fill(int *a, int size)` and `int count(const int *a, int size)`. What can you tell without reading the code inside?",
+      "options": [
+        {
+          "text": "Only `fill` may change your array",
+          "correct": true,
+          "why": "Right. That is what `const` in a parameter is for."
+        },
+        {
+          "text": "`fill` is faster, because it has no `const`",
+          "correct": false,
+          "why": "`const` is a promise. It is not about speed."
+        },
+        {
+          "text": "`count` works only on constant arrays",
+          "correct": false,
+          "why": "You can pass it any array. It promises not to change it."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

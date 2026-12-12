@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.1 — Why Concurrency · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 1 of 4</p>
+    <h1>Why Concurrency</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a program might do two things at once</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#process-thread">Processes and threads</a></li>
+            <li><a href="#helps">When threads help</a></li>
+            <li><a href="#not-help">When they do not</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from the idea to the first thread</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 11 ended with tests: cases chosen to catch mistakes, and a small harness to run
+    them. So far, every program you tested did one thing after another. This module lets a
+    program do several things at the same time.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a program might do two things at once</h2>
+    <p>One cook makes soup and salad. First the soup, then the salad. Dinner takes an hour. Two
+    cooks work side by side, and dinner takes half that.</p>
+
+    <p>Computers have had several cooks for years. Yours probably has eight or more of them,
+    called <span class="vocab">cores</span>. Each can run code by itself. The programs you have
+    written so far use <strong>one</strong>, and the rest stand around.</p>
+
+    <p>Doing several things at once is called <span class="vocab">concurrency</span>. It can
+    make a program faster. It also brings a new kind of bug, when two cooks reach for the same
+    knife.</p>
+  </section>
+
+  <section class="core-idea">
+    Threads let one program do several things at the same time, and they share the same memory.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="process-thread">Processes and threads</h3>
+    <p>When you run a program, the system makes a <span class="vocab">process</span>. It has its
+    own memory, and no other process can look inside. Open two terminals and run the same
+    program in each, and you have two processes that know nothing of each other.</p>
+
+    <p>A <span class="vocab">thread</span> is one line of work <strong>inside</strong> a
+    process. Every program starts with one, the one that runs <code>main</code>. It can start
+    more.</p>
+
+    <figure>
+      <svg viewBox="0 0 696 88" role="img" aria-label="code holds shared; globals holds shared; heap holds shared; stack holds thread 1; stack holds thread 2." style="max-width:100%;height:auto;max-height:88px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">code</text><text x="68" y="58" font-size="17">shared</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="20">globals</text><text x="180" y="58" font-size="17">shared</text>
+        <rect x="236" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="292" y="20">heap</text><text x="292" y="58" font-size="17">shared</text>
+        <rect x="404" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="460" y="20">stack</text><text x="460" y="58" font-size="17">thread 1</text>
+        <rect x="572" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="628" y="20">stack</text><text x="628" y="58" font-size="17">thread 2</text>
+      </svg>
+      <figcaption>Figure 1 — One process with two threads. Each thread has a stack of its own. Everything else is shared.</figcaption>
+    </figure>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Two processes</th><th>Two threads</th></tr></thead>
+      <tbody>
+          <tr><td>Memory</td><td>separate</td><td>shared, except for the stack</td></tr>
+          <tr><td>Passing data</td><td>through files or the like</td><td>both can see it</td></tr>
+          <tr><td>If one crashes</td><td>the other goes on</td><td>all of them die</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Sharing is what makes threads useful, and what makes them dangerous. Both see the same
+    globals and the same heap. If one of them changes something while the other is reading it,
+    you are in trouble. That is chapter 12.3.</p>
+
+    <details class="predict">
+      <summary>Two threads call the same function, and it has a local variable <code>i</code>.
+      Do they share <code>i</code>?</summary>
+      <p>No. Locals are on the stack, and each thread has its own stack. Each has its own
+      <code>i</code>.</p>
+    </details>
+
+    <h3 id="helps">When threads help</h3>
+    <p><strong>A lot of calculating that can be split.</strong> Add up a million numbers? Four
+    threads can take a quarter each, and at the end you add four results. It might take not much
+    more than a quarter of the time.</p>
+
+    <p><strong>Waiting.</strong> A program that loads a web page spends nearly all its time
+    waiting for an answer. With one thread, everything stands still. With two, one waits while
+    the other keeps the window alive.</p>
+
+    <p>Ask: <strong>can the parts be done in any order, without needing each other's
+    results?</strong> If so, threads fit.</p>
+
+    <h3 id="not-help">When they do not</h3>
+    <p><strong>When each step needs the one before it.</strong> You cannot ice a cake before it
+    is baked, however many cooks there are.</p>
+
+    <p><strong>When the job is tiny.</strong> Starting a thread takes time too. Adding ten
+    numbers is done long before a second thread has even started.</p>
+
+    <p><strong>When part of the work cannot be split.</strong> Say a program runs for 10
+    seconds. Splitting helps with 8 of them, and the other 2 must be done alone. With a
+    <strong>million</strong> threads, it still takes more than 2 seconds.</p>
+
+    <p><strong>When it already is fast enough.</strong> Threads make a program harder to write,
+    to test, and to fix. That is a price. Pay it only if you get something back.</p>
+
+    <details class="predict">
+      <summary>A job has 12 seconds of work that can be split, and 3 that cannot. How long does
+      it take with 4 threads, at best?</summary>
+      <p>6 seconds. 12 divided by 4 is 3, and then the 3 that cannot be split.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>There are no threads in these exercises yet. You will do the thinking that comes first:
+    split the work fairly, join the results, and work out whether it is worth it.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/1-chapter-why-concurrency</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from the idea to the first thread</h2>
+    <p>You know what a thread is, what it shares, and when it pays off. The most important
+    question is whether the parts need each other.</p>
+
+    <p>Now for the code. Next chapter, <strong>Creating Threads With pthreads</strong>, starts
+    some threads, gives them work, and gathers what they found.</p>
+  </section>
+
+  <p>Go deeper: <a href="https://beej.us/guide/bgc/html/split/multithreading.html">Beej's Guide
+  to C</a> has a chapter on threads. It uses the API of chapter 13.4, but the ideas are the
+  same.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../11-module-debugging/4-chapter-writing-tests/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

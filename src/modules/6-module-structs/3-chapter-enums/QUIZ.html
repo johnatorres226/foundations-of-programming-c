@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.3 Quiz — Enums · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-unions-and-typedef/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`enum size { SMALL, MEDIUM, LARGE };`. What number is `MEDIUM`?",
+      "options": [
+        {
+          "text": "2",
+          "correct": false,
+          "why": "The count starts at 0, not at 1."
+        },
+        {
+          "text": "1",
+          "correct": true,
+          "why": "Right. `SMALL` is 0, and each name after it is one more."
+        },
+        {
+          "text": "It has no number until you give it one",
+          "correct": false,
+          "why": "C gives every name a number, even if you do not."
+        }
+      ]
+    },
+    {
+      "q": "Why leave out `default` in a `switch` over an enum?",
+      "options": [
+        {
+          "text": "A `default` makes the `switch` slower",
+          "correct": false,
+          "why": "Speed is not the reason."
+        },
+        {
+          "text": "So the compiler can warn you about a choice you forgot",
+          "correct": true,
+          "why": "Right. With a `default`, every missing case looks handled."
+        },
+        {
+          "text": "An enum is not allowed to have one",
+          "correct": false,
+          "why": "It is allowed. Leaving it out is a choice that gets you a useful warning."
+        }
+      ]
+    },
+    {
+      "q": "What does `printf(\"%d\\n\", GREEN);` show?",
+      "options": [
+        {
+          "text": "A number",
+          "correct": true,
+          "why": "Right. The names exist only in your code. To print a word, write a function that picks one."
+        },
+        {
+          "text": "The word GREEN",
+          "correct": false,
+          "why": "The finished program does not keep the names."
+        },
+        {
+          "text": "Nothing, because an enum cannot be printed",
+          "correct": false,
+          "why": "It can be printed as a whole number, because that is what it is."
+        }
+      ]
+    },
+    {
+      "q": "When is `#define` a better choice than an enum?",
+      "options": [
+        {
+          "text": "For the days of the week",
+          "correct": false,
+          "why": "They are a set of choices that belong together. That is what an enum is for."
+        },
+        {
+          "text": "When you want the compiler to check your `switch`",
+          "correct": false,
+          "why": "The compiler can do that only for an enum."
+        },
+        {
+          "text": "For one value on its own, such as the longest name allowed",
+          "correct": true,
+          "why": "Right. There is no set of choices here, only a limit with a name."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

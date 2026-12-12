@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9.1 Homework — Streams · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 9 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: Streams</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three exercises about picking the right stream. The check looks only at
+    <code>stdout</code>, so a message in the wrong place makes it fail.</p>
+  </section>
+
+  <section>
+    <h2 id="report"><code>exercises/01_report.c</code></h2>
+    <p>Write <code>int report(FILE *out, FILE *err, int a, int b)</code>. Write <code>a</code>
+    divided by <code>b</code> to <code>out</code>, like this: <code>10 / 5 = 2</code>, with a
+    new line. Return <code>1</code>. If <code>b</code> is 0, write <code>cannot divide by
+    0</code> and a new line to <code>err</code>, and return <code>0</code>.</p>
+
+    <p>The test passes in streams of its own, to see where your text goes. So use the <a
+    href="../CONTENT.html#three-streams">two parameters</a>, and do not use
+    <code>printf</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="wrong-door"><code>exercises/02_wrong_door.c</code></h2>
+    <p>This program doubles each number it reads. It also prints <code>starting</code> and
+    <code>done</code>. Both end up among the answers.</p>
+
+    <p>Send the messages to <a href="../CONTENT.html#stderr">the right stream</a>. Only the
+    doubled numbers should be on <code>stdout</code>. The messages should still show up when you
+    run it by hand.</p>
+  </section>
+
+  <section>
+    <h2 id="number-lines"><code>exercises/03_number_lines.c</code></h2>
+    <p>Write a whole program. Read lines from <code>stdin</code> until the input ends. Print
+    each one with its number in 3 spaces, and then two spaces: <code>  1  first line</code>.
+    Lines have at most 199 characters.</p>
+
+    <p>When it is done, write how many lines there were to <code>stderr</code>. Try it on your
+    own code: <code>./number_lines &lt; number_lines.c</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=9-module-files-io/1-chapter-streams</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM9C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -8,7 +8,7 @@
 | **Exercises** | 14 |
 | **Tags** | memory-model, atomics, deadlock |
 | **Prerequisites** | Module 12 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,10 @@ Discharges the Module 13 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 13._
+- [memory model](https://en.cppreference.com/w/c/language/memory_model) (cppreference.com), in 13.1
+- [atomic operations](https://en.cppreference.com/w/c/atomic) (cppreference.com), in 13.2
+- [pthread_mutex_lock](https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html) (man7.org), in 13.3
+- [thread support](https://en.cppreference.com/w/c/thread) (cppreference.com), in 13.4
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/multithreading.html) (beej.us), in 13.4

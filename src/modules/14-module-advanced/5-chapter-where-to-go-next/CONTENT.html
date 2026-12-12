@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.5 — Where to Go Next · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 5 of 5</p>
+    <h1>Where to Go Next</h1>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why C is a good place to start from</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#systems">Systems: kernels, databases, tools</a></li>
+            <li><a href="#embedded">Embedded: C close to the hardware</a></li>
+            <li><a href="#cpp">C++: bigger programs, more language</a></li>
+            <li><a href="#rust">Rust: safety checked by the compiler</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from the last lesson to your own work</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned to measure a program, and to look for work that can be left out.
+    That was the last new tool in this course. Now we look up from the code, and ask where you
+    could take it.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why C is a good place to start from</h2>
+    <p>You began by printing one line. Since then, you have built lists, files, makefiles, and a
+    bank with threads. And you know what happens <strong>underneath</strong>, where most
+    programmers never look.</p>
+
+    <p>That is what C gives you for good. Every other language has a stack, a heap, and pointers
+    somewhere inside. You will see through them.</p>
+
+    <p>Nobody needs to learn everything that comes next. Pick <strong>one</strong> road. Here
+    are four, with what is good about them and what is hard.</p>
+  </section>
+
+  <section class="core-idea">
+    You now know how computers work underneath, so choose a next step by what you would like to
+    build.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="systems">Systems: kernels, databases, tools</h3>
+    <p><strong>What it is.</strong> The programs that other programs stand on: Linux, databases,
+    web servers, compilers, and languages such as Python. Much of that is C.</p>
+
+    <p><strong>You will like it</strong> if you enjoyed Modules 7 to 13, and want to know how
+    things really work.</p>
+
+    <p><strong>The hard part.</strong> These are big, old code bases. You will read far more
+    than you write.</p>
+
+    <p><strong>A first step.</strong> Write a small shell, a program that reads a command and
+    runs it. You need three new functions: <code>fork</code>, <code>exec</code>, and
+    <code>wait</code>.</p>
+
+    <h3 id="embedded">Embedded: C close to the hardware</h3>
+    <p><strong>What it is.</strong> The small computers inside other things: a washing machine,
+    a car, a toy. Some have less memory than one photo takes. C is the main language there.</p>
+
+    <p><strong>You will like it</strong> if you want your code to move something in the real
+    world.</p>
+
+    <p><strong>The hard part.</strong> Often there is no screen, and the debugger needs a cable
+    of its own. When something fails, it may be the code, or it may be a loose wire.</p>
+
+    <p><strong>A first step.</strong> Get a small board, such as an Arduino or a Raspberry Pi
+    Pico, and make a light blink. Then read a button. You will use the bits from chapter 14.1 on
+    the very first day.</p>
+
+    <h3 id="cpp">C++: bigger programs, more language</h3>
+    <p><strong>What it is.</strong> C++ grew out of C. It adds types with functions of their
+    own, containers that grow by themselves, and cleaning up without <code>free</code>. Games,
+    browsers, and video editors are written in it.</p>
+
+    <p><strong>You will like it</strong> if you want to build large programs, and above all
+    games.</p>
+
+    <p><strong>The hard part.</strong> It is a huge language. Nobody knows all of it. You will
+    also have to <strong>unlearn</strong> some habits, because good C++ does not look like
+    C.</p>
+
+    <p><strong>A first step.</strong> Write your list from Module 7 again, with
+    <code>std::vector</code>. Count how many lines are left.</p>
+
+    <h3 id="rust">Rust: safety checked by the compiler</h3>
+    <p><strong>What it is.</strong> A younger language for the same jobs as C. Its compiler
+    checks the rules that you have been checking in your head: who owns this memory, is this
+    pointer still good, do two threads share this?</p>
+
+    <p><strong>You will like it</strong> if Modules 7, 12, and 13 made you think, "could a
+    computer not check this?"</p>
+
+    <p><strong>The hard part.</strong> The compiler says no, often, until you think its way. But
+    you already know <strong>why</strong> it says no. People who come without C have to learn
+    both at once.</p>
+
+    <p><strong>A first step.</strong> Read the first chapters of its free book, and write the
+    linked list again. You will find that it is surprisingly hard, and you will learn a lot from
+    it.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Good for</th><th>There is a lot of</th><th>Be ready for</th></tr></thead>
+      <tbody>
+          <tr><td>Systems</td><td>understanding everything</td><td>code to read</td><td>slow progress</td></tr>
+          <tr><td>Embedded</td><td>things you can touch</td><td>hardware</td><td>odd failures</td></tr>
+          <tr><td>C++</td><td>games, large programs</td><td>language</td><td>many ways to do one thing</td></tr>
+          <tr><td>Rust</td><td>safe, fast new programs</td><td>help from the compiler</td><td>being told no</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <details class="predict">
+      <summary>You want to write a game with a friend by next summer. Which road fits
+      best?</summary>
+      <p>C++ is the usual choice, because many game engines use it. But a small game works in C
+      as well, with a library for graphics. You could start on that tonight.</p>
+    </details>
+
+    <p>Whatever you choose, <strong>finish something</strong>. One small program that a friend
+    really uses will teach you more than three half-read books.</p>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>There are no exercises here. Take the quiz, the project, and the exam. Then do the
+    capstone, the one program that uses everything you have learned.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from the last lesson to your own work</h2>
+    <p>That was the last chapter. Sixty-five of them, and you have come to the end.</p>
+
+    <p>Think back to chapter 0.1, when "a program is a list of instructions" was news to you.
+    You can now read what a compiler says, find a leak, and explain a race. That did not come
+    from reading. It came from all the programs that did not work at first, and that you
+    fixed.</p>
+
+    <p>Keep the projects. One day, you will read them again and smile. Then go and build the
+    next thing.</p>
+  </section>
+
+  <p>Go deeper: the <a href="https://doc.rust-lang.org/book/">Rust book</a>, <a
+  href="https://www.learncpp.com/">LearnCpp.com</a>, and <a href="https://beej.us/guide/">Beej's
+  other guides</a>, one of them about network programming, in C.</p>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-performance/CONTENT.html">← Previous chapter</a>
+    <a href="QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C5%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

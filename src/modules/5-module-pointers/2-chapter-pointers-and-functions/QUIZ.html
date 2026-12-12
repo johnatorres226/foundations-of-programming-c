@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.2 Quiz — Pointers and Functions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 2 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-pointer-arithmetic/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Why does `void set(int n) { n = 5; }` not change the caller's variable?",
+      "options": [
+        {
+          "text": "The function has to return something to make the change stick",
+          "correct": false,
+          "why": "Returning 5 would not change it either, unless the caller stores the result."
+        },
+        {
+          "text": "`n` is a new box that holds a copy",
+          "correct": true,
+          "why": "Right. The function changes its own box, and that box is gone when it ends."
+        },
+        {
+          "text": "An `int` can be set only once",
+          "correct": false,
+          "why": "You can set an `int` as often as you like. This sets the wrong one."
+        }
+      ]
+    },
+    {
+      "q": "`void add_one(int *n)` should add 1 to the caller's number. What goes inside?",
+      "options": [
+        {
+          "text": "`*n = *n + 1;`",
+          "correct": true,
+          "why": "Right. Follow the arrow to read, and follow it again to write."
+        },
+        {
+          "text": "`n = n + 1;`",
+          "correct": false,
+          "why": "That moves the function's own arrow along by one `int`. The caller's number is never touched."
+        },
+        {
+          "text": "`&n = &n + 1;`",
+          "correct": false,
+          "why": "`&n` is the address of the pointer itself. You cannot assign to an address."
+        }
+      ]
+    },
+    {
+      "q": "Which call is right for `void swap(int *a, int *b)`, with `int x` and `int y`?",
+      "options": [
+        {
+          "text": "`swap(*x, *y);`",
+          "correct": false,
+          "why": "`x` and `y` are not pointers, so there is nothing to follow."
+        },
+        {
+          "text": "`swap(x, y);`",
+          "correct": false,
+          "why": "That sends the numbers. The function wants to know where the numbers live."
+        },
+        {
+          "text": "`swap(&x, &y);`",
+          "correct": true,
+          "why": "Right. Each parameter is a pointer, so each argument is an address."
+        }
+      ]
+    },
+    {
+      "q": "When is an out parameter the right choice?",
+      "options": [
+        {
+          "text": "Whenever a function takes more than one value in",
+          "correct": false,
+          "why": "Values going in can be passed as plain copies. Out parameters are for what comes out."
+        },
+        {
+          "text": "When a function has more than one thing to give back",
+          "correct": true,
+          "why": "Right. `return` carries only one value. The rest need somewhere to go."
+        },
+        {
+          "text": "Always, because it saves memory",
+          "correct": false,
+          "why": "For an `int`, an address is as big as the value or bigger. Plain values are easier to read."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

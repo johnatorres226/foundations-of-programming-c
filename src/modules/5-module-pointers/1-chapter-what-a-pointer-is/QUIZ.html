@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.1 Quiz — What a Pointer Is · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 1 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-pointers-and-functions/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does a pointer hold?",
+      "options": [
+        {
+          "text": "A copy of another variable's value",
+          "correct": false,
+          "why": "If it held a copy, changing the original would not show up through the pointer. But it does."
+        },
+        {
+          "text": "The address of another variable",
+          "correct": true,
+          "why": "Right. It holds a place, and you can go there to read or change what is in it."
+        },
+        {
+          "text": "The name of another variable",
+          "correct": false,
+          "why": "Names are only for you and the compiler. The running program works with addresses."
+        }
+      ]
+    },
+    {
+      "q": "`int n = 4; int *p = &n; *p = 9;`. What is `n` now?",
+      "options": [
+        {
+          "text": "4, because the code changed `p` and not `n`",
+          "correct": false,
+          "why": "The star matters. `*p = 9` writes to the place `p` points to."
+        },
+        {
+          "text": "9, because `*p` is the box called `n`",
+          "correct": true,
+          "why": "Right. `p` points to `n`, so writing through `p` writes to `n`."
+        },
+        {
+          "text": "It is the address of 9",
+          "correct": false,
+          "why": "Nothing here takes the address of 9. A plain 9 goes into `n`."
+        }
+      ]
+    },
+    {
+      "q": "How do you read `double *d;` out loud?",
+      "options": [
+        {
+          "text": "d is a pointer to a double",
+          "correct": true,
+          "why": "Right. Read from right to left: the name, then the star, then the type."
+        },
+        {
+          "text": "d is a double that is multiplied",
+          "correct": false,
+          "why": "A star multiplies only when it stands between two values. Here it is part of making a variable."
+        },
+        {
+          "text": "d is a double, and it starts at zero",
+          "correct": false,
+          "why": "The star makes it a pointer. It has no starting value at all, which is a risk."
+        }
+      ]
+    },
+    {
+      "q": "What happens if you follow a `NULL` pointer?",
+      "options": [
+        {
+          "text": "You get 0, because `NULL` means zero",
+          "correct": false,
+          "why": "`NULL` means \"points to nothing\". There is no box there to read a 0 from."
+        },
+        {
+          "text": "The compiler always stops you",
+          "correct": false,
+          "why": "The compiler often cannot know what a pointer will hold when the program runs."
+        },
+        {
+          "text": "The program usually crashes with a segmentation fault",
+          "correct": true,
+          "why": "Right. That memory is off limits, so the system stops your program."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

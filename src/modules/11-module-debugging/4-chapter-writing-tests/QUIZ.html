@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.4 Quiz — Writing Tests for C · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does `assert(x == 5)` do when `x` is 5?",
+      "options": [
+        {
+          "text": "Nothing, and the program goes on",
+          "correct": true,
+          "why": "Right. In tests, silence is good news."
+        },
+        {
+          "text": "It prints that the check passed",
+          "correct": false,
+          "why": "It speaks only when something is wrong."
+        },
+        {
+          "text": "It sets `x` to 5",
+          "correct": false,
+          "why": "`==` compares. Nothing is changed."
+        }
+      ]
+    },
+    {
+      "q": "You found a bug. What is the best order of work?",
+      "options": [
+        {
+          "text": "Fix it, and write a test if there is time",
+          "correct": false,
+          "why": "You would never know whether the test could have caught it."
+        },
+        {
+          "text": "Write a failing test, and then fix it",
+          "correct": true,
+          "why": "Right. The test turns from failing to passing, and it stays on guard."
+        },
+        {
+          "text": "Fix it, and delete the test that missed it",
+          "correct": false,
+          "why": "That test still checks other things."
+        }
+      ]
+    },
+    {
+      "q": "`find(list, count, value)` returns an index, or -1. Which set of tests is best?",
+      "options": [
+        {
+          "text": "Five values from the middle of the list",
+          "correct": false,
+          "why": "They all check the same thing."
+        },
+        {
+          "text": "One value that is in the list, and one that is missing",
+          "correct": false,
+          "why": "A good start, but it misses the edges, where loops go wrong."
+        },
+        {
+          "text": "First, last, missing, and an empty list",
+          "correct": true,
+          "why": "Right. Each one can catch a different mistake."
+        }
+      ]
+    },
+    {
+      "q": "Why does a test program return 1 when a check has failed?",
+      "options": [
+        {
+          "text": "1 is the number of failures",
+          "correct": false,
+          "why": "With two failures, it would still return 1."
+        },
+        {
+          "text": "So that other tools can tell",
+          "correct": true,
+          "why": "Right. 0 means success, and anything else means trouble."
+        },
+        {
+          "text": "C requires it",
+          "correct": false,
+          "why": "C lets you return what you like. This is a custom that all tools follow."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 5.5 — Pointers to Pointers, and const
 
-**Status:** 🚧 Not yet written · **Module 5 — Pointers** · **Exercises:** 4
+**Status:** ✅ Written · **Module 5 — Pointers** · **Exercises:** 4
 
 ## Outcome
 

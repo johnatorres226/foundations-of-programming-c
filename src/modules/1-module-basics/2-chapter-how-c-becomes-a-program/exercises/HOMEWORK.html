@@ -10,95 +10,60 @@
 <article class="chapter">
 
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 2 · Homework</p>
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 1 · Chapter 2 of 5 · Homework</p>
     <h1>Homework: How C Becomes a Program</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
   </header>
 
   <section class="homework-intro">
-    <p>You've learned that the preprocessor runs before the compiler ever checks a single C
-    rule, swapping <code>#define</code> names for their literal text and keeping only one
-    side of an <code>#if</code>/<code>#else</code>. Now put it into practice: three small
-    functions, written from scratch in <code>exercises/</code> and checked with
-    <code>make check-mine</code> — not by reading this page.</p>
+    <p>Three small functions, all about the preprocessor. Delete each placeholder and write your
+    own code in <code>exercises/</code>.</p>
   </section>
 
   <section>
     <h2 id="object-macro"><code>exercises/01_object_macro.c</code></h2>
-    <p>Name a constant with <code>#define</code>, then write a function that uses it.
-    Define <code>CRATE_SIDE</code> as <code>4</code>, and write
-    <code>crate_volume()</code> so it returns <code>CRATE_SIDE * CRATE_SIDE * CRATE_SIDE</code>
-    — the volume of a cube-shaped crate with that side length.</p>
-    <p>The chapter's <a href="../CONTENT.html#preprocess">"Preprocess" section</a> showed
-    <code>CRATE_SIDE</code> get replaced by a plain number before compiling ever starts —
-    prove it to yourself by running <code>cc -E</code> on your own file once it's written,
-    and checking that <code>CRATE_SIDE</code> is nowhere left in the output.</p>
+    <p>Define a macro called <code>CRATE_SIDE</code> with the value <code>4</code>. Then finish
+    <code>crate_volume()</code> so it returns the side times the side times the side.</p>
 
-    <div class="gotcha">
-      <p>A macro is not a variable. Do not try to change <code>CRATE_SIDE</code>'s value
-      anywhere in your code — there is no memory to change. It is text, swapped in once,
-      before your program is even compiled.</p>
-    </div>
+    <p>Afterwards, run <code>cc -E</code> on your file. It shows the text after <a
+    href="../CONTENT.html#preprocess">preprocessing</a>. Look for <code>CRATE_SIDE</code>. Where
+    did it go?</p>
   </section>
 
   <section>
     <h2 id="function-macro"><code>exercises/02_function_macro.c</code></h2>
-    <p>Write a function-like macro named <code>SQUARE</code>, then use it in two functions:
-    <code>square_of_seven()</code> should return <code>49</code>, and so should
-    <code>square_of_sum()</code>, which computes <code>SQUARE(3 + 4)</code>.</p>
-    <p>The chapter's <a href="../CONTENT.html#preprocess">"Preprocess" section</a> named the
-    trap: a macro missing its parentheses can give the right answer for one input and the
-    wrong answer for another, because it is pasting in raw text, not evaluating a real
-    expression. Work out where every parenthesis has to go so <code>square_of_sum()</code>
-    survives being handed <code>3 + 4</code> instead of a plain number.</p>
+    <p>Write a macro called <code>SQUARE(x)</code>. Use it in both functions.
+    <code>square_of_seven()</code> returns <code>SQUARE(7)</code>. <code>square_of_sum()</code>
+    returns <code>SQUARE(3 + 4)</code>. Both answers must be 49.</p>
 
-    <details class="solution">
-      <summary>Stuck? Show one approach</summary>
-      <div class="code" data-file="02_function_macro.c">
-<pre><code>#define SQUARE(x) ((x) * (x))
-
-int square_of_seven(void) {
-    return SQUARE(7);
-}
-
-int square_of_sum(void) {
-    return SQUARE(3 + 4);
-}</code></pre>
-      </div>
-      <p class="note">This is one approach, not the answer. Any macro that parenthesizes
-      both the parameter and the whole expression passes — the exact spelling of the macro
-      body doesn't have to match this example, only the shape of the parentheses.</p>
-    </details>
+    <div class="gotcha">
+      <p>If one of them gives 19, look again at <a href="../CONTENT.html#function-macros">where
+      the <code>( )</code> go</a>.</p>
+    </div>
   </section>
 
   <section>
     <h2 id="conditional-build"><code>exercises/03_conditional_build.c</code></h2>
-    <p>Use <code>#if</code>/<code>#else</code>/<code>#endif</code> to write two versions of
-    <code>box_capacity()</code>, guarded by a macro named <code>METRIC_UNITS</code>. With
-    <code>METRIC_UNITS</code> defined as <code>1</code>, the kept version should return
-    <code>100</code>.</p>
-    <p>The chapter's <a href="../CONTENT.html#preprocess">"Preprocess" section</a> showed
-    that the untaken branch of an <code>#if</code> is deleted before the compiler ever reads
-    it — so completely that it does not even need to be valid C. Prove it to yourself: once
-    your test passes, replace the <code>#else</code> branch's body with nonsense (misspelled
-    words, unmatched braces, anything) and recompile. It should still build clean, because
-    the preprocessor throws that text away before any C rule gets checked against it. Put the
-    real code back afterward.</p>
+    <p>This file has two versions of <code>box_capacity()</code>, and the preprocessor keeps
+    one. The test wants <code>100</code>. Find out which version is being kept, then finish
+    it.</p>
 
-    <div class="gotcha">
-      <p>Do not delete the <code>#else</code> branch entirely to "clean it up" — an
-      <code>#if</code> without a matching <code>#endif</code> (or one <code>#endif</code>
-      short) is a preprocessor error the compiler cannot recover from, and it will point at
-      a line far from where you actually made the mistake.</p>
-    </div>
+    <p>Read the <a href="../CONTENT.html#conditional"><code>#if</code> line</a> at the top
+    first.</p>
   </section>
 
   <section class="try-it">
-    <p>Check all three with <code>make check-mine</code>. To check only this chapter, run
+    <p>Check your work with
     <code>make check-mine CHAPTER=1-module-basics/2-chapter-how-c-becomes-a-program</code>.</p>
   </section>
 
   <nav class="chapter-nav">
     <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
   </nav>
 
   <footer class="chapter-foot">

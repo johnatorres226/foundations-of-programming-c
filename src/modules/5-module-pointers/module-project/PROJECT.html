@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 5 Project — Sort the Words · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Project</p>
+    <h1>Project: Sort the Words</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a program that reads a line of text and prints its words in order. You will not
+    copy a single word. The text stays where it is, and you move <strong>pointers</strong>
+    around.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./sort_words
+the quick brown fox jumps
+brown fox jumps quick the
+5 words</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The idea</h2>
+    <p>Read the line into one array of characters. Find where each word starts, and put a
+    <code>'\0'</code> at the end of it. Then keep an array of pointers, one for each word.</p>
+
+    <figure>
+      <svg viewBox="0 0 920 106" role="img" aria-label="a box holds t at address 1000; a box holds h at address 1001; a box holds e at address 1002; a box holds \0 at address 1003; a box holds f at address 1004; a box holds o at address 1005; a box holds x at address 1006; a box holds \0 at address 1007." style="max-width:100%;height:auto;max-height:106px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="58" font-size="17">t</text><text x="68" y="92" font-size="13">1000</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="58" font-size="17">h</text><text x="180" y="92" font-size="13">1001</text>
+        <rect x="236" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="292" y="58" font-size="17">e</text><text x="292" y="92" font-size="13">1002</text>
+        <rect x="348" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="404" y="58" font-size="17">\0</text><text x="404" y="92" font-size="13">1003</text>
+        <rect x="460" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="516" y="58" font-size="17">f</text><text x="516" y="92" font-size="13">1004</text>
+        <rect x="572" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="628" y="58" font-size="17">o</text><text x="628" y="92" font-size="13">1005</text>
+        <rect x="684" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="740" y="58" font-size="17">x</text><text x="740" y="92" font-size="13">1006</text>
+        <rect x="796" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="852" y="58" font-size="17">\0</text><text x="852" y="92" font-size="13">1007</text>
+      </svg>
+      <figcaption>Figure 1 — The text stays put. <code>words</code> holds where each word starts.</figcaption>
+    </figure>
+
+    <p>Here <code>words[0]</code> is 1000 and <code>words[1]</code> is 1004. To sort, swap the
+    pointers. Swapping two addresses is quick, however long the words are.</p>
+  </section>
+
+  <section>
+    <h2>The plan</h2>
+    <ol>
+      <li>Write <code>next_word</code>. Draw the line of text, and move your finger along it as
+      the function would.</li>
+      <li>Write <code>sort_words</code>. Test it on two words first, and then on more.</li>
+      <li>Put them together in the program.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_next_word.c</code></strong> holds <code>char *next_word(char
+    **cursor)</code>. The caller's pointer says where to look next. Skip any spaces. If you are
+    at the <code>'\0'</code>, return <code>NULL</code>. If not, remember the start of the word,
+    walk to its end, and put a <code>'\0'</code> there. Leave the caller's pointer just after
+    it, and return the start.</p>
+
+    <div class="gotcha">
+      <p>The last word ends at the real end of the line. Do not step past that
+      <code>'\0'</code>, or the next call will read beyond the text.</p>
+    </div>
+
+    <p><strong><code>02_sort_words.c</code></strong> holds <code>void sort_words(char *words[],
+    int count)</code>. Find the word that comes first, swap it into place 0, and then do the
+    same from place 1 on. <code>strcmp</code> does the comparing.</p>
+
+    <p><strong><code>03_word_sorter.c</code></strong> is the whole program. It handles lines of
+    up to 199 characters and up to 100 words. Remove the new line that <code>fgets</code> leaves
+    at the end.</p>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Sort from longest to shortest. Or print each word only once. Both are small changes,
+    because the pointers do the moving.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/5-module-pointers/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=5-module-pointers/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../5-chapter-pointers-to-pointers/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -8,7 +8,7 @@
 | **Exercises** | 0 |
 | **Tags** | orientation, history, setup |
 | **Prerequisites** | None — start here |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -29,6 +29,11 @@ None. Module 0 is an introduction, not an examined module — no tests, quizzes,
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 0._
+- [learn-c.org](https://www.learn-c.org/), in 0.1
+- [The Development of the C Language](https://www.bell-labs.com/usr/dmr/www/chist.html) (bell-labs.com), in 0.2
+- [C](https://en.wikipedia.org/wiki/C_%28programming_language%29) (wikipedia.org), in 0.2
+- [GCC](https://gcc.gnu.org/projects/c-status.html) (gcc.gnu.org), in 0.3
+- [Clang](https://clang.llvm.org/c_status.html) (clang.llvm.org), in 0.3
+- [Visual Studio Code](https://code.visualstudio.com/) (code.visualstudio.com), in 0.4

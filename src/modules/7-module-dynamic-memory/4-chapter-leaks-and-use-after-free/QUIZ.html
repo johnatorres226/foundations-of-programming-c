@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.4 Quiz — Leaks and Use-After-Free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is a memory leak?",
+      "options": [
+        {
+          "text": "Memory that was used after it was freed",
+          "correct": false,
+          "why": "That is use-after-free. The two are opposites: one is too early, and the other is never."
+        },
+        {
+          "text": "Memory whose address is lost before it is freed",
+          "correct": true,
+          "why": "Right. It stays taken until the program ends."
+        },
+        {
+          "text": "Memory that another program took",
+          "correct": false,
+          "why": "Programs cannot take each other's memory."
+        }
+      ]
+    },
+    {
+      "q": "A program reads freed memory and prints the right answer. What should you think?",
+      "options": [
+        {
+          "text": "It has a bug, and it got lucky",
+          "correct": true,
+          "why": "Right. The old value was still there. One day it will not be."
+        },
+        {
+          "text": "It is fine, since the answer is right",
+          "correct": false,
+          "why": "The answer is right by luck. Nothing promises that it will be right next time."
+        },
+        {
+          "text": "`free` must have failed",
+          "correct": false,
+          "why": "`free` worked. It gives the space back, and it does not wipe it."
+        }
+      ]
+    },
+    {
+      "q": "AddressSanitizer shows three places for a use-after-free. What are they?",
+      "options": [
+        {
+          "text": "The three functions that were called first",
+          "correct": false,
+          "why": "The report is about one block, not about the order of calls."
+        },
+        {
+          "text": "Three different mistakes in your program",
+          "correct": false,
+          "why": "It stops at the first one. All three places belong to the same block."
+        },
+        {
+          "text": "The bad use, the `free`, and the `malloc`",
+          "correct": true,
+          "why": "Right. Together they tell the story of the block."
+        }
+      ]
+    },
+    {
+      "q": "Two pointers hold the same address. You free the first and set it to `NULL`. What about the second?",
+      "options": [
+        {
+          "text": "It becomes `NULL` too",
+          "correct": false,
+          "why": "Pointers do not know about each other. Only the one you set is changed."
+        },
+        {
+          "text": "It still holds the old address, and must not be used",
+          "correct": true,
+          "why": "Right. It is dangling. Setting the first to `NULL` did not help it."
+        },
+        {
+          "text": "It can still be used, because only the first one was freed",
+          "correct": false,
+          "why": "You free the block, and not the pointer. The block is gone for both."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

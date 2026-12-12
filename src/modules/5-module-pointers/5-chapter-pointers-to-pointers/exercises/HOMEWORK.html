@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.5 Homework — Pointers to Pointers, and const · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 5 · Chapter 5 of 5 · Homework</p>
+    <h1>Homework: Pointers to Pointers, and <code>const</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions and one repair. Before each one, ask: what does the caller want changed?
+    Then add one star to its type.</p>
+  </section>
+
+  <section>
+    <h2 id="skip-digits"><code>exercises/01_skip_digits.c</code></h2>
+    <p>Write <code>void skip_digits(const char **s)</code>. Move the caller's pointer forward
+    while it points at a digit. Stop at the first character that is not one. With <code>"42
+    cats"</code>, it ends up at <code>" cats"</code>.</p>
+
+    <p><code>const char **s</code> is a pointer to a <code>const char *</code>. You may <a
+    href="../CONTENT.html#change-pointer">move the arrow</a>, but you may not change the
+    text.</p>
+  </section>
+
+  <section>
+    <h2 id="point-at-larger"><code>exercises/02_point_at_larger.c</code></h2>
+    <p>Write <code>void point_at_larger(int **out, int *a, int *b)</code>. Make the caller's
+    pointer point to whichever number is larger. On a tie, pick <code>a</code>.</p>
+
+    <p>The test then changes the number <strong>through</strong> that pointer. So point at the
+    caller's variable, and not at a copy.</p>
+  </section>
+
+  <section>
+    <h2 id="longest-word"><code>exercises/03_longest_word.c</code></h2>
+    <p>Write <code>const char *longest_word(const char *words[], int count)</code>. Return the
+    longest word in the list. On a tie, return the first. If <code>count</code> is 0, return
+    <code>NULL</code>.</p>
+
+    <p><code>words[i]</code> is one <code>const char *</code>, so you can hand it straight to
+    <code>strlen</code>. You return the pointer. There is no need to copy any text.</p>
+  </section>
+
+  <section>
+    <h2 id="wrong-const"><code>exercises/04_wrong_const.c</code></h2>
+    <p>This program looks for the largest number by moving a pointer along an array. It does not
+    build, because <code>const</code> is on the <a href="../CONTENT.html#const-kinds">wrong side
+    of the star</a>. The pointer should be free to move. The numbers should be locked. Two lines
+    need the same fix. The output should be <code>Largest: 12</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/5-chapter-pointers-to-pointers</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C5-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

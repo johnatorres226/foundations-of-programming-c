@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.5 — Multi-dimensional Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 5 of 5</p>
+    <h1>Multi-dimensional Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why some data is a grid</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#rows-and-columns">Rows and columns</a></li>
+            <li><a href="#nested">Nested loops</a></li>
+            <li><a href="#in-memory">How rows sit in memory</a></li>
+            <li><a href="#passing-2d">Passing a 2D array</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from rows of boxes to the addresses under them</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you used <code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, and
+    <code>strncpy</code>, and learned to check for room first. All of that was about one row of
+    characters. This chapter has rows and columns.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why some data is a grid</h2>
+    <p>A chess board, a seating plan, a photo, a spreadsheet: each one is a grid. To point at
+    one square you need two numbers, the row and the column.</p>
+
+    <p>You could keep it in one long row and work out the positions yourself. C lets you write
+    it as a grid instead, and works the positions out for you.</p>
+  </section>
+
+  <section class="core-idea">
+    A two-dimensional array is an array whose elements are themselves arrays, so each value has
+    a row and a column.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="rows-and-columns">Rows and columns</h3>
+    <div class="code" data-file="seats.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int seats[2][3] = {
+        {1, 0, 1},
+        {0, 0, 1},
+    };
+
+    printf("%d\n", seats[0][2]);
+    printf("%d\n", seats[1][0]);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror seats.c -o seats
+<span class="prompt">$</span> ./seats
+1
+0</pre>
+    </div>
+
+    <p><code>int seats[2][3]</code> means 2 rows with 3 columns each. The first number is the
+    <strong>row</strong>, and the second is the <strong>column</strong>. Both count from 0.</p>
+
+    <div class="gotcha">
+      <p>Write <code>seats[1][0]</code>, not <code>seats[1, 0]</code>. C accepts the second one
+      in some places, and it does not mean what you think. With this course's flags the compiler
+      stops you.</p>
+    </div>
+
+    <details class="predict">
+      <summary>How many elements does <code>int board[8][8]</code> have, and what is the last
+      one called?</summary>
+      <ol>
+        <li>The last one is <code>board[7][7]</code>.</li>
+      </ol>
+    </details>
+
+    <h3 id="nested">Nested loops</h3>
+    <p>To visit every square, put one loop inside another. This is a <span class="vocab">nested
+    loop</span>. The outer one picks the row. The inner one walks along it.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="grid.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int g[2][2] = {{5, 6}, {7, 8}};
+
+    for (int r = 0; r &lt; 2; r++) {
+        for (int c = 0; c &lt; 2; c++) {
+            printf("%d ", g[r][c]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8"}, "out": "", "say": "Two rows with two columns each."},
+  {"line": 8, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "0", "c": "0"}, "out": "5 ", "say": "Row 0, column 0. It prints 5."},
+  {"line": 8, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "0", "c": "1"}, "out": "5 6 ", "say": "The inner loop moves first. Row 0, column 1.", "ask": {"q": "The inner loop is done. What happens next?", "options": [{"text": "Print a new line, then go to row 1", "correct": true, "why": "The outer loop's body has one more step, and then `r` goes up."}, {"text": "Go straight to row 1, column 1", "correct": false, "why": "The inner loop starts again from 0 for each new row."}, {"text": "The program ends", "correct": false, "why": "The outer loop still has a row to do."}]}},
+  {"line": 10, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "0"}, "out": "5 6 \n", "say": "The row is finished, so start a new line."},
+  {"line": 8, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "1", "c": "0"}, "out": "5 6 \n7 ", "say": "Row 1, column 0. `c` started over at 0."},
+  {"line": 8, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "1", "c": "1"}, "out": "5 6 \n7 8 ", "say": "Row 1, column 1."},
+  {"line": 10, "vars": {"g[0][0]": "5", "g[0][1]": "6", "g[1][0]": "7", "g[1][1]": "8", "r": "1"}, "out": "5 6 \n7 8 \n", "say": "Every square was visited once."}
+] }
+      </script>
+    </div>
+
+    <p>The inner loop runs all the way through for <strong>each</strong> row. With 10 rows and
+    20 columns, the line in the middle runs 200 times.</p>
+
+    <p>Using <code>r</code> and <code>c</code> for the names helps. With <code>i</code> and
+    <code>j</code>, it is easy to swap them by mistake.</p>
+
+    <h3 id="in-memory">How rows sit in memory</h3>
+    <p>Memory is not a grid. It is one long line. C lays the rows end to end: all of row 0, then
+    all of row 1. This is called <span class="vocab">row-major</span> order.</p>
+
+    <figure>
+      <svg viewBox="0 0 620 130" role="img" aria-label="Row 0 takes three boxes, and row 1 takes the next three, in one line." style="max-width:100%;height:auto" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="40" width="100" height="44"/><rect x="110" y="40" width="100" height="44"/><rect x="210" y="40" width="100" height="44"/><rect x="310" y="40" width="100" height="44" stroke-dasharray="6 4"/><rect x="410" y="40" width="100" height="44" stroke-dasharray="6 4"/><rect x="510" y="40" width="100" height="44" stroke-dasharray="6 4"/></g>
+        <text x="60" y="67">[0][0]</text><text x="160" y="67">[0][1]</text><text x="260" y="67">[0][2]</text><text x="360" y="67">[1][0]</text><text x="460" y="67">[1][1]</text><text x="560" y="67">[1][2]</text>
+        <text x="160" y="26">row 0</text><text x="460" y="26">row 1</text><text x="310" y="112">one unbroken line of memory</text>
+      </svg>
+      <figcaption>Figure 1 — A 2 by 3 array in memory. The last box of row 0 touches the first box of row 1.</figcaption>
+    </figure>
+
+    <p>So to find <code>[r][c]</code>, C skips <code>r</code> whole rows and then moves
+    <code>c</code> along: <code>r * columns + c</code>. That tells you two things.</p>
+
+    <ul>
+      <li>Going past the end of a row lands in the next row. In this array, <code>[0][3]</code>
+      is the same spot as <code>[1][0]</code>. C does not warn you.</li>
+      <li>Going row by row follows memory in order, which is fast. Going column by column jumps
+      around. Chapter 14.4 shows how much slower that can be.</li>
+    </ul>
+
+    <h3 id="passing-2d">Passing a 2D array</h3>
+    <p>To work out <code>r * columns + c</code>, a function has to know the number of columns.
+    So the columns go in the brackets. The rows can be left out, and you pass them
+    separately.</p>
+
+    <div class="code" data-file="row_sum.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int row_sum(int grid[][3], int row) {
+    int sum = 0;
+
+    for (int c = 0; c &lt; 3; c++) {
+        sum += grid[row][c];
+    }
+    return sum;
+}
+
+int main(void) {
+    int grid[2][3] = {{1, 2, 3}, {4, 5, 6}};
+
+    printf("%d\n", row_sum(grid, 1));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror row_sum.c -o row_sum
+<span class="prompt">$</span> ./row_sum
+15</pre>
+    </div>
+
+    <p>A name for the size, such as <code>#define COLUMNS 3</code>, keeps it the same
+    everywhere.</p>
+
+    <p>A list of words is a 2D array too: <code>char names[5][20]</code> is 5 words with room
+    for 19 letters each. <code>names[2]</code> is one whole row, which is one string.</p>
+
+    <details class="predict">
+      <summary>Why does <code>int grid[][3]</code> need the 3, but not the number of
+      rows?</summary>
+      <p>To jump to row 2, C has to know how long each row is. The number of rows does not
+      change where anything sits.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions on small grids. Draw the grid on paper first. It really
+    helps.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/5-chapter-multidimensional-arrays</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from rows of boxes to the addresses under them</h2>
+    <p>That completes Module 4. You can keep lists, text, and grids, and walk through all of
+    them with loops. You have also seen the same thing three times: an array is a row of boxes
+    in memory, and C finds each one by working out <strong>where</strong> it is.</p>
+
+    <p>Those places have a name. They are addresses, and C lets you hold them in variables. That
+    is Module 5, and the idea that C is most famous for. It starts with <strong>What a Pointer
+    Is</strong>.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a
+  href="https://www.learn-c.org/en/Multidimensional_Arrays">Multidimensional Arrays lesson</a>
+  runs in your browser.</p>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-string-h-toolkit/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C5%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

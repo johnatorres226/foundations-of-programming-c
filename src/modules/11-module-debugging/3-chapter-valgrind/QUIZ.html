@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.3 Quiz — Valgrind and Memory Profiling · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-writing-tests/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "How should you build a program before running it under valgrind?",
+      "options": [
+        {
+          "text": "With `-g`, and without the sanitizers",
+          "correct": true,
+          "why": "Right. `-g` gives you line numbers, and the two tools do not work together."
+        },
+        {
+          "text": "With `-fsanitize=address`, to find even more",
+          "correct": false,
+          "why": "They get in each other's way. Use one at a time."
+        },
+        {
+          "text": "In a special way, with valgrind's own compiler",
+          "correct": false,
+          "why": "It has none. It runs the program you already have."
+        }
+      ]
+    },
+    {
+      "q": "Valgrind says \"Conditional jump or move depends on uninitialised value(s)\". What happened?",
+      "options": [
+        {
+          "text": "A function was called before it was written",
+          "correct": false,
+          "why": "The linker would have stopped that long ago."
+        },
+        {
+          "text": "The program jumped to a wrong address",
+          "correct": false,
+          "why": "\"Jump\" is only its word for choosing what to do next."
+        },
+        {
+          "text": "An `if` or a loop used a value that nobody had set",
+          "correct": true,
+          "why": "Right. Find out where that variable should have got its value."
+        }
+      ]
+    },
+    {
+      "q": "What does \"indirectly lost\" mean?",
+      "options": [
+        {
+          "text": "It might be a leak, and valgrind is not sure",
+          "correct": false,
+          "why": "That would be \"possibly lost\"."
+        },
+        {
+          "text": "Only a lost block points to it",
+          "correct": true,
+          "why": "Right. Free the owner properly, and these go away too."
+        },
+        {
+          "text": "It was freed twice",
+          "correct": false,
+          "why": "That is an error of its own, \"Invalid free\"."
+        }
+      ]
+    },
+    {
+      "q": "Which bug does valgrind find, and the sanitizers do not?",
+      "options": [
+        {
+          "text": "Reading one past the end of a local array",
+          "correct": false,
+          "why": "It is the other way around. Valgrind does not see that."
+        },
+        {
+          "text": "Using a block after `free`",
+          "correct": false,
+          "why": "Both find that."
+        },
+        {
+          "text": "Using a variable that was never set",
+          "correct": true,
+          "why": "Right. It keeps track of every byte, and knows which were written."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

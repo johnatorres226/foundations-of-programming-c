@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.3 Homework — Ownership · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 7 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Ownership</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three sets of functions and one repair. Ask the same question each time: who owns
+    this?</p>
+  </section>
+
+  <section>
+    <h2 id="copy-text"><code>exercises/01_copy_text.c</code></h2>
+    <p>Write <code>char *copy_text(const char *text)</code>. Return a new string with the same
+    text. The caller will <a href="../CONTENT.html#returning">free it</a>. If there is no
+    memory, return <code>NULL</code>.</p>
+
+    <p>How many bytes do you need for a word of 5 letters?</p>
+  </section>
+
+  <section>
+    <h2 id="join-text"><code>exercises/02_join_text.c</code></h2>
+    <p>Write <code>char *join_text(const char *a, const char *b)</code>. <code>join_text("Ada",
+    "Lovelace")</code> returns a new string, <code>"Ada Lovelace"</code>. The caller frees the
+    result, and still owns <code>a</code> and <code>b</code>.</p>
+
+    <div class="gotcha">
+      <p>Count the bytes on paper first: both words, one space, and one marker.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="book-pair"><code>exercises/03_book_pair.c</code></h2>
+    <p>Write two functions. <code>struct book *book_create(const char *title, int pages)</code>
+    returns a new book with <strong>its own copy</strong> of the title. <code>void
+    book_destroy(struct book *b)</code> frees everything the book owns. It must accept
+    <code>NULL</code>.</p>
+
+    <p>Follow the <a href="../CONTENT.html#pairs">scores example</a>. What if the second
+    <code>malloc</code> fails?</p>
+  </section>
+
+  <section>
+    <h2 id="greedy-printer"><code>exercises/04_greedy_printer.c</code></h2>
+    <p>This program prints a word twice, or tries to. The check stops it with an error about
+    memory. One function frees a block that <a href="../CONTENT.html#who-frees">it does not
+    own</a>.</p>
+
+    <p>Take the <code>free</code> out of the wrong place, and put it in the right one. The
+    output should be <code>tea</code>, and then <code>tea</code> again.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/3-chapter-ownership</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

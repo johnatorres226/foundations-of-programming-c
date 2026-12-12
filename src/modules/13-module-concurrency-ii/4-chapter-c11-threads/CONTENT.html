@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.4 — C11 threads.h · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 4 of 4</p>
+    <h1>C11 <code>threads.h</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why there are two ways to make a thread</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#translate">From pthreads to <code>threads.h</code></a></li>
+            <li><a href="#available">Checking whether it is there</a></li>
+            <li><a href="#rare">Why it is so rare</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from many threads to single bits</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned how two locks can stop a program for good, and how one fixed
+    order prevents it. All your threads so far came from pthreads. This chapter shows the
+    threads that belong to C itself.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why there are two ways to make a thread</h2>
+    <p>pthreads are older than you might think. They were designed in the 1990s, for Unix. C
+    itself knew nothing about threads until 2011. Then <code>&lt;threads.h&gt;</code> was added
+    to the standard. Everybody hoped that one program would now run everywhere.</p>
+
+    <p>It did not turn out that way. The new header is <strong>optional</strong>. Macs do not
+    have it. So most C programs still use pthreads, and this course did too.</p>
+
+    <p>Why learn it, then? You will come across it in books and on Linux. And there is hardly
+    anything to learn. It is the same idea, with shorter names.</p>
+  </section>
+
+  <section class="core-idea">
+    C11 threads work like pthreads under other names, and not every system has them.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="translate">From pthreads to <code>threads.h</code></h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>pthreads</th><th>C11</th></tr></thead>
+      <tbody>
+          <tr><td><code>#include &lt;pthread.h&gt;</code></td><td><code>#include &lt;threads.h&gt;</code></td></tr>
+          <tr><td><code>pthread_t</code></td><td><code>thrd_t</code></td></tr>
+          <tr><td><code>pthread_create(&amp;t, NULL, f, &amp;x)</code></td><td><code>thrd_create(&amp;t, f, &amp;x)</code></td></tr>
+          <tr><td><code>pthread_join(t, NULL)</code></td><td><code>thrd_join(t, NULL)</code></td></tr>
+          <tr><td><code>pthread_mutex_t</code></td><td><code>mtx_t</code></td></tr>
+          <tr><td><code>pthread_mutex_init(&amp;m, NULL)</code></td><td><code>mtx_init(&amp;m, mtx_plain)</code></td></tr>
+          <tr><td><code>pthread_mutex_lock(&amp;m)</code></td><td><code>mtx_lock(&amp;m)</code></td></tr>
+          <tr><td><code>pthread_mutex_unlock(&amp;m)</code></td><td><code>mtx_unlock(&amp;m)</code></td></tr>
+          <tr><td><code>pthread_cond_wait(&amp;c, &amp;m)</code></td><td><code>cnd_wait(&amp;c, &amp;m)</code></td></tr>
+          <tr><td><code>pthread_cond_signal(&amp;c)</code></td><td><code>cnd_signal(&amp;c)</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>There are three differences to watch for:</p>
+
+    <ol>
+      <li>The thread function returns an <strong><code>int</code></strong>, and not a <code>void
+      *</code>.</li>
+      <li>Success is called <code>thrd_success</code>. Compare with that, and not with 0.</li>
+      <li>There is no ready-made starting value for a mutex. You always have to call
+      <code>mtx_init</code>.</li>
+    </ol>
+
+    <div class="code" data-file="hello_c11.c">
+<pre><code>static int say_hello(void *arg) {
+    (void) arg;
+    printf("hello from the thread\n");
+    return 0;
+}
+
+/* in main */
+thrd_t thread;
+
+if (thrd_create(&amp;thread, say_hello, NULL) != thrd_success) {
+    return 1;
+}
+thrd_join(thread, NULL);</code></pre>
+    </div>
+
+    <p>Everything you learned still holds: the races, the lock ordering, the <code>while</code>
+    around the wait. Those belong to threads, and not to a library.</p>
+
+    <details class="predict">
+      <summary>You have <code>static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;</code>.
+      How do you write that with C11?</summary>
+      <p><code>static mtx_t lock;</code>, and then <code>mtx_init(&amp;lock, mtx_plain);</code>
+      in <code>main</code>, before the first thread starts.</p>
+    </details>
+
+    <h3 id="available">Checking whether it is there</h3>
+    <p>On a Mac, you get this:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 hello_c11.c -o hello_c11
+hello_c11.c:2:10: fatal error: 'threads.h' file not found</pre>
+    </div>
+
+    <p>A program can ask first. If a system does not have C11 threads, it defines
+    <code>__STDC_NO_THREADS__</code>. (Two underscores at each end.) <code>__has_include</code>
+    looks for the header itself, and that is the surer test:</p>
+
+    <div class="code" data-file="which_threads.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+#if defined(__has_include)
+#if __has_include(&lt;threads.h&gt;)
+#define HAVE_C11_THREADS 1
+#endif
+#endif
+
+int main(void) {
+#ifdef HAVE_C11_THREADS
+    printf("threads.h is here\n");
+#else
+    printf("no threads.h, so use pthreads\n");
+#endif
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror which_threads.c -o which_threads
+<span class="prompt">$</span> ./which_threads
+no threads.h, so use pthreads</pre>
+    </div>
+
+    <h3 id="rare">Why it is so rare</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>pthreads</th><th><code>threads.h</code></th></tr></thead>
+      <tbody>
+          <tr><td>Linux</td><td>yes</td><td>yes, with a C library from 2018 or later</td></tr>
+          <tr><td>Mac</td><td>yes</td><td>no</td></tr>
+          <tr><td>Windows</td><td>in WSL</td><td>only with a recent compiler</td></tr>
+          <tr><td>Tools, books, examples</td><td>nearly all</td><td>few</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>So pthreads run in more places, even though C11 threads are "the standard". Being in the
+    standard and being <strong>there</strong> are two different things. That is worth
+    remembering, and not only for threads. Always check what your readers' computers have.</p>
+
+    <p>The <strong>other</strong> half of C11's work on threads did catch on.
+    <code>&lt;stdatomic.h&gt;</code>, from chapter 13.2, is nearly everywhere.</p>
+
+    <details class="predict">
+      <summary>You are writing a program for Macs, Linux, and WSL. Which threads do you
+      use?</summary>
+      <p>pthreads. All three have them.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Translate three small programs. On a Mac, the check says <code>SKIP</code>, because there
+    is no <code>threads.h</code>. That is no fault of yours. You can still write them, and try
+    them on Linux or at an online compiler.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/4-chapter-c11-threads</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from many threads to single bits</h2>
+    <p>That completes Module 13. You know what threads promise and what they do not, and which
+    of three tools to reach for: a join, an atomic, or a lock. Very few programmers can explain
+    all that.</p>
+
+    <p>The last module gathers some advanced tools that did not fit anywhere else. It begins
+    with the smallest thing there is. Next chapter, <strong>Bit Manipulation</strong>, works
+    with single bits.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/thread">thread
+  support</a> page. <a href="https://beej.us/guide/bgc/html/split/multithreading.html">Beej's
+  Guide to C</a> teaches threads with this API.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-deadlock/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

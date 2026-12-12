@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 13 Exam — Concurrency II · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Exam</p>
+    <h1>Module 13 exam: Concurrency II</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../14-module-advanced/1-chapter-bit-manipulation/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: The Memory Model",
+      "q": "`pthread_join` returned. What do you know about the thread's writes?",
+      "options": [
+        {
+          "text": "You can see all of them",
+          "correct": true,
+          "why": "Right. Everything in the thread comes before what follows the join."
+        },
+        {
+          "text": "They will arrive soon",
+          "correct": false,
+          "why": "They are here already. That is part of what a join promises."
+        },
+        {
+          "text": "Only the last one is visible",
+          "correct": false,
+          "why": "All of them are."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: The Memory Model",
+      "q": "Two lines write to two different variables. May the CPU swap them?",
+      "options": [
+        {
+          "text": "No, the order in the code is fixed",
+          "correct": false,
+          "why": "Only for what a single thread can notice."
+        },
+        {
+          "text": "Yes, if one thread alone cannot tell the difference",
+          "correct": true,
+          "why": "Right. Another thread can, if there is no lock."
+        },
+        {
+          "text": "Only if you ask for it",
+          "correct": false,
+          "why": "It happens without asking."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: The Memory Model",
+      "q": "Does `volatile` make a flag safe between threads?",
+      "options": [
+        {
+          "text": "Yes, that is what it is for",
+          "correct": false,
+          "why": "It is for hardware. It promises nothing about threads."
+        },
+        {
+          "text": "Yes, but only for an `int`",
+          "correct": false,
+          "why": "The type makes no difference."
+        },
+        {
+          "text": "No, use an atomic or a lock",
+          "correct": true,
+          "why": "Right. Those put the two threads in order."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Atomics",
+      "q": "Why is `count++` on an `atomic_int` safe, and on an `int` it is not?",
+      "options": [
+        {
+          "text": "An `atomic_int` is bigger",
+          "correct": false,
+          "why": "It usually has the same size."
+        },
+        {
+          "text": "Reading, adding, and writing happen as one step",
+          "correct": true,
+          "why": "Right. No other thread can get in between."
+        },
+        {
+          "text": "The compiler puts a mutex around it",
+          "correct": false,
+          "why": "Most CPUs have an instruction for this, and no mutex is needed."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Atomics",
+      "q": "You need to check that a seat is free, and then book it. What do you use?",
+      "options": [
+        {
+          "text": "A mutex around both steps",
+          "correct": true,
+          "why": "Right. Nobody may come between the check and the booking."
+        },
+        {
+          "text": "An atomic load, and then an atomic store",
+          "correct": false,
+          "why": "Two threads could both find the seat free."
+        },
+        {
+          "text": "A short sleep between the two",
+          "correct": false,
+          "why": "That makes the gap wider."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Atomics",
+      "q": "What does `atomic_exchange(&x, 0)` do?",
+      "options": [
+        {
+          "text": "It swaps the values of `x` and 0",
+          "correct": false,
+          "why": "You cannot put a value into 0."
+        },
+        {
+          "text": "It returns 1 if `x` was 0",
+          "correct": false,
+          "why": "It returns the old value of `x`, whatever that was."
+        },
+        {
+          "text": "It sets `x` to 0, and returns what was there before",
+          "correct": true,
+          "why": "Right. Both happen in one step."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Deadlock and Lock Ordering",
+      "q": "What does a deadlock look like from outside?",
+      "options": [
+        {
+          "text": "The program crashes with a message",
+          "correct": false,
+          "why": "There is no message."
+        },
+        {
+          "text": "The program stops, and uses no CPU time",
+          "correct": true,
+          "why": "Right. Everyone is asleep, and everyone is waiting."
+        },
+        {
+          "text": "The program runs, with wrong results",
+          "correct": false,
+          "why": "That is more like a race."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Deadlock and Lock Ordering",
+      "q": "Function 1 locks A, then B. Function 2 locks B, then A. What is the simplest cure?",
+      "options": [
+        {
+          "text": "A longer wait before the second lock",
+          "correct": false,
+          "why": "That only changes how often it happens."
+        },
+        {
+          "text": "Unlock in a different order",
+          "correct": false,
+          "why": "The order of unlocking makes no difference."
+        },
+        {
+          "text": "Make function 2 lock A first as well",
+          "correct": true,
+          "why": "Right. With one order for all, there is no circle."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Deadlock and Lock Ordering",
+      "q": "How can one thread deadlock all by itself?",
+      "options": [
+        {
+          "text": "It locks the same mutex twice",
+          "correct": true,
+          "why": "Right. It waits for a lock that it has itself."
+        },
+        {
+          "text": "It locks two different mutexes",
+          "correct": false,
+          "why": "By itself, it gets both without waiting."
+        },
+        {
+          "text": "It unlocks too early",
+          "correct": false,
+          "why": "That may cause a race, but nobody waits."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: C11 `threads.h`",
+      "q": "What does `thrd_create` return when all went well?",
+      "options": [
+        {
+          "text": "1",
+          "correct": false,
+          "why": "C11 has a name for it, and you should use that."
+        },
+        {
+          "text": "`thrd_success`",
+          "correct": true,
+          "why": "Right. Compare with the name, and not with a number."
+        },
+        {
+          "text": "The number of the thread",
+          "correct": false,
+          "why": "The handle goes into the `thrd_t` that you pass."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: C11 `threads.h`",
+      "q": "Your program has to run on a Mac. Which do you use?",
+      "options": [
+        {
+          "text": "`threads.h`, since it is in the standard",
+          "correct": false,
+          "why": "Macs do not have that header."
+        },
+        {
+          "text": "Either one",
+          "correct": false,
+          "why": "Only one of them is there."
+        },
+        {
+          "text": "pthreads",
+          "correct": true,
+          "why": "Right. They are on Macs, on Linux, and in WSL."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: C11 `threads.h`",
+      "q": "You know pthreads well. What do you have to learn again for C11 threads?",
+      "options": [
+        {
+          "text": "Mostly the names",
+          "correct": true,
+          "why": "Right. Races, locks, and deadlocks are the same."
+        },
+        {
+          "text": "How races work",
+          "correct": false,
+          "why": "They come from sharing memory, whatever the library is called."
+        },
+        {
+          "text": "A whole new way to wait",
+          "correct": false,
+          "why": "`cnd_wait` is `pthread_cond_wait` under a shorter name."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

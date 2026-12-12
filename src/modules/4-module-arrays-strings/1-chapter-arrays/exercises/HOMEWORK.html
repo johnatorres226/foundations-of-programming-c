@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.1 Homework — Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 4 · Chapter 1 of 5 · Homework</p>
+    <h1>Homework: Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions that use an index. <code>int a[]</code> in the first line means "an array
+    comes in". You can use <code>a[0]</code>, <code>a[1]</code>, and so on, as normal.</p>
+  </section>
+
+  <section>
+    <h2 id="first-and-last"><code>exercises/01_first_and_last.c</code></h2>
+    <p>Write <code>int first_plus_last(int a[], int size)</code>. <code>size</code> is how many
+    elements there are. Add the first one and the last one. For <code>{4, 9, 6}</code> the
+    answer is <code>10</code>.</p>
+
+    <p>What is the <a href="../CONTENT.html#zero">index of the last one</a>?</p>
+  </section>
+
+  <section>
+    <h2 id="days-before-month"><code>exercises/02_days_before_month.c</code></h2>
+    <p>Write <code>int days_in(int month)</code>. January is month 1. Put the 12 numbers in an
+    array and look up the answer. February is 28. For a month that does not exist, return
+    <code>0</code>.</p>
+
+    <div class="gotcha">
+      <p>People count months from 1. Arrays <a href="../CONTENT.html#zero">count from 0</a>.
+      Check the month <strong>before</strong> you use it as an index.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="swap-elements"><code>exercises/03_swap_elements.c</code></h2>
+    <p>Write <code>void swap_elements(int a[], int i, int j)</code>. Trade the values in boxes
+    <code>i</code> and <code>j</code>.</p>
+
+    <p>Unlike a plain <code>int</code>, an array is <strong>not</strong> copied when you pass
+    it. Your changes stay. Chapter 5.4 explains why.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Once you write over <code>a[i]</code>, its old value is gone. Save it in another
+      variable first.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="safe-get"><code>exercises/04_safe_get.c</code></h2>
+    <p>Write <code>int safe_get(int a[], int size, int index, int fallback)</code>. Return the
+    element at <code>index</code>. If that is <a href="../CONTENT.html#bounds">out of
+    bounds</a>, return <code>fallback</code> and do not touch the array.</p>
+
+    <p>There are two ways to be out of bounds. Did you handle both?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/1-chapter-arrays</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

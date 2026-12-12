@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.1 Quiz — Writing Your Own Functions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-declaration-vs-definition/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is the difference between defining a function and calling it?",
+      "options": [
+        {
+          "text": "Defining it runs the steps once, and calling it runs them again",
+          "correct": false,
+          "why": "Defining runs nothing. The steps wait until a call."
+        },
+        {
+          "text": "Defining it writes the steps, and calling it runs them",
+          "correct": true,
+          "why": "Right. One definition can be called as many times as you like."
+        },
+        {
+          "text": "They are two words for the same thing",
+          "correct": false,
+          "why": "They are separate acts. You can define a function and never call it, and then its steps never run."
+        }
+      ]
+    },
+    {
+      "q": "A function's job is to work out a total that `main` will use in a sum. Should it print the total or return it?",
+      "options": [
+        {
+          "text": "Return it, so main gets the value",
+          "correct": true,
+          "why": "Right. `return` gives the value to the program, which can then store it or add it to something."
+        },
+        {
+          "text": "Print it, so main can read it from the screen",
+          "correct": false,
+          "why": "The screen is for people. Your program cannot read back what it printed there."
+        },
+        {
+          "text": "Either one works, since both send the value to main",
+          "correct": false,
+          "why": "Only `return` sends a value to the caller. `printf` sends text to the screen."
+        }
+      ]
+    },
+    {
+      "q": "`score` is 5. You call `add_ten(score)`, and that function does `n = n + 10` to its parameter `n`. What is `score` afterwards?",
+      "options": [
+        {
+          "text": "15, because the function added ten to it",
+          "correct": false,
+          "why": "The function added ten to `n`, which is its own box. `score` was only copied from."
+        },
+        {
+          "text": "0, because the value was moved into the function",
+          "correct": false,
+          "why": "Passing a value copies it. The original stays where it was."
+        },
+        {
+          "text": "5, because the function worked on a copy",
+          "correct": true,
+          "why": "Right. C passes by value, so the function gets its own copy and cannot touch yours."
+        }
+      ]
+    },
+    {
+      "q": "What does `void` mean in `void print_row(int width)`?",
+      "options": [
+        {
+          "text": "The function takes nothing in",
+          "correct": false,
+          "why": "It takes in `width`. The word in front of the name is about what comes out."
+        },
+        {
+          "text": "The function hands nothing back",
+          "correct": true,
+          "why": "Right. It does its work, and there is no value to store afterwards."
+        },
+        {
+          "text": "The function is empty",
+          "correct": false,
+          "why": "It can have as many steps as you like. `void` says only that it returns no value."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

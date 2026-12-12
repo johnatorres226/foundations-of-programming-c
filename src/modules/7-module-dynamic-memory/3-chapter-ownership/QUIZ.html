@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.3 Quiz — Ownership · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 3 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-leaks-and-use-after-free/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does it mean to own a block of memory?",
+      "options": [
+        {
+          "text": "You are the only one who may read it",
+          "correct": false,
+          "why": "Others may borrow it and read it, or even change it."
+        },
+        {
+          "text": "It is your job to free it",
+          "correct": true,
+          "why": "Right. Each block has one owner, and that owner frees it once."
+        },
+        {
+          "text": "You were the one who called `malloc`",
+          "correct": false,
+          "why": "Often that is true at first. But a function can hand a block to its caller, and the job goes with it."
+        }
+      ]
+    },
+    {
+      "q": "`char *copy_text(const char *text);` returns a new string. Who frees what?",
+      "options": [
+        {
+          "text": "`copy_text` frees both strings before it returns",
+          "correct": false,
+          "why": "Then the caller would get a string that is already gone."
+        },
+        {
+          "text": "The caller frees nothing, because C does all of that for you",
+          "correct": false,
+          "why": "C never frees heap memory for you while the program runs."
+        },
+        {
+          "text": "The caller frees the new one, and still owns `text`",
+          "correct": true,
+          "why": "Right. `text` was only borrowed, and the new string was handed over."
+        }
+      ]
+    },
+    {
+      "q": "In a destroy function, why free the parts before the struct?",
+      "options": [
+        {
+          "text": "After the struct is freed, you may not read its pointers",
+          "correct": true,
+          "why": "Right. The struct holds the only way to reach the parts."
+        },
+        {
+          "text": "`free` works only if you start with the smallest of the blocks",
+          "correct": false,
+          "why": "Size has nothing to do with it."
+        },
+        {
+          "text": "It is faster in that order, because the parts are bigger",
+          "correct": false,
+          "why": "The order is about being allowed to read the struct at all."
+        }
+      ]
+    },
+    {
+      "q": "A create function needs two blocks. The first `malloc` works, and the second fails. What should it do?",
+      "options": [
+        {
+          "text": "Return the struct with one part missing, and say so",
+          "correct": false,
+          "why": "The caller would have to check for a half-built struct every time."
+        },
+        {
+          "text": "Return `NULL` right away",
+          "correct": false,
+          "why": "Then the first block is lost. Nobody has its address."
+        },
+        {
+          "text": "Free the first block, and then return `NULL`",
+          "correct": true,
+          "why": "Right. When it fails, it should leave nothing behind."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

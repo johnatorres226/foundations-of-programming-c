@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.4 Quiz — Recursion · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What is a base case?",
+      "options": [
+        {
+          "text": "The case a function answers without calling itself",
+          "correct": true,
+          "why": "Right. It is where the calls stop and the answers start coming back."
+        },
+        {
+          "text": "The first call, the one made from main",
+          "correct": false,
+          "why": "The first call usually starts with the biggest problem. The base case is the smallest one."
+        },
+        {
+          "text": "The line where the function calls itself",
+          "correct": false,
+          "why": "That is the recursive case. The base case is the way out of it."
+        }
+      ]
+    },
+    {
+      "q": "`factorial(3)` calls `factorial(2)`. What happens to the `n` in the first call?",
+      "options": [
+        {
+          "text": "It changes to 2, because both calls share the same n",
+          "correct": false,
+          "why": "Each call has its own frame, with its own `n`. They do not share."
+        },
+        {
+          "text": "It stays 3 and waits in its own stack frame",
+          "correct": true,
+          "why": "Right. Every call gets its own box for `n`. The first one waits, unchanged, until the smaller call is done."
+        },
+        {
+          "text": "It is lost, and the function has to work it out again",
+          "correct": false,
+          "why": "The frame stays on the stack until that call returns, so nothing is lost."
+        }
+      ]
+    },
+    {
+      "q": "A recursive function has a base case of `if (n == 0)`, and each call uses `n - 2`. What happens with `n` set to 5?",
+      "options": [
+        {
+          "text": "It stops at 1, the closest it can get to 0",
+          "correct": false,
+          "why": "Nothing tells it to stop at 1. Only an exact 0 does."
+        },
+        {
+          "text": "It stops at 0, because every countdown gets there in the end",
+          "correct": false,
+          "why": "It goes 5, 3, 1, -1, -3. It steps right over 0."
+        },
+        {
+          "text": "It skips past 0 and keeps going until the stack runs out",
+          "correct": true,
+          "why": "Right. The calls move toward 0 but never land on it. `n <= 0` would catch it."
+        }
+      ]
+    },
+    {
+      "q": "You want to add up a million numbers. Why is a loop the better choice?",
+      "options": [
+        {
+          "text": "Recursion would need a million stack frames, which may not fit",
+          "correct": true,
+          "why": "Right. The stack is limited. A loop uses the same few boxes the whole time."
+        },
+        {
+          "text": "Recursion cannot add numbers, only multiply them",
+          "correct": false,
+          "why": "It can do any sum. `sum_to` is a common first example."
+        },
+        {
+          "text": "Recursion gives a less exact answer on big inputs",
+          "correct": false,
+          "why": "The answer would be the same. The trouble is running out of stack."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

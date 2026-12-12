@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.1 Quiz — The Memory Model · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-atomics/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Thread A sets a plain global to 1. When does thread B see it?",
+      "options": [
+        {
+          "text": "At once, because memory is shared",
+          "correct": false,
+          "why": "It is shared, and still each core may work on its own copy for a while."
+        },
+        {
+          "text": "There is no promise, unless something puts the two in order",
+          "correct": true,
+          "why": "Right. A lock or a join does that."
+        },
+        {
+          "text": "After one second at the latest",
+          "correct": false,
+          "why": "Time gives you no promise at all."
+        }
+      ]
+    },
+    {
+      "q": "Why may the compiler change the order of two lines?",
+      "options": [
+        {
+          "text": "With one thread, the result is the same",
+          "correct": true,
+          "why": "Right. It does not know about your other threads, unless you use a lock."
+        },
+        {
+          "text": "Because the lines are too long",
+          "correct": false,
+          "why": "Their length makes no difference."
+        },
+        {
+          "text": "It may not, since C runs from top to bottom",
+          "correct": false,
+          "why": "It only has to look as if it did, to a single thread."
+        }
+      ]
+    },
+    {
+      "q": "Besides keeping others out, what does a mutex do?",
+      "options": [
+        {
+          "text": "It makes the code inside run faster",
+          "correct": false,
+          "why": "Locks cost a little time."
+        },
+        {
+          "text": "It keeps a copy of the data",
+          "correct": false,
+          "why": "It holds no data. It is only the key."
+        },
+        {
+          "text": "It makes the next owner see everything you wrote",
+          "correct": true,
+          "why": "Right. The unlock comes before the next lock, and everything before it is visible."
+        }
+      ]
+    },
+    {
+      "q": "A program with a data race passes all of its tests. What can you say?",
+      "options": [
+        {
+          "text": "It is correct for this CPU",
+          "correct": false,
+          "why": "Another setting of the compiler can break it on the same CPU."
+        },
+        {
+          "text": "It is wrong, and has been lucky",
+          "correct": true,
+          "why": "Right. A data race is undefined behavior, whatever the tests say."
+        },
+        {
+          "text": "It is correct, if there were enough tests",
+          "correct": false,
+          "why": "No number of tests makes up for a broken rule."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

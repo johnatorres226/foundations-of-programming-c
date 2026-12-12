@@ -10,66 +10,58 @@
 <article class="chapter">
 
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 1</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 1 of 5</p>
     <h1>Your First Program, Line by Line</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
     <nav class="chapter-toc" aria-label="Chapter contents">
       <p>In this chapter</p>
       <ol>
-        <li><a href="#big-picture">Big picture: why every C program states the same pieces up front</a></li>
+        <li><a href="#big-picture">Big picture: why every C program has the same frame</a></li>
         <li><a href="#how">How it works</a>
           <ol>
             <li><a href="#include-line"><code>#include &lt;stdio.h&gt;</code></a></li>
-            <li><a href="#main-line"><code>int main(void)</code></a></li>
-            <li><a href="#printf-line"><code>printf("Hello, World!\n");</code></a></li>
-            <li><a href="#return-line"><code>return 0;</code></a></li>
-            <li><a href="#closing-brace">Closing brace</a></li>
-            <li><a href="#compile-command">Reading the compile command</a></li>
+            <li><a href="#main-line"><code>main</code> and its braces</a></li>
+            <li><a href="#printf-line"><code>printf</code> and <code>\n</code></a></li>
+            <li><a href="#return-line"><code>return 0</code></a></li>
+            <li><a href="#compile-line">The compile command</a></li>
           </ol>
         </li>
         <li><a href="#try-it">Try it</a></li>
-        <li><a href="#zoom-out">Zooming out: from reading tokens to watching the compiler work</a></li>
+        <li><a href="#zoom-out">Zooming out: from reading a program to seeing it built</a></li>
         <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
       </ol>
     </nav>
   </header>
 
-  <!-- ===== 1. RECAP ===== -->
   <section class="recap">
-    <p>Last chapter you installed a working C compiler and ran one program to prove your
-    toolchain works. That program was five short lines that looked like magic. This chapter
-    opens it up and explains what each line does, word by word.</p>
+    <p>Module 0 covered what a program is, where C came from, and which version this course
+    uses. You installed a compiler and ran one small program. Now you will read that program
+    line by line.</p>
   </section>
 
-  <!-- ===== 2. BIG PICTURE ===== -->
   <section class="big-picture" id="big-picture">
-    <h2>Big picture: why every C program states the same pieces up front</h2>
-    <p>C does not guess what your program needs. The operating system that runs your program
-    needs to know exactly where it should start, and the compiler needs to know exactly
-    which tools you plan to borrow before it lets you use them. Every C program states both
-    things up front, in the same handful of pieces, in the same order. Learn to read those
-    pieces once and you can read the first few lines of almost any C program you meet next,
-    in this course or anywhere else.</p>
-    <p>Think of a recipe card. Before any cooking step, it lists the tools you need and the
-    ingredients you are borrowing from the pantry. Then it names one clear starting point —
-    "preheat the oven" — so two cooks reading the same card start in the same place. Then come
-    the actual steps, in order. Then a note on what "done" looks like. A C program is shaped
-    the same way: borrow your tools first, name one starting point, do the steps, report how
-    it went. Nothing here is unique to <code>hello.c</code> — this shape is the skeleton every
-    C program you write for the rest of this course will share.</p>
+    <h2>Big picture: why every C program has the same frame</h2>
+    <p>Every C program, from a calculator to an operating system, has the same few parts. Learn
+    them once and you can find your way around any C file.</p>
+
+    <p>You do not need to memorize this page. You will type these lines so often that they will
+    stick.</p>
   </section>
 
-  <!-- ===== 3. CORE IDEA ===== -->
   <section class="core-idea">
-    A hello-world program is four required pieces — an <code>#include</code> line, a
-    <code>main</code> function, a <code>printf</code> call, and a <code>return</code> —
-    and each piece does exactly one job.
+    A C program borrows the tools it needs, starts at <code>main</code>, does its steps in
+    order, and reports how it went.
   </section>
 
-  <!-- ===== 4. HOW IT WORKS ===== -->
   <section class="how" id="how">
     <h2>How it works</h2>
 
-    <p>Here is the program from last chapter again, in full:</p>
+    <h3 id="include-line"><code>#include &lt;stdio.h&gt;</code></h3>
+    <p>Here is the whole program:</p>
 
     <div class="code" data-file="hello.c">
 <pre><code>#include &lt;stdio.h&gt;
@@ -80,454 +72,125 @@ int main(void) {
 }</code></pre>
     </div>
 
-    <p>Five lines, four jobs. Here is what each one is doing.</p>
-
-    <h3 id="include-line"><code>#include &lt;stdio.h&gt;</code></h3>
-    <p>A <span class="vocab">header file</span> is a file full of information the compiler
-    needs about functions someone else already wrote. <code>#include</code> tells the
-    compiler "read that file before you read the rest of mine." <code>stdio.h</code> stands
-    for <em>standard input/output</em> — it describes functions for reading and printing
-    text, including <code>printf</code>. Without this line, the compiler has never heard of
-    <code>printf</code> and refuses to compile your program.</p>
-
-    <p><code>stdio.h</code> is one header among many. C ships a whole
-    <span class="vocab">standard library</span> — a large set of ready-made functions every
-    C compiler provides — split into header files by topic, so you only borrow what a given
-    program actually needs. <code>stdlib.h</code> holds general-purpose functions like
-    converting text to numbers. <code>string.h</code> holds functions for working with text.
-    <code>math.h</code> holds functions like square root and rounding. As one concrete taste:
-    <code>stdlib.h</code>'s <code>atoi</code> function turns text like <code>"42"</code> into
-    the actual number <code>42</code> — useful the moment your program needs to read a number
-    a person typed in, since everything typed at a keyboard arrives as text first. You will
-    meet all three headers properly later in this course; for now, recognize the
-    pattern: one line, <code>#include &lt;header_name.h&gt;</code>, borrows one topic's worth
-    of tools.</p>
-
-    <p>Some languages hand every program a large set of built-in tools automatically, whether
-    that program uses them or not. C does the opposite on purpose: you name exactly what you
-    are borrowing, one header at a time. That has a real cost — you have to know which header
-    a function lives in before you can use it — but it also means a C program only carries
-    the weight of what it actually uses. This is the same trade-off you met in Module 0: C
-    hides less from you, and asks more of you, in exchange for control.</p>
-
-    <div class="gotcha">
-      <p>Delete the <code>#include</code> line and try to compile, and the compiler stops
-      you before your program ever runs:</p>
-      <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:2:5: error: call to undeclared library function 'printf' with type
-    'int (const char *, ...)'; ISO C99 and later do not support implicit
-    function declarations [-Wimplicit-function-declaration]
-    printf("Hello, World!\n");
-    ^
-hello.c:2:5: note: include the header &lt;stdio.h&gt; or explicitly provide a
-    declaration for 'printf'</pre>
-      </div>
-      <p>The compiler is not guessing what <code>printf</code> means — without
-      <code>#include &lt;stdio.h&gt;</code> it has never been told <code>printf</code> exists at
-      all, so it refuses to compile rather than assume.</p>
-    </div>
-
-    <p>Misspell the header name instead of leaving it out, and you get a different error, for
-    a different reason. The compiler needs to physically open and read that file before it
-    can do anything else, so a header name it cannot find fails immediately — before it even
-    looks at the rest of your program:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:1:10: fatal error: 'stdiot.h' file not found
-    1 | #include &lt;stdiot.h&gt;
-      |          ^~~~~~~~~~
-1 error generated.</pre>
-    </div>
-
-    <p><code>fatal error</code> is the compiler's way of saying "I cannot continue at all" —
-    compare that to an ordinary <code>error</code>, which still lets the compiler keep reading
-    the rest of the file to see if it can find more problems worth reporting at once. A
-    missing header stops everything on the spot, because nothing after it can be checked
-    without knowing what that header would have defined.</p>
-
-    <h3 id="main-line"><code>int main(void)</code></h3>
-    <p>A <span class="vocab">function</span> is a named block of code that runs when
-    something calls it. <code>main</code> is special: it is the one function every C program
-    must have, and it is the first function that runs — nothing calls it, the operating
-    system does. The <code>int</code> in front says <code>main</code> reports back a whole
-    number when it finishes. The <code>(void)</code> says <code>main</code> takes no
-    information in from whatever starts it.</p>
-
-    <p>"The operating system calls it" is not a figure of speech. When you type
-    <code>./hello</code> and press enter, the <span class="vocab">operating system</span> —
-    Windows, macOS, or Linux — loads your compiled program into memory and jumps straight to
-    the address where <code>main</code> lives. Every other function in a C program is called
-    by name, somewhere in your own code, by something you wrote. <code>main</code> is the one
-    exception: nothing in <code>hello.c</code> calls it, because it is the starting line
-    the operating system was already looking for. A later module covers exactly how the
-    operating system finds that address — for now, remember the rule: a C program needs
-    exactly one <code>main</code>, or the operating system has nowhere to begin.</p>
-
-    <div class="gotcha">
-      <p>"Exactly one" cuts both ways — a file with zero <code>main</code> functions has
-      nowhere to start, and a file with two is equally broken, for a different reason. The
-      compiler cannot pick between two functions with the same name, so it refuses both:</p>
-      <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:8:5: error: redefinition of 'main'
-hello.c:3:5: note: previous definition is here</pre>
-      </div>
-      <p>This is not special to <code>main</code> — no two functions in the same C program
-      can share a name. <code>main</code> happens to be the one you are guaranteed to
-      write in every single program, so it is the one you will see this mistake with first.</p>
-    </div>
-
-    <p><code>(void)</code> is doing real work in that line, not filling empty space. A
-    function's parentheses are where it lists what information it needs to do its job — its
-    <span class="vocab">parameters</span>. A function that adds two numbers might start
-    <code>int add(int a, int b)</code>, naming two whole numbers it needs before it can run.
-    Writing <code>void</code> instead is how you say, on purpose, "this function needs
-    nothing handed to it." You will write functions with real parameters starting in Module
-    3 — for now, recognize the shape: name goes first, then parentheses holding whatever
-    the function needs, empty or not.</p>
-
-    <p>Real C files also carry <span class="vocab">comments</span>: text meant only for a
-    person reading the code, which the compiler skips entirely. <code>//</code> starts a
-    comment that runs to the end of that line. <code>/* ... */</code> starts a comment that
-    can span several lines, ending at the matching <code>*/</code>. Neither shows up in the
-    program's output — they exist only in the source file:</p>
-
-    <div class="code" data-file="commented_hello.c">
-<pre><code>#include &lt;stdio.h&gt;  // borrow printf
-
-/* This is the traditional first program in almost every language.
-   Printing a fixed message proves your toolchain compiles and runs. */
-int main(void) {
-    printf("Hello, World!\n");
-    return 0;
-}</code></pre>
-    </div>
-
-    <p>This compiles to the exact same program as the version without comments — the
-    compiler deletes every comment before it does anything else. Comments exist for you and
-    for anyone else who reads your code later, including you in six months, after you have
-    forgotten why a line was written the way it was.</p>
-
-    <div class="gotcha">
-      <p>A <code>/*</code> with no matching <code>*/</code> does not stop at the end of the
-      line the way <code>//</code> does — it swallows everything after it, including real
-      code, until it finds a closing <code>*/</code> somewhere later in the file. A missing
-      closing marker can turn working code into one giant comment, and the errors the
-      compiler reports will point at the wrong lines entirely.</p>
-    </div>
-
-    <h3 id="printf-line"><code>printf("Hello, World!\n");</code></h3>
-    <p>This line calls the <code>printf</code> function — the parentheses are what "calling"
-    a function looks like in C, and they hold the information you are handing it. Here,
-    that information is a <span class="vocab">string literal</span>: text wrapped in double
-    quotes, printed exactly as written. The two characters <code>\n</code> inside it are one
-    <span class="vocab">escape sequence</span> — a backslash followed by a letter that means
-    something other than the letter itself. <code>\n</code> means "move to a new line." It
-    does not appear in the output; it controls where the next thing printed will go. The
-    semicolon at the end marks where this instruction, called a
-    <span class="vocab">statement</span>, finishes. C does not care about line breaks —
-    only the semicolon tells it a statement is done.</p>
-
-    <p><code>\n</code> is the escape sequence you will use the most, but it is not the only
-    one. <code>\t</code> prints a tab — useful for lining up columns of text. <code>\\</code>
-    prints a single literal backslash, for the same reason <code>\"</code> exists: a
-    backslash normally starts an escape sequence, so printing a real one needs its own
-    escape. <code>\r</code>, a carriage return, moves back to the start of the current line
-    without starting a new one — rare in your own code, but worth recognizing, since older
-    Windows text files end every line with <code>\r\n</code> instead of the plain
-    <code>\n</code> this course uses. You will meet the rest of the list as you need them.</p>
-
-    <div class="gotcha">
-      <p>Forget the semicolon and the compiler cannot tell where one statement ends and the
-      next begins. It will report an error, usually pointing at the line <em>after</em> the
-      one you actually forgot it on — that confuses almost everyone the first time.</p>
-    </div>
-
-    <p>The parentheses matter as much as the name. Misspell <code>printf</code> — say,
-    <code>prntf</code> — and the compiler does not guess what you meant. It refuses to
-    compile, the same way it refused when <code>#include &lt;stdio.h&gt;</code> was missing:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:4:5: error: call to undeclared function 'prntf'; ISO C99 and later
-    do not support implicit function declarations
-    [-Wimplicit-function-declaration]
-    prntf("Hello, World!\n");
-    ^
-hello.c:4:5: note: did you mean 'printf'?</pre>
-    </div>
-
-    <p>Notice the compiler's own guess at the end: <code>did you mean 'printf'?</code>. Many
-    compilers try to spot a typo of a name they do recognize and suggest it. That note is a
-    hint, not a fix — you still have to correct the spelling yourself and compile again.</p>
-
-    <p>A program can call <code>printf</code> more than once. Each call is its own statement,
-    and statements run in the order they are written, top to bottom. Two calls, each ending
-    in <code>\n</code>, print two separate lines:</p>
-
-    <div class="code" data-file="two_lines_example.c">
-<pre><code>printf("First line.\n");
-printf("Second line.\n");</code></pre>
-    </div>
-
     <div class="terminal">
 <pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
 <span class="prompt">$</span> ./hello
 Hello, World!</pre>
     </div>
 
-    <p>A string literal can hold almost any character, but a double quote is a problem — it
-    looks like the end of the string. Put a backslash in front of it, <code>\"</code>, and
-    <code>printf</code> prints a real double quote instead of ending the string early:</p>
+    <p>C itself cannot print. Printing comes from the <span class="vocab">standard
+    library</span>, a set of ready-made tools that comes with your compiler. <code>#include
+    &lt;stdio.h&gt;</code> asks for the printing and reading tools. The name is short for
+    "standard input and output".</p>
 
-    <div class="code" data-file="quote_example.c">
-<pre><code>printf("She said \"hello\" back.\n");</code></pre>
-    </div>
+    <details class="predict">
+      <summary>Delete the <code>#include</code> line. Does the program still compile?</summary>
+      <p>No. The compiler reaches <code>printf</code> and does not know what it is. It stops
+      with an error.</p>
+    </details>
 
-    <div class="gotcha">
-      <p>A stray, un-escaped <code>"</code> in the middle of a string literal ends the
-      string right there. Everything after it confuses the compiler, which then reports an
-      error somewhere that looks unrelated to the real mistake.</p>
-    </div>
+    <h3 id="main-line"><code>main</code> and its braces</h3>
+    <p>A <span class="vocab">function</span> is a named group of steps. Every C program has one
+    called <code>main</code>. The computer starts there, no matter what else is in the file.</p>
 
-    <p>This is also why <code>\n</code> exists instead of pressing enter directly inside your
-    quotes. A string literal in C cannot contain a real line break — only the two characters
-    <code>\</code> and <code>n</code>, standing in for one. Press enter for real, and the
-    string never finds its closing quote on the same line, which confuses everything that
-    follows it, one error stacking on the next:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:4:12: error: missing terminating '"' character
-hello.c:5:9: error: missing terminating '"' character
-hello.c:7:2: error: expected '}'
-4 errors generated.</pre>
-    </div>
-
-    <p>One real mistake — a stray line break — produced four reported errors. This is common
-    enough to name: a single early mistake confuses the compiler about everything that comes
-    after it, so it reports several errors that all trace back to one root cause. When you see
-    a wall of errors, always fix the <em>first</em> one and recompile before reading the rest
-    — the others often disappear on their own.</p>
-
-    <h3 id="return-line"><code>return 0;</code></h3>
-    <p>This is the last statement <code>main</code> runs. <code>return</code> ends the
-    function and hands back the number that follows it — this is the whole number
-    <code>int main</code> promised earlier. That number is called an
-    <span class="vocab">exit status</span>: a report to whatever started the program about
-    how it went. By convention, <code>0</code> means "everything worked." Any other number
-    means "something went wrong." You will not use this number much yet, but tools that run
-    your program automatically — including the ones that check your exercises in this
-    course — read it to decide whether your program succeeded.</p>
-
-    <p>You can see this number yourself. Most terminals keep the last program's exit status
-    in a variable named <code>$?</code>:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> ./hello
-Hello, World!
-<span class="prompt">$</span> echo $?
-0</pre>
-    </div>
-
-    <p>Change <code>return 0;</code> to <code>return 1;</code>, recompile, and run it again —
-    <code>echo $?</code> now prints <code>1</code>. The text your program prints and the
-    number it returns are two completely separate things: one is for a person reading the
-    screen, the other is for whatever program ran yours next.</p>
-
-    <p>This is not a hello-world curiosity — real command-line tools use exit status
-    constantly, and you have probably relied on it without noticing. Ask a file manager for a
-    file that does not exist, and it complains loudly and returns a nonzero status:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> ls /a/path/that/does/not/exist
-ls: /a/path/that/does/not/exist: No such file or directory
-<span class="prompt">$</span> echo $?
-1</pre>
-    </div>
-
-    <p>Scripts that run one command after another often check <code>$?</code> before running
-    the next one, so they can stop instead of continuing on top of a failure. Your hello-world
-    program returning <code>0</code> is the same signal, in miniature: "I finished, and
-    nothing went wrong."</p>
+    <ul>
+      <li><code>int</code> means <code>main</code> hands back a whole number when it is
+      done.</li>
+      <li><code>(void)</code> means it needs nothing from you to start.</li>
+      <li><code>{</code> and <code>}</code> mark where its steps begin and end. These are called
+      <span class="vocab">braces</span>.</li>
+    </ul>
 
     <div class="gotcha">
-      <p>Leaving off <code>return 0;</code> entirely is not the same mistake as forgetting a
-      semicolon elsewhere — modern compilers assume a missing return at the very end of
-      <code>main</code> means "everything worked" and fill in <code>0</code> for you. That
-      rule applies to <code>main</code> only. Every other function that promises to return a
-      number and does not is a real bug, and <code>-Wall</code> will warn you about it.</p>
+      <p>If you forget the last <code>}</code>, the error points at the end of the file. That is
+      where the compiler noticed, not where you went wrong.</p>
     </div>
 
-    <h3 id="closing-brace">Closing brace</h3>
-    <p>The <code>{</code> after <code>int main(void)</code> opens the block of statements
-    that belong to <code>main</code>; the matching <code>}</code> at the end closes it. Every
-    opening brace in C needs exactly one matching closing brace.</p>
+    <h3 id="printf-line"><code>printf</code> and <code>\n</code></h3>
+    <p><code>printf</code> shows text on the screen. The text goes between double quotes. Text
+    in quotes is called a <span class="vocab">string</span>.</p>
 
-    <p>The compiler does not care how you arrange whitespace around that brace, or how far
-    you indent the lines between it and its match. All three programs below compile to the
-    exact same output:</p>
+    <p><code>\n</code> means "start a new line". You type two characters, and C treats them as
+    one. Some others:</p>
 
-    <div class="code" data-file="style_a.c">
-<pre><code>int main(void) { printf("Hi\n"); return 0; }</code></pre>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Type</th><th>You get</th></tr></thead>
+      <tbody>
+          <tr><td><code>\n</code></td><td>A new line</td></tr>
+          <tr><td><code>\"</code></td><td>A double quote inside a string</td></tr>
+          <tr><td><code>\\</code></td><td>A backslash</td></tr>
+      </tbody>
+    </table>
     </div>
 
-    <div class="code" data-file="style_b.c">
-<pre><code>int main(void)
-{
-        printf("Hi\n");
-        return 0;
-}</code></pre>
+    <p>The line ends with a semicolon, <code>;</code>. In C a <span
+    class="vocab">statement</span> is one complete step, and the semicolon marks its end, like a
+    period.</p>
+
+    <details class="predict">
+      <summary>What does <code>printf("one\ntwo\n");</code> show?</summary>
+      <p>Two lines: <code>one</code>, then <code>two</code>. The <code>\n</code> in the middle
+      starts a new line.</p>
+    </details>
+
+    <div class="gotcha">
+      <p>Forget the closing <code>"</code> and the compiler does not know where your text ends.
+      It reports an error on that line. Fix the first error it shows, then compile again.</p>
     </div>
 
-    <p>This course writes every example the way you saw at the top of this chapter: the
-    opening brace on the same line as <code>main</code>, and each statement inside indented
-    four spaces. That is one style among several real ones used in professional C code, not
-    a rule the compiler enforces. What indentation buys you is not correctness — it is a
-    reader's ability to see, at a glance, which lines belong inside which block, without
-    counting braces by hand. Pick a style, including this course's, and hold it steady across
-    a whole file; the value is in the consistency, not in which style you picked.</p>
+    <h3 id="return-line"><code>return 0</code></h3>
+    <p><code>return 0;</code> ends <code>main</code> and sends back the number 0. By agreement,
+    0 means "everything went fine". Any other number means something went wrong. People rarely
+    look at it, but other programs do.</p>
 
-    <p>The brace itself is not optional the way its position on the line is. Delete the
-    closing <code>}</code> and the compiler notices immediately — it reads to the end of the
-    file still waiting for a block to close, and tells you exactly where the unmatched
-    opening brace was:</p>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello
-hello.c:6:1: error: expected '}'
-hello.c:3:16: note: to match this '{'</pre>
-    </div>
-
-    <p>That second line, starting with <code>note:</code>, is the compiler pointing back at
-    the specific opening brace it thinks is missing its match — worth reading before you go
-    hunting through the whole file yourself.</p>
-
-    <h3 id="compile-command">Reading the compile command</h3>
-    <p>You have typed this command since chapter 0.4 without a full explanation of each
-    piece. Now that you can read the file itself, it is worth reading the command that turns
-    it into a program, too:</p>
-
+    <h3 id="compile-line">The compile command</h3>
     <div class="terminal">
 <pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.c -o hello</pre>
     </div>
 
-    <p><code>cc</code> is the name of the compiler you are running. <code>-std=c17</code>
-    tells it which rulebook to follow (chapter 0.3). <code>-Wall -Wextra -Werror</code> turn
-    on extra warnings and treat every one as an error (chapter 0.4) — both of the compiler
-    errors earlier in this chapter appeared because of these flags. <code>hello.c</code> is
-    the input: the source file to read. <code>-o hello</code> names the output: the runnable
-    program to create, called <code>hello</code>.</p>
-
-    <p>Leave off <code>-o hello</code> entirely, and the compiler still works — it falls
-    back to a default output name, <code>a.out</code>, instead of asking you what to call it.
-    <code>a.out</code> stands for "assembler output," a name left over from decades-old Unix
-    tools; it survives purely as a default, not because it means anything useful today. This
-    course always names the output explicitly with <code>-o</code> so it is easy to know what
-    to run next.</p>
-
-    <div class="gotcha">
-      <p>The <code>.c</code> at the end of <code>hello.c</code> is not decoration — it tells
-      the compiler this file holds C source code to translate. Rename the exact same file to
-      <code>hello.txt</code> and hand it to the compiler, and it no longer recognizes the file
-      as something to compile at all:</p>
-      <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror hello.txt -o hello
-ld: unknown file type in 'hello.txt'
-clang: error: linker command failed with exit code 1</pre>
-      </div>
-      <p>The error comes from the <em>linker</em>, a later stage you will meet next chapter —
-      the compiler skipped straight past "translate this" and tried to treat the file as
-      something already translated, because the name did not end in <code>.c</code>. Header
-      files carry their own matching convention, <code>.h</code>, for the same reason: the
-      extension is how every tool in the toolchain agrees on what kind of file it is looking
-      at, without opening and guessing from its contents.</p>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+      <tbody>
+          <tr><td><code>cc</code></td><td>Runs the C compiler</td></tr>
+          <tr><td><code>-std=c17</code></td><td>Uses the 2017 rules for C</td></tr>
+          <tr><td><code>-Wall -Wextra</code></td><td>Warns about likely mistakes</td></tr>
+          <tr><td><code>-Werror</code></td><td>Treats each warning as an error, so you have to fix it</td></tr>
+          <tr><td><code>hello.c</code></td><td>The file you wrote</td></tr>
+          <tr><td><code>-o hello</code></td><td>Names the finished program</td></tr>
+      </tbody>
+    </table>
     </div>
 
-    <p>Put the six pieces back together and check yourself: could you point to the line that
-    borrows a tool, the line that names the starting point, the line that does the actual
-    work, and the line that reports back? Could you say, from memory, what happens if any one
-    of them is missing or misspelled? If any of those feel shaky, scroll back to that
-    subsection before moving on — every later chapter in this course assumes you can read
-    this exact shape without stopping to think about it.</p>
-
-    <figure>
-      <svg viewBox="0 0 460 150" role="img" aria-label="Five lines of hello.c labeled with
-           the four jobs they do: include borrows printf, main is where the program starts,
-           printf prints text, and return reports back to whatever ran the program."
-           xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor">
-        <text x="10" y="24" font-size="13" font-family="ui-monospace,monospace"
-              fill="currentColor" stroke="none">#include &lt;stdio.h&gt;</text>
-        <text x="10" y="54" font-size="13" font-family="ui-monospace,monospace"
-              fill="currentColor" stroke="none">int main(void) {</text>
-        <text x="30" y="84" font-size="13" font-family="ui-monospace,monospace"
-              fill="currentColor" stroke="none">printf("Hello, World!\n");</text>
-        <text x="30" y="114" font-size="13" font-family="ui-monospace,monospace"
-              fill="currentColor" stroke="none">return 0;</text>
-        <text x="10" y="144" font-size="13" font-family="ui-monospace,monospace"
-              fill="currentColor" stroke="none">}</text>
-
-        <text x="270" y="24" font-size="11" font-family="system-ui" opacity=".7"
-              fill="currentColor" stroke="none">1. borrow printf</text>
-        <text x="270" y="54" font-size="11" font-family="system-ui" opacity=".7"
-              fill="currentColor" stroke="none">2. where the program starts</text>
-        <text x="270" y="84" font-size="11" font-family="system-ui" opacity=".7"
-              fill="currentColor" stroke="none">3. print text</text>
-        <text x="270" y="114" font-size="11" font-family="system-ui" opacity=".7"
-              fill="currentColor" stroke="none">4. report back, done</text>
-      </svg>
-      <figcaption>Figure 1 — the same five lines, each job labeled where it happens.</figcaption>
-    </figure>
+    <p>Then <code>./hello</code> runs it. The <code>./</code> means "look in this folder".</p>
   </section>
 
-  <!-- ===== 5. TRY IT ===== -->
   <section class="try-it" id="try-it">
-    <p>You read what each of the four pieces does. Now write all four yourself, three
-    times, in three small programs: <code>exercises/01_hello_world.c</code>,
-    <code>02_two_lines.c</code>, and <code>03_quoted_message.c</code>.</p>
-    <p><a href="exercises/HOMEWORK.html">Open your homework →</a> for what each one asks,
-    why, and a hint if you get stuck.</p>
-    <p>Check your work with <code>make check-mine</code>. To check only this chapter, run
-    <code>make check-mine CHAPTER=1-module-basics/1-chapter-first-program</code>. Each
-    exercise compares your program's exact output to the answer on file — match it letter
-    for letter, including the newline at the end of each line.</p>
+    <p>You will write three full programs. Each one prints something, and the check compares
+    your output to the right answer, letter by letter.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=1-module-basics/1-chapter-first-program</code>.</p>
   </section>
 
-  <!-- ===== 6. ZOOM OUT ===== -->
   <section class="zoom-out" id="zoom-out">
-    <h2>Zooming out: from reading tokens to watching the compiler work</h2>
-    <p>You can now read every token of a hello-world program: what <code>#include</code>
-    borrows, what <code>main</code> starts, what <code>printf</code> prints, and what
-    <code>return</code> reports back. You also know the recipe-card shape behind all of it —
-    borrow your tools, name a starting point, do the work, report how it went — and you have
-    seen the compiler enforce every piece of it: refusing a missing header, refusing a
-    misspelled function name, filling in a default only for <code>main</code> and nowhere
-    else. None of that was the compiler being strict for its own sake. Each refusal traced
-    back to the same idea from this chapter's big picture: C does not guess.</p>
-    <p>What you have not seen yet is what the compiler does with that text between the moment
-    you save <code>hello.c</code> and the moment <code>./hello</code> runs. Right now that
-    process is a black box: text goes in, a runnable program comes out. The next chapter opens
-    that box: preprocess, compile, assemble, link — four steps, and what the compiler is
-    actually doing at each one.</p>
-    <p>Scale matters here too. A real program you might install tomorrow can be hundreds of
-    thousands of lines across many files, written by hundreds of people over many years. It
-    still borrows its tools, still has exactly one starting point, still does its work, and
-    still reports back when it finishes — the same shape as <code>hello.c</code>, only much
-    larger. You will not write anything that big in this course, but every program you do
-    write, all the way through the capstone project, is built from this same skeleton.</p>
+    <h2>Zooming out: from reading a program to seeing it built</h2>
+    <p>You can now name every part of a C program. The frame stays the same for the rest of the
+    course. What changes is what goes between the braces.</p>
+
+    <p>Next chapter, <strong>How C Becomes a Program</strong>, looks inside the <code>cc</code>
+    command. It does four jobs, one after another, and knowing them tells you where an error
+    came from.</p>
   </section>
 
-  <p>Go deeper: learn-c.org's
-  <a href="https://www.learn-c.org/en/Hello%2C_World%21">Hello, World! lesson</a>
-  runs a hello-world program in your browser, no install needed. Harvard's
-  <a href="https://cs50.harvard.edu/x/">CS50x, Week 1</a> covers this same ground on video,
-  free.</p>
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Hello%2C_World%21">Hello,
+  World lesson</a> runs in your browser. <a href="https://cs50.harvard.edu/x/">CS50x, Week 1</a>
+  covers the same program on video, free.</p>
 
   <nav class="chapter-nav">
     <a href="../../0-module-intro/4-chapter-set-up-your-machine/CONTENT.html">← Previous chapter</a>
-    <a href="QUIZ.html">Take the quiz →</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
   </nav>
 
   <footer class="chapter-foot">

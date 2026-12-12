@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.2 Homework — Pointers and Functions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 5 · Chapter 2 of 5 · Homework</p>
+    <h1>Homework: Pointers and Functions</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions that reach back and change the caller's variables. Check each line you
+    write: should it have a star?</p>
+  </section>
+
+  <section>
+    <h2 id="swap"><code>exercises/01_swap.c</code></h2>
+    <p>Write <code>void swap(int *a, int *b)</code>. After <code>swap(&amp;x, &amp;y)</code>,
+    the two variables have traded values.</p>
+
+    <p>Try it without looking at the <a href="../CONTENT.html#passing-address">stepper</a>. If
+    you get stuck, step through it again, close it, and have another go.</p>
+  </section>
+
+  <section>
+    <h2 id="clamp"><code>exercises/02_clamp.c</code></h2>
+    <p>Write <code>int clamp(int *value, int low, int high)</code>. If the caller's number is
+    below <code>low</code>, change it to <code>low</code>. If it is above <code>high</code>,
+    change it to <code>high</code>. Return <code>1</code> if you changed it and <code>0</code>
+    if not.</p>
+
+    <p>Only one of the three parameters is a pointer. Why that one?</p>
+  </section>
+
+  <section>
+    <h2 id="divide"><code>exercises/03_divide.c</code></h2>
+    <p>Write <code>int divide(int a, int b, int *quotient, int *remainder)</code>. Fill in
+    <code>a / b</code> and <code>a % b</code>, and return <code>1</code>. If <code>b</code> is
+    0, return <code>0</code> and change nothing.</p>
+
+    <p>The <a href="../CONTENT.html#more-than-one">last part</a> of the chapter has a smaller
+    version. Check for zero before you divide, not after.</p>
+  </section>
+
+  <section>
+    <h2 id="min-max"><code>exercises/04_min_max.c</code></h2>
+    <p>Write <code>void min_max(const int a[], int size, int *min, int *max)</code>. Put the
+    smallest element in <code>*min</code> and the largest in <code>*max</code>. The array has at
+    least one element.</p>
+
+    <p>Start both with the first element, the way you did in chapter 4.2. One loop is
+    enough.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/2-chapter-pointers-and-functions</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

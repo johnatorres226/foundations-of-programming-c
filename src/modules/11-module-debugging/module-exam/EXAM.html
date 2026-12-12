@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11 Exam — Debugging &amp; Tooling · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Exam</p>
+    <h1>Module 11 exam: Debugging &amp; Tooling</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../12-module-concurrency-i/1-chapter-why-concurrency/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Using a Debugger",
+      "q": "Why do you build with `-g` before you use a debugger?",
+      "options": [
+        {
+          "text": "It makes the program run slowly enough to watch",
+          "correct": false,
+          "why": "The program runs at full speed, until it reaches a breakpoint."
+        },
+        {
+          "text": "It puts names and line numbers into the program",
+          "correct": true,
+          "why": "Right. Without it, the debugger can show you only machine code."
+        },
+        {
+          "text": "It removes the bugs that the compiler can find",
+          "correct": false,
+          "why": "No flag does that for you."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Using a Debugger",
+      "q": "You want to know the value of `total` each time around a loop. What do you do?",
+      "options": [
+        {
+          "text": "Set a breakpoint in the loop, then use `p total` and `continue`",
+          "correct": true,
+          "why": "Right. The program stops once on every trip."
+        },
+        {
+          "text": "Type `bt` inside the loop",
+          "correct": false,
+          "why": "That shows which functions are running, and not a variable."
+        },
+        {
+          "text": "Run the program to the end, and type `p total`",
+          "correct": false,
+          "why": "By then, the loop is over, and you see nothing of the trips in between."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Using a Debugger",
+      "q": "What does a backtrace show?",
+      "options": [
+        {
+          "text": "Every line the program has run so far",
+          "correct": false,
+          "why": "That would be very long. It shows only the calls that have not finished."
+        },
+        {
+          "text": "The variables that changed last",
+          "correct": false,
+          "why": "A watchpoint tells you about those."
+        },
+        {
+          "text": "Which function called which",
+          "correct": true,
+          "why": "Right. It is the call stack."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Sanitizers",
+      "q": "A report begins with `heap-buffer-overflow` and `WRITE of size 1`. What is the first thing you suspect?",
+      "options": [
+        {
+          "text": "A string without room for its `'\\0'`",
+          "correct": true,
+          "why": "Right. One byte, right behind a block from `malloc`."
+        },
+        {
+          "text": "An `int` array with a wrong index",
+          "correct": false,
+          "why": "Then it would be a write of size 4."
+        },
+        {
+          "text": "A block that was freed twice",
+          "correct": false,
+          "why": "That one says `attempting double-free`."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Sanitizers",
+      "q": "Why does `make check-mine` sometimes fail when the output looks right?",
+      "options": [
+        {
+          "text": "The check is stricter about spaces",
+          "correct": false,
+          "why": "Sometimes. But a report from a sanitizer is the more serious reason."
+        },
+        {
+          "text": "The sanitizer saw a hidden mistake",
+          "correct": true,
+          "why": "Right. The answer was right by luck."
+        },
+        {
+          "text": "The sanitizer changes the answer of your program",
+          "correct": false,
+          "why": "It watches, and leaves the answers alone."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Sanitizers",
+      "q": "Both sanitizers are silent. What do you know?",
+      "options": [
+        {
+          "text": "The program is correct",
+          "correct": false,
+          "why": "A wrong formula breaks no rule of C."
+        },
+        {
+          "text": "Every variable was given a value before it was used",
+          "correct": false,
+          "why": "These two do not check that."
+        },
+        {
+          "text": "They saw no mistake in the code that ran",
+          "correct": true,
+          "why": "Right. Code that did not run was not checked."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Valgrind",
+      "q": "\"40 bytes in 1 blocks are definitely lost\". What should you look for?",
+      "options": [
+        {
+          "text": "A bad index into an array of 10 `int`s",
+          "correct": false,
+          "why": "That would be an \"Invalid read\" or \"Invalid write\"."
+        },
+        {
+          "text": "A `malloc` whose block is never freed",
+          "correct": true,
+          "why": "Right. The report gives the line of the `malloc`."
+        },
+        {
+          "text": "A variable that was never set",
+          "correct": false,
+          "why": "That is the message about \"uninitialised value\"."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Valgrind",
+      "q": "Why is valgrind so much slower than a sanitizer?",
+      "options": [
+        {
+          "text": "It runs the whole program on a pretend computer",
+          "correct": true,
+          "why": "Right. Every single instruction passes through it."
+        },
+        {
+          "text": "It has to build the program again each time",
+          "correct": false,
+          "why": "It does not build anything. That is one of its strengths."
+        },
+        {
+          "text": "It runs your program twenty times over",
+          "correct": false,
+          "why": "It runs it once, slowly."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Valgrind",
+      "q": "You have a Mac with an Apple chip, and you think your program leaks. What do you use?",
+      "options": [
+        {
+          "text": "`valgrind --leak-check=full`",
+          "correct": false,
+          "why": "It does not run on those Macs."
+        },
+        {
+          "text": "AddressSanitizer, which finds leaks everywhere",
+          "correct": false,
+          "why": "On a Mac, it does not look for leaks."
+        },
+        {
+          "text": "`leaks --atExit`",
+          "correct": true,
+          "why": "Right. It comes with the Mac's developer tools."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Writing Tests",
+      "q": "What makes a good set of test cases?",
+      "options": [
+        {
+          "text": "As many as you can write",
+          "correct": false,
+          "why": "A hundred cases that all check the same thing are no better than one."
+        },
+        {
+          "text": "Each one can catch a different mistake",
+          "correct": true,
+          "why": "Right. Think of the edges, and of nothing at all."
+        },
+        {
+          "text": "Only the cases that you already know will pass",
+          "correct": false,
+          "why": "A test that cannot fail tells you nothing."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Writing Tests",
+      "q": "What is wrong with `assert(list_add(&l, \"tea\") == 1);` in the middle of a real program?",
+      "options": [
+        {
+          "text": "With `-DNDEBUG`, nothing is added",
+          "correct": true,
+          "why": "Right. The whole `assert` disappears, and the call goes with it."
+        },
+        {
+          "text": "`assert` can only compare whole numbers",
+          "correct": false,
+          "why": "Any condition will do."
+        },
+        {
+          "text": "`assert` would add it twice",
+          "correct": false,
+          "why": "It is worked out only once."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Writing Tests",
+      "q": "Your change breaks an old test. What does that tell you?",
+      "options": [
+        {
+          "text": "The test is old and should be deleted",
+          "correct": false,
+          "why": "It may be doing exactly what it was written for."
+        },
+        {
+          "text": "Nothing, because the new code is what matters",
+          "correct": false,
+          "why": "Somebody may depend on how it worked before."
+        },
+        {
+          "text": "Something that used to work now works differently",
+          "correct": true,
+          "why": "Right. Find out whether you meant that, and then fix the code or the test."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

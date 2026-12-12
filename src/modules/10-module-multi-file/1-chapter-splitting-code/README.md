@@ -1,6 +1,6 @@
 # 10.1 — Splitting Code Into Files
 
-**Status:** 🚧 Not yet written · **Module 10 — Multi-File Projects** · **Exercises:** 3
+**Status:** ✅ Written · **Module 10 — Multi-File Projects** · **Exercises:** 3
 
 ## Outcome
 

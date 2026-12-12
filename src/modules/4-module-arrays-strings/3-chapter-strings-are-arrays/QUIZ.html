@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.3 Quiz — Strings Are Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 3 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-string-h-toolkit/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "How does `printf(\"%s\", word)` know when to stop?",
+      "options": [
+        {
+          "text": "It asks the array how long it is",
+          "correct": false,
+          "why": "An array does not know its own length."
+        },
+        {
+          "text": "It stops when it reaches a `'\\0'`",
+          "correct": true,
+          "why": "Right. That is the only sign it looks for."
+        },
+        {
+          "text": "It stops at the first space",
+          "correct": false,
+          "why": "`scanf` with `%s` stops at a space. `printf` prints spaces like any other character."
+        }
+      ]
+    },
+    {
+      "q": "How many `char` boxes does the string `\"blue\"` take up?",
+      "options": [
+        {
+          "text": "4",
+          "correct": false,
+          "why": "That covers the letters. One more box holds the marker."
+        },
+        {
+          "text": "5",
+          "correct": true,
+          "why": "Right. Four letters and the `'\\0'`."
+        },
+        {
+          "text": "6",
+          "correct": false,
+          "why": "The quote marks are not stored. They only show where the text starts and ends in your code."
+        }
+      ]
+    },
+    {
+      "q": "What is the difference between `'0'` and `'\\0'`?",
+      "options": [
+        {
+          "text": "`'0'` is the digit zero, and `'\\0'` marks the end of a string",
+          "correct": true,
+          "why": "Right. Their codes are 48 and 0."
+        },
+        {
+          "text": "They are two ways to write the same character",
+          "correct": false,
+          "why": "They have different codes. Mixing them up cuts text short or makes it run on."
+        },
+        {
+          "text": "`'0'` is a number, and `'\\0'` is a letter",
+          "correct": false,
+          "why": "Both are characters. One is a digit you can see, and the other is the end marker."
+        }
+      ]
+    },
+    {
+      "q": "You fill `char s[10]` with the letters `o` and `k`, one box at a time, and print it with `%s`. What did you forget?",
+      "options": [
+        {
+          "text": "To fill the other eight boxes with spaces",
+          "correct": false,
+          "why": "The other boxes do not matter, once the end is marked."
+        },
+        {
+          "text": "To tell `printf` that the length is 2",
+          "correct": false,
+          "why": "`printf` finds the end by itself, if the marker is there."
+        },
+        {
+          "text": "To put `'\\0'` in the third box",
+          "correct": true,
+          "why": "Right. C adds the marker only when you use double quotes."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 | **Exercises** | 17 |
 | **Tags** | syntax, compilation, types, io, debugging |
 | **Prerequisites** | Module 0 |
-| **Status** | ✅ Chapters written · 🚧 Project and exam pending |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -31,6 +31,13 @@ Discharges the Module 1 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 1._
+- [Hello, World lesson](https://www.learn-c.org/en/Hello%2C_World%21) (learn-c.org), in 1.1
+- [CS50x, Week 1](https://cs50.harvard.edu/x/) (cs50.harvard.edu), in 1.1, 1.2
+- [preprocessor](https://en.cppreference.com/w/c/preprocessor) (cppreference.com), in 1.2
+- [Variables and Types](https://www.learn-c.org/en/Variables_and_Types) (learn-c.org), in 1.3
+- [arithmetic types](https://en.cppreference.com/w/c/language/arithmetic_types) (cppreference.com), in 1.3
+- [printf](https://en.cppreference.com/w/c/io/fprintf) (cppreference.com), in 1.4
+- [scanf](https://en.cppreference.com/w/c/io/fscanf) (cppreference.com), in 1.4
+- [undefined behavior](https://en.cppreference.com/w/c/language/behavior) (cppreference.com), in 1.5

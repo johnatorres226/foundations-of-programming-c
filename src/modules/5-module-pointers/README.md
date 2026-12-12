@@ -8,7 +8,7 @@
 | **Exercises** | 20 |
 | **Tags** | pointers, memory, indirection |
 | **Prerequisites** | Module 4 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -31,6 +31,13 @@ Discharges the Module 5 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 5._
+- [Pointers lesson](https://www.learn-c.org/en/Pointers) (learn-c.org), in 5.1
+- [CS50x, Week 4](https://cs50.harvard.edu/x/weeks/4/) (cs50.harvard.edu), in 5.1
+- [Function arguments by reference](https://www.learn-c.org/en/Function_arguments_by_reference) (learn-c.org), in 5.2
+- [Pointer Arithmetics](https://www.learn-c.org/en/Pointer_Arithmetics) (learn-c.org), in 5.3
+- [Arrays and Pointers](https://www.learn-c.org/en/Arrays_and_Pointers) (learn-c.org), in 5.4
+- [array](https://en.cppreference.com/w/c/language/array) (cppreference.com), in 5.4
+- [pointer](https://en.cppreference.com/w/c/language/pointer) (cppreference.com), in 5.5
+- [const](https://en.cppreference.com/w/c/language/const) (cppreference.com), in 5.5

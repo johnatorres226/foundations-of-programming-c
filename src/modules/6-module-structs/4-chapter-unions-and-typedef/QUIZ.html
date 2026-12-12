@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.4 Quiz — Unions and typedef · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "A union has an `int` of 4 bytes and a `char` array of 20 bytes. How big is the union?",
+      "options": [
+        {
+          "text": "24 bytes, the two added together",
+          "correct": false,
+          "why": "That is how a struct works. A union's members share one place."
+        },
+        {
+          "text": "20 bytes, the size of the biggest member",
+          "correct": true,
+          "why": "Right. It needs room for whichever one is in use."
+        },
+        {
+          "text": "4 bytes, the size of the first member",
+          "correct": false,
+          "why": "Then the text would not fit. There has to be room for the biggest."
+        }
+      ]
+    },
+    {
+      "q": "You write `u.number = 5;` and then `u.price = 2.5;`. What can you safely read now?",
+      "options": [
+        {
+          "text": "Both members",
+          "correct": false,
+          "why": "Writing the price wrote over the number's bytes."
+        },
+        {
+          "text": "Only `u.number`, because it was written first",
+          "correct": false,
+          "why": "It is gone. The last write is the one that counts."
+        },
+        {
+          "text": "Only `u.price`",
+          "correct": true,
+          "why": "Right. Read only the member you wrote last."
+        }
+      ]
+    },
+    {
+      "q": "What is the tag in a tagged union?",
+      "options": [
+        {
+          "text": "A note saying which member is in use",
+          "correct": true,
+          "why": "Right. It is usually an enum next to the union. C does not keep track, so you do."
+        },
+        {
+          "text": "The name of the union",
+          "correct": false,
+          "why": "The name tells you its type. It does not tell you what is in it right now."
+        },
+        {
+          "text": "A special value that C adds at the end",
+          "correct": false,
+          "why": "C adds nothing. If you want a tag, you have to write one."
+        }
+      ]
+    },
+    {
+      "q": "What does `typedef struct { int x; } Point;` give you?",
+      "options": [
+        {
+          "text": "A variable named `Point`",
+          "correct": false,
+          "why": "No variable is made. `Point p;` would make one."
+        },
+        {
+          "text": "A type named `Point`, so you can leave out the word `struct`",
+          "correct": true,
+          "why": "Right. It is another name for the type."
+        },
+        {
+          "text": "A faster kind of struct",
+          "correct": false,
+          "why": "Nothing about the struct changes. It only has a name."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.3 Homework — The Preprocessor · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 10 · Chapter 3 of 5 · Homework</p>
+    <h1>Homework: The Preprocessor</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises. When a macro puzzles you, write down what it becomes after pasting. You
+    can also ask: <code>cc -E file.c</code> prints the text that the compiler really sees. Look
+    at the end of it.</p>
+  </section>
+
+  <section>
+    <h2 id="fix-the-macros"><code>exercises/01_fix_the_macros.c</code></h2>
+    <p>The macros in this program paste text, and the answers come out wrong. Add the <a
+    href="../CONTENT.html#traps">missing brackets</a>. Do not change <code>main</code>. The
+    output should be <code>20 49 12</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="macro-to-function"><code>exercises/02_macro_to_function.c</code></h2>
+    <p><code>BIGGER</code> has all its brackets, and it still gives the wrong answer.
+    <code>next_score</code> gets called too often. <a
+    href="../CONTENT.html#macro-or-function">Replace the macro</a> with a function named
+    <code>bigger</code>, and use it in <code>main</code>.</p>
+
+    <p>The output should be <code>9</code>, and then <code>2 calls</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="check-macro"><code>exercises/03_check_macro/</code></h2>
+    <p>Write a macro <code>CHECK(condition)</code>. If the condition is false, it prints
+    <code>line N: </code> and then the condition itself, as text. It also adds 1 to
+    <code>failures</code>. If the condition is true, it does nothing.</p>
+
+    <p><code>__LINE__</code> is the <a href="../CONTENT.html#macro-or-function">line number</a>.
+    Inside a macro, <code>#condition</code> turns the argument into text in quotes.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Put an <code>if</code> inside <code>do { ... } while (0)</code>. The loop runs once. It
+      lets you write <code>CHECK(x);</code> anywhere a statement may go.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="quiet-by-default"><code>exercises/04_quiet_by_default/</code></h2>
+    <p>This program adds up the numbers it reads. Make it print <code>read N</code> to
+    <code>stdout</code> for each one, but <strong>only</strong> when <code>VERBOSE</code> is <a
+    href="../CONTENT.html#ifdef">defined</a>. Without it, the output must be the total
+    alone.</p>
+
+    <p>The check builds your program both ways.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/3-chapter-the-preprocessor</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

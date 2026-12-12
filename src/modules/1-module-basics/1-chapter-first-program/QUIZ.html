@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 1 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 1 of 5 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../2-chapter-how-c-becomes-a-program/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -35,7 +40,7 @@
     {
       "q": "What does `#include <stdio.h>` do?",
       "options": [
-        { "text": "It runs the stdio.h program before your program starts",
+        { "text": "It runs the `stdio.h` program first, so that its output is ready and waiting before your own program starts running",
           "correct": false,
           "why": "`stdio.h` is not a program you run — it is a header file, a file of information the compiler reads. Nothing in it executes." },
         { "text": "It tells the compiler about functions like `printf`, defined elsewhere, before it reads the rest of your file",
@@ -52,7 +57,7 @@
         { "text": "It is the one function the operating system looks for and runs first",
           "correct": true,
           "why": "Right. Nothing in your code calls `main` — the operating system does, which is why every C program needs exactly one." },
-        { "text": "It makes the program run faster than other functions would",
+        { "text": "It makes the program run faster, because the compiler only optimizes `main`",
           "correct": false,
           "why": "Speed has nothing to do with it. `main` is not special because it is fast — it is special because it is where the operating system starts." },
         { "text": "It is only required if the program uses `printf`",
@@ -69,7 +74,7 @@
         { "text": "It moves output to a new line and does not appear in the printed text itself",
           "correct": true,
           "why": "Right. `\\n` is an escape sequence — a backslash plus a letter meaning something other than the letter itself. It controls where the next printed text goes." },
-        { "text": "It ends the `printf` statement, the same job as the semicolon",
+        { "text": "It ends the `printf` statement, so the semicolon after it is only there for neatness",
           "correct": false,
           "why": "The semicolon ends the statement. `\\n` is inside the string literal and only affects the printed text — you can have more code after it on the same line." }
       ]
@@ -77,10 +82,10 @@
     {
       "q": "A program is missing the closing `\"` on one of its string literals, part-way through. What happens?",
       "options": [
-        { "text": "The compiler prints the rest of the file as if it were part of that string",
+        { "text": "The compiler stops with an error, because a string must close on the line it starts on",
           "correct": true,
-          "why": "Right, in effect — the compiler keeps scanning for the closing quote, so everything after the missing `\"` is read as string text instead of code, and the error it reports often points somewhere far from the real mistake." },
-        { "text": "The compiler automatically closes the string at the end of the line",
+          "why": "Right. The compiler reads to the end of the line, finds no closing `\"`, and reports `missing terminating '\"' character`. More errors often follow, because the rest of that line was swallowed into the string. Fix the first one and compile again." },
+        { "text": "The compiler closes the string for you at the end of the line, then carries on building as normal",
           "correct": false,
           "why": "C does not do this for you. A string literal that never closes is a compile error, not something the compiler quietly fixes." },
         { "text": "Nothing — missing quotes are optional in C",

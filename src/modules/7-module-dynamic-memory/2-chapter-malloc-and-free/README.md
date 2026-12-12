@@ -1,6 +1,6 @@
 # 7.2 — malloc, calloc, realloc, free
 
-**Status:** 🚧 Not yet written · **Module 7 — Dynamic Memory** · **Exercises:** 5
+**Status:** ✅ Written · **Module 7 — Dynamic Memory** · **Exercises:** 5
 
 ## Outcome
 

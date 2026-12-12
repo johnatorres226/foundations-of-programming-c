@@ -8,7 +8,7 @@
 | **Exercises** | 15 |
 | **Tags** | debugging, sanitizers, valgrind, testing |
 | **Prerequisites** | Module 10 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,12 @@ Discharges the Module 11 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 11._
+- [LLDB tutorial](https://lldb.llvm.org/use/tutorial.html) (lldb.llvm.org), in 11.1
+- [map from GDB commands to LLDB ones](https://lldb.llvm.org/use/map.html) (lldb.llvm.org), in 11.1
+- [AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) (clang.llvm.org), in 11.2
+- [UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html) (clang.llvm.org), in 11.2
+- [Valgrind quick start](https://valgrind.org/docs/manual/quick-start.html) (valgrind.org), in 11.3
+- [supported platforms](https://valgrind.org/info/platforms.html) (valgrind.org), in 11.3
+- [assert](https://en.cppreference.com/w/c/error/assert) (cppreference.com), in 11.4

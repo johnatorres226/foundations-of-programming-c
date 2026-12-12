@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.2 Homework — Arrays and Loops · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 4 · Chapter 2 of 5 · Homework</p>
+    <h1>Homework: Arrays and Loops</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions, all built on one loop. Each gets an array and its size.
+    <code>const</code> means you may look at the array but not change it.</p>
+  </section>
+
+  <section>
+    <h2 id="average-score"><code>exercises/01_average_score.c</code></h2>
+    <p>Write <code>double average_score(const int a[], int size)</code>. Return the average. For
+    <code>{70, 85}</code> it is <code>77.5</code>. If the size is 0, return <code>0</code>.</p>
+
+    <div class="gotcha">
+      <p>Two traps here: whole-number division, and dividing by zero.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="index-of-smallest"><code>exercises/02_index_of_smallest.c</code></h2>
+    <p>Write <code>int index_of_smallest(const int a[], int size)</code>. Return the
+    <strong>index</strong> of the smallest element, not its value. For <code>{5, 2, 8}</code>
+    the answer is <code>1</code>. If two are tied, return the first.</p>
+
+    <p>Use the <a href="../CONTENT.html#patterns">largest pattern</a>, and remember a position
+    instead of a value.</p>
+  </section>
+
+  <section>
+    <h2 id="reverse"><code>exercises/03_reverse.c</code></h2>
+    <p>Write <code>void reverse(int a[], int size)</code>. Turn the array around in place.
+    <code>{1, 2, 3, 4}</code> becomes <code>{4, 3, 2, 1}</code>.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Trade the first with the last, then the second with the second to last. How far does
+      the loop go? If you go all the way, you turn it back again.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="is-sorted"><code>exercises/04_is_sorted.c</code></h2>
+    <p>Write <code>int is_sorted(const int a[], int size)</code>. Return <code>1</code> if no
+    element is smaller than the one before it. Return <code>0</code> if any is.</p>
+
+    <div class="gotcha">
+      <p>You compare <a href="../CONTENT.html#walking">two neighbors</a>: <code>a[i]</code> and
+      <code>a[i + 1]</code>. Where must the loop stop, so that <code>a[i + 1]</code> is still in
+      bounds?</p>
+    </div>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/2-chapter-arrays-and-loops</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

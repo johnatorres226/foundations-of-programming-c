@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 2 · Chapter 3 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Chapter 3 of 4 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../4-chapter-choosing-many-paths/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -80,7 +85,7 @@
         { "text": "An off-by-one error; the condition likely uses `i < 10` instead of `i <= 10`",
           "correct": true,
           "why": "Right. The loop is stopping one iteration short of the intended boundary. Changing `<` to `<=` includes the endpoint the task actually wanted." },
-        { "text": "An infinite loop; the update statement is missing",
+        { "text": "An infinite loop; the update statement is missing, so the loop variable never reaches 10",
           "correct": false,
           "why": "The loop did stop — it just stopped one number early. An infinite loop never stops at all, which is a different symptom entirely." },
         { "text": "Undefined behavior; the loop variable overflowed",
@@ -91,7 +96,7 @@
     {
       "q": "`while (n >= 0) { ... n--; ... }` never stops when `n` is declared as `unsigned int`. Why?",
       "options": [
-        { "text": "`unsigned` types cannot hold the value `0`, so `n` skips over it",
+        { "text": "`unsigned` types cannot hold the value `0`, so `n` skips straight from `1` to a large positive number, and the check never gets the chance to see `n` equal to zero",
           "correct": false,
           "why": "`0` is a perfectly ordinary value for an unsigned type — it is the value just below `0` that unsigned types cannot represent, which is the actual problem here." },
         { "text": "When `n` reaches `0` and is decremented again, it wraps around to a large positive number instead of going negative, so `n >= 0` stays true forever",

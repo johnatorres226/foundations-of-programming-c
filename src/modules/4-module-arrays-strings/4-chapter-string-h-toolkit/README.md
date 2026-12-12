@@ -1,6 +1,6 @@
 # 4.4 — The string.h Toolkit
 
-**Status:** 🚧 Not yet written · **Module 4 — Arrays & Strings** · **Exercises:** 5
+**Status:** ✅ Written · **Module 4 — Arrays & Strings** · **Exercises:** 5
 
 ## Outcome
 

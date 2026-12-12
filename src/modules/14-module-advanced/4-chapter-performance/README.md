@@ -1,6 +1,6 @@
 # 14.4 — Performance
 
-**Status:** 🚧 Not yet written · **Module 14 — Advanced** · **Exercises:** 4
+**Status:** ✅ Written · **Module 14 — Advanced** · **Exercises:** 4
 
 ## Outcome
 

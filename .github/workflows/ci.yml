@@ -25,6 +25,11 @@ jobs:
       - name: Compile and run reference solutions
         run: make check
 
+      # Every link, code sample, stepper and quiz in the lessons. Both OSes
+      # matter: a page must not claim something only one compiler does.
+      - name: Check lesson pages
+        run: make check-content
+
       # Regression-tests the harness itself: both exercise shapes, the
       # per-exercise sanitizer override, and the platform-skip mechanism
       # (this is why both OSes matter here — macOS is the one missing

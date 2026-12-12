@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.3 Quiz — Pointer Arithmetic · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 3 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../4-chapter-pointers-and-arrays/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C3+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`double *d` holds the address 1000, and a `double` is 8 bytes. What is `d + 2`?",
+      "options": [
+        {
+          "text": "1002",
+          "correct": false,
+          "why": "C counts in elements here, not in bytes."
+        },
+        {
+          "text": "1016",
+          "correct": true,
+          "why": "Right. Two steps of 8 bytes each."
+        },
+        {
+          "text": "1008",
+          "correct": false,
+          "why": "That is `d + 1`."
+        }
+      ]
+    },
+    {
+      "q": "What is the difference between `*p + 1` and `*(p + 1)`?",
+      "options": [
+        {
+          "text": "The first adds 1 to the value, and the second reads the next element",
+          "correct": true,
+          "why": "Right. The `( )` decide whether the number or the arrow moves."
+        },
+        {
+          "text": "There is none, since both mean one more than p",
+          "correct": false,
+          "why": "With an array of 10, 50, the first gives 11 and the second gives 50."
+        },
+        {
+          "text": "The first moves the pointer for good, and the second does not",
+          "correct": false,
+          "why": "Neither one changes `p`. Only `p++` or `p = p + 1` does that."
+        }
+      ]
+    },
+    {
+      "q": "`a` is an array of `int`. `x` points to `a[2]`, and `y` points to `a[7]`. What is `y - x`?",
+      "options": [
+        {
+          "text": "20, the number of bytes between them",
+          "correct": false,
+          "why": "C divides by the size of an `int`, so you get steps."
+        },
+        {
+          "text": "5",
+          "correct": true,
+          "why": "Right. It is 5 elements from one to the other."
+        },
+        {
+          "text": "The value in `a[7]` minus the value in `a[2]`",
+          "correct": false,
+          "why": "That needs stars: `*y - *x`. Without them, you are working with places."
+        }
+      ]
+    },
+    {
+      "q": "Which of these is allowed for an array of 4 elements, when `p` points to the first?",
+      "options": [
+        {
+          "text": "Reading `*(p + 4)`",
+          "correct": false,
+          "why": "That is one past the end. You may point there, but there is nothing to read."
+        },
+        {
+          "text": "Working out `p - 1` to have a spot before the start",
+          "correct": false,
+          "why": "A pointer may not go before the first element, even if you never follow it."
+        },
+        {
+          "text": "Comparing a moving pointer with `p + 4`",
+          "correct": true,
+          "why": "Right. One past the end is fine as a place to stop."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

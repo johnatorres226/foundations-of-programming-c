@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.1 Homework — Structs · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 6 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: Structs</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises with structs. The plan for each struct is already in your file.</p>
+  </section>
+
+  <section>
+    <h2 id="rectangle"><code>exercises/01_rectangle.c</code></h2>
+    <p>Write two functions. <code>int area(struct rect r)</code> returns width times height.
+    <code>int is_square(struct rect r)</code> returns <code>1</code> if both sides are the same,
+    and <code>0</code> if not.</p>
+
+    <p>Use the <a href="../CONTENT.html#fields">dot</a> to reach each side.</p>
+  </section>
+
+  <section>
+    <h2 id="moved"><code>exercises/02_moved.c</code></h2>
+    <p>Write <code>struct point moved(struct point p, int dx, int dy)</code>. Return a point
+    that is <code>dx</code> further along and <code>dy</code> further up. The caller's point
+    must not change.</p>
+
+    <p>Do you have to do anything special to protect the caller's point? See <a
+    href="../CONTENT.html#copying">copying</a>.</p>
+  </section>
+
+  <section>
+    <h2 id="cheapest"><code>exercises/03_cheapest.c</code></h2>
+    <p>Write <code>int cheapest(const struct item items[], int count)</code>. Return the index
+    of the item with the lowest price. On a tie, return the first. If there are no items, return
+    <code>-1</code>.</p>
+
+    <p>It is the "smallest" pattern from chapter 4.2, with a <a
+    href="../CONTENT.html#array-of-structs">field</a> in the comparison.</p>
+  </section>
+
+  <section>
+    <h2 id="read-pets"><code>exercises/04_read_pets.c</code></h2>
+    <p>Write a whole program. Read three lines, each with a name and an age. Then print them in
+    <strong>reverse</strong> order, like this: <code>Rex is 9</code>. The input is <code>Rex
+    9</code>, <code>Tib 2</code>, <code>Moe 14</code>.</p>
+
+    <p>Make a <code>struct pet</code>, and an array of three. Names are up to 19 letters, so
+    read them with <code>%19s</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/1-chapter-structs</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

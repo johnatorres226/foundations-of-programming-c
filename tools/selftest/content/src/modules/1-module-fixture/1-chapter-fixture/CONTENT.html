@@ -1,0 +1,42 @@
+<!-- Fixture for tools/selftest.sh. Every mistake on this page is on purpose. -->
+<section class="big-picture"><p>This sentence goes on and on, well past any length a new
+reader could be asked to follow, because the checker has to notice it and complain.</p></section>
+<section class="how">
+<h3>Part</h3>
+<p>See <a href="missing.html">a page that is not there</a>.</p>
+<div class="code" data-file="wrong_output.c">
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) { printf("one\n"); return 0; }</code></pre>
+</div>
+<div class="terminal">
+<pre>$ ./wrong_output
+two</pre>
+</div>
+<div class="code" data-file="broken.c">
+<pre><code>int main(void) { return 0 }</code></pre>
+</div>
+</section>
+<section class="zoom-out">
+<div class="stepper">
+<div class="code" data-file="steps.c">
+<pre><code>#include &lt;stdio.h&gt;
+int main(void) { printf("one\n"); return 0; }</code></pre>
+</div>
+<script type="application/json">{ "steps": [ { "line": 2, "vars": {}, "out": "two\n", "say": "Wrong." } ] }</script>
+</div>
+<div class="stepper">
+<div class="code" data-file="memory.c">
+<pre><code>int main(void) {
+    int n = 1;
+    n++;
+    return n - 2;
+}</code></pre>
+</div>
+<script type="application/json">{ "steps": [ { "line": 3, "vars": { "n": "3" }, "out": "", "say": "Wrong." } ] }</script>
+</div>
+</section>
+<script type="application/json" id="quiz-data">
+{ "questions": [ { "q": "?", "options": [
+  { "text": "no", "correct": false },
+  { "text": "the long one", "correct": true, "why": "Right." } ] } ] }
+</script>

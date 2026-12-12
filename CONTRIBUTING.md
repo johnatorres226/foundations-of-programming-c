@@ -19,8 +19,9 @@ it clearly.
 ## Before you open a PR
 
 ```sh
-make check     # reference solutions compile and pass
-make lint      # formatting
+make check           # reference solutions compile and pass
+make check-content   # lesson pages: links, code samples, steppers, quizzes (needs python3)
+make lint            # formatting
 ```
 
 Then open the chapter's `CONTENT.html` from `file://` **with your wifi off**. If it needs
@@ -50,6 +51,9 @@ the network, it is broken — see the rules below.
 - Analogies are good. Say where the analogy breaks down.
 - A chapter is about **one hour of work total** (~20 min reading). Too big means splitting
   into a continuation chapter, not writing faster.
+- Stay under the chapter's word ceiling in
+  [`CONTENT-PLAN.md`](.claude/project-specs/CONTENT-PLAN.md), with sentences averaging 15 words
+  or fewer. There is no minimum.
 
 The full spec is [`.claude/project-specs/PRD.md`](.claude/project-specs/PRD.md); visual rules are in
 [`.claude/project-specs/DESIGN-GUIDELINES.md`](.claude/project-specs/DESIGN-GUIDELINES.md).

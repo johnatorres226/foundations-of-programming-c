@@ -25,8 +25,15 @@
        subsections one level deeper, and a chapter with real exercises adds a final
        "Homework →" page link. See PRD §3 "The chapter table of contents." -->
   <header class="chapter-head">
-    <p class="crumb">Module 0 · Chapter 0</p>
+    <p class="crumb"><a href="../../index.html">Course map</a> · Module 0 · Chapter 0 of 0</p><!-- chapters: ../../../../index.html -->
     <h1>Chapter Template</h1>
+    <!-- Same bar on CONTENT, HOMEWORK and QUIZ; aria-current marks this page. Leave it out
+         of a chapter with no exercises. -->
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
     <nav class="chapter-toc" aria-label="Chapter contents">
       <p>In this chapter</p>
       <ol>
@@ -77,24 +84,40 @@
     <span class="vocab">address</span> where a value lives — like a house number rather
     than the house.</p>
 
-    <div class="code" data-file="pointer_basics.c">
+    <!-- STEPPER — required wherever values change as the code runs (PRD §5). The learner
+         steps through, watches memory, and predicts. The schema is at the top of
+         assets/stepper.js. `make check-content` compares each step with a real run, except
+         pointer addresses and loop header lines. -->
+    <div class="stepper">
+      <div class="code" data-file="pointer_basics.c">
 <pre><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int age = 30;
-    int *p = &amp;age;   /* p holds the ADDRESS of age */
-
-    printf("value: %d\n", age);
-    printf("value through p: %d\n", *p);
+    int *p = &amp;age;
+    *p = 31;
+    printf("%d\n", age);
     return 0;
 }</code></pre>
-    </div>
-
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror pointer_basics.c -o pointer_basics
-<span class="prompt">$</span> ./pointer_basics
-value: 30
-value through p: 30</pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  { "line": 4, "vars": { "age": { "value": "30", "at": "1000" } }, "out": "",
+    "say": "`age` is a box in memory. It holds 30, and it has an address." },
+  { "line": 5, "vars": { "age": { "value": "30", "at": "1000" },
+                         "p": { "value": "1000", "at": "1008", "to": "age" } }, "out": "",
+    "say": "`&age` means the address of `age`. `p` holds that address, not the 30.",
+    "ask": { "q": "The next line is `*p = 31`. Which box changes?", "options": [
+      { "text": "`age`", "correct": true, "why": "`*p` means go to the address in `p`. That is where `age` lives." },
+      { "text": "`p`", "correct": false, "why": "`p = ...` would change `p`. The `*` sends you to the box it points at." } ] } },
+  { "line": 6, "vars": { "age": { "value": "31", "at": "1000" },
+                         "p": { "value": "1000", "at": "1008", "to": "age" } }, "out": "",
+    "say": "`age` is now 31. `p` did not change." },
+  { "line": 7, "vars": { "age": { "value": "31", "at": "1000" },
+                         "p": { "value": "1000", "at": "1008", "to": "age" } }, "out": "31\n",
+    "say": "Printing `age` shows 31, though no line says `age = 31`." }
+] }
+      </script>
     </div>
 
     <div class="gotcha">
@@ -130,9 +153,16 @@ value through p: 30</pre>
     <h3 id="dereferencing-a-pointer">Dereferencing a pointer</h3>
     <p>The <code>*</code> in <code>*p</code> is called the
     <span class="vocab">dereference operator</span>: "go to the address <code>p</code>
-    holds, and give me the value sitting there." <code>printf</code> above prints two
-    identical numbers — one read directly from <code>age</code>, one read by following
-    <code>p</code> to that same address — because they are the same memory.</p>
+    holds, and use the box you find there."</p>
+
+    <!-- PREDICT — every chapter needs a stepper or at least one of these in How It Works.
+         Ask first, answer inside. A native <details>, no script. -->
+    <details class="predict">
+      <summary><code>int b = *p;</code> runs while <code>p</code> points at <code>age</code>,
+      which holds 31. What is in <code>b</code>?</summary>
+      <p><code>31</code>. C goes to the address in <code>p</code> and copies the value it finds
+      there.</p>
+    </details>
 
     <!-- Mermaid alternative, for flowcharts where hand-drawing SVG is not worth it.
          Prefer TD: left-to-right charts over ~4 nodes shrink to unreadable text in a
@@ -190,7 +220,7 @@ flowchart TD
        page that doesn't exist. -->
   <nav class="chapter-nav">
     <a href="../1-chapter-previous/CONTENT.html">← Previous chapter</a>
-    <a href="QUIZ.html">Take the quiz →</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a><!-- no exercises: link the next chapter -->
   </nav>
 
   <footer class="chapter-foot">
@@ -200,6 +230,7 @@ flowchart TD
 
 </article>
 
+<script src="../../assets/stepper.js"></script><!-- chapters: ../../../../assets/ — drop if no stepper -->
 <script src="../../assets/mermaid.min.js"></script><!-- chapters: ../../../../assets/ -->
 <script>
   mermaid.initialize({

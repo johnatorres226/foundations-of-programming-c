@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 2 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 2 of 5 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../3-chapter-variables-and-types/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -49,7 +54,7 @@
     {
       "q": "`#define CRATE_SIDE 4` is used in a program. What is `CRATE_SIDE` by the time the program is running?",
       "options": [
-        { "text": "A variable holding the number 4, that the program could still change",
+        { "text": "A variable holding the number 4, which the program could still change to another number",
           "correct": false,
           "why": "A macro is not a variable and holds nothing at runtime. There is no memory location named CRATE_SIDE to change — it never survives past the preprocessor." },
         { "text": "Nothing — the preprocessor already replaced every CRATE_SIDE with the literal digit 4",
@@ -69,7 +74,7 @@
         { "text": "The compiler rejects it, since 3 + 4 is not a valid single number",
           "correct": false,
           "why": "The preprocessor does not check whether its substitution makes sense — it only pastes text. The compiler then sees ordinary, valid arithmetic (3 + 4 * 3 + 4) and compiles it without complaint. The bug is a wrong answer, not a build failure." },
-        { "text": "Nothing — SQUARE always computes x times x correctly no matter what",
+        { "text": "Nothing goes wrong — SQUARE multiplies x by itself correctly, no matter what you pass in",
           "correct": false,
           "why": "It happens to work for a single number like SQUARE(7), which is exactly why this bug is easy to miss. It breaks the moment you pass in an expression with its own operator, like 3 + 4." }
       ]
@@ -91,15 +96,15 @@
     {
       "q": "A compiled object file lists `printf` as an undefined (`U`) symbol. What does that mean, and which stage fixes it?",
       "options": [
-        { "text": "The object file has a bug in it that must be recompiled from scratch",
+        { "text": "The object file came out damaged, so it has to be deleted and then compiled again from the original source before any later stage can use it at all",
           "correct": false,
           "why": "An undefined symbol is not a bug — it is completely normal for an object file. Your program only declares that printf exists; it never wrote printf's own machine code, since someone else already did." },
         { "text": "The assembler needs to run again to fill in the missing code",
           "correct": false,
           "why": "The assembler already ran — it produced this exact object file. Its job is only to turn instructions into bytes and note which names are still unresolved. Filling in the missing code is not its job." },
-        { "text": "The object file mentions printf but holds no code for it yet; the linker finds printf's real code in the standard library and joins it in",
+        { "text": "The object file mentions printf but holds no code for it; the linker finds the library that has it and connects your program to it",
           "correct": true,
-          "why": "Right. U means \"undefined\" — a name this file calls but does not define. The linker searches the standard library's own object files for a matching defined (T) symbol and copies its machine code in, turning the U into a T in the finished program." }
+          "why": "Right. U means \"undefined\" — a name this file calls but does not define. The linker checks that the standard library has it and records which library to use. The operating system connects the two when your program runs." }
       ]
     }
   ]

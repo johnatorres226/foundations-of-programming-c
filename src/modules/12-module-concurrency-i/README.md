@@ -8,7 +8,7 @@
 | **Exercises** | 16 |
 | **Tags** | threads, pthreads, races |
 | **Prerequisites** | Module 11 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,11 @@ Discharges the Module 12 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 12._
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/multithreading.html) (beej.us), in 12.1
+- [pthread_create](https://man7.org/linux/man-pages/man3/pthread_create.3.html) (man7.org), in 12.2
+- [pthread_join](https://man7.org/linux/man-pages/man3/pthread_join.3.html) (man7.org), in 12.2
+- [ThreadSanitizer](https://clang.llvm.org/docs/ThreadSanitizer.html) (clang.llvm.org), in 12.3
+- [pthread_mutex_lock](https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html) (man7.org), in 12.4
+- [pthread_cond_wait](https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html) (man7.org), in 12.4

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.2 Homework — malloc, calloc, realloc, free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 7 · Chapter 2 of 4 · Homework</p>
+    <h1>Homework: <code>malloc</code>, <code>calloc</code>, <code>realloc</code>, <code>free</code></h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions and a program. The functions return memory, and the test frees it. In the
+    program, you free it yourself.</p>
+  </section>
+
+  <section>
+    <h2 id="make-range"><code>exercises/01_make_range.c</code></h2>
+    <p>Write <code>int *make_range(int start, int count)</code>. Return a new array of
+    <code>count</code> numbers, beginning at <code>start</code>. <code>make_range(5, 3)</code>
+    gives 5, 6, 7. If <code>count</code> is less than 1, or there is no memory, return
+    <code>NULL</code>.</p>
+
+    <p>Could you do this with an ordinary local array? Think back to chapter 7.1.</p>
+  </section>
+
+  <section>
+    <h2 id="count-digits"><code>exercises/02_count_digits.c</code></h2>
+    <p>Write <code>int *digit_counts(const char *text)</code>. Return a new array of 10 counts.
+    Element 0 says how many times <code>'0'</code> appears, element 1 is for <code>'1'</code>,
+    and so on.</p>
+
+    <p>Every count starts at zero. Which of the <a href="../CONTENT.html#calloc">four
+    functions</a> does that for you?</p>
+  </section>
+
+  <section>
+    <h2 id="copy-array"><code>exercises/03_copy_array.c</code></h2>
+    <p>Write <code>int *copy_array(const int *from, int count)</code>. Return a new array with
+    the same numbers. Changing the copy must not change the original. If <code>count</code> is
+    less than 1, return <code>NULL</code>.</p>
+
+    <div class="gotcha">
+      <p><code>int *copy = from;</code> copies the arrow and not the numbers.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="resize"><code>exercises/04_resize.c</code></h2>
+    <p>Write <code>int resize(int **a, int count)</code>. Change the caller's array so that it
+    has room for <code>count</code> numbers, and return <code>1</code>. If there is no memory,
+    return <code>0</code> and leave the caller's pointer as it was.</p>
+
+    <p>The parameter has two stars, because the <a href="../CONTENT.html#realloc">address may
+    change</a>. Chapter 5.5 covered that.</p>
+  </section>
+
+  <section>
+    <h2 id="read-them-all"><code>exercises/05_read_them_all.c</code></h2>
+    <p>Write a whole program. Read whole numbers until the input ends, however many there are.
+    Then print them in reverse order, one per line.</p>
+
+    <p>Start with a pointer that is <code>NULL</code>, and grow it as you go. Double the room
+    each time you <a href="../CONTENT.html#realloc">run out</a>. Free it at the end. You may use
+    your <code>resize</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/2-chapter-malloc-and-free</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C2-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.1 Quiz — Why Concurrency · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 1 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../2-chapter-creating-threads/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C1+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What do two threads of the same process share?",
+      "options": [
+        {
+          "text": "Their local variables",
+          "correct": false,
+          "why": "Those are on the stack, and each thread has its own."
+        },
+        {
+          "text": "The globals and the heap",
+          "correct": true,
+          "why": "Right. That makes it easy to share data, and easy to get into trouble."
+        },
+        {
+          "text": "Nothing, as with two processes",
+          "correct": false,
+          "why": "Processes have separate memory. Threads live in the same one."
+        }
+      ]
+    },
+    {
+      "q": "Which job gets much faster with four threads?",
+      "options": [
+        {
+          "text": "Making 400 photos smaller",
+          "correct": true,
+          "why": "Right. No photo needs the result of another."
+        },
+        {
+          "text": "Adding up the prices of five items",
+          "correct": false,
+          "why": "It is done before the threads have started."
+        },
+        {
+          "text": "Reading a story aloud",
+          "correct": false,
+          "why": "Each sentence has to wait for the one before it."
+        }
+      ]
+    },
+    {
+      "q": "One thread follows a bad pointer and crashes. What happens to the others?",
+      "options": [
+        {
+          "text": "They go on working",
+          "correct": false,
+          "why": "That would be true of separate processes."
+        },
+        {
+          "text": "They wait for it to come back",
+          "correct": false,
+          "why": "Nothing comes back from a crash."
+        },
+        {
+          "text": "They end too, because the whole process ends",
+          "correct": true,
+          "why": "Right. Threads live and die together."
+        }
+      ]
+    },
+    {
+      "q": "A job takes 10 seconds, and half of it cannot be split. What is the best you can hope for with many threads?",
+      "options": [
+        {
+          "text": "Almost 0 seconds",
+          "correct": false,
+          "why": "The part that cannot be split still has to be done."
+        },
+        {
+          "text": "A bit more than 5 seconds",
+          "correct": true,
+          "why": "Right. However many threads you use, those 5 seconds stay."
+        },
+        {
+          "text": "10 seconds, because threads do not help here",
+          "correct": false,
+          "why": "They help with the other half."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

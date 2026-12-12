@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.3 — The Preprocessor · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 3 of 5</p>
+    <h1>The Preprocessor</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why something edits your code before the compiler</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#ifdef">Turning code on and off with <code>#ifdef</code></a></li>
+            <li><a href="#traps">Macro traps</a></li>
+            <li><a href="#macro-or-function">Macro or function?</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from editing text to joining pieces</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you wrote header files, with guards made of <code>#ifndef</code>,
+    <code>#define</code>, and <code>#endif</code>. Lines that start with <code>#</code> are not
+    read by the compiler itself. This chapter is about the tool that does read them.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why something edits your code before the compiler</h2>
+    <p>Before the compiler sees your file, a helper goes through it. It is called the <span
+    class="vocab">preprocessor</span>. It knows nothing about C. It only cuts and pastes text,
+    and follows the lines that start with <code>#</code>.</p>
+
+    <p>That makes it useful for a few jobs. It also makes it a trap, because it does exactly
+    what you say, and does not understand what you mean. Most of this chapter is about staying
+    out of trouble.</p>
+  </section>
+
+  <section class="core-idea">
+    The preprocessor changes the text of your code before the compiler reads it, and it does not
+    understand C.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="ifdef">Turning code on and off with <code>#ifdef</code></h3>
+    <p><code>#ifdef</code> keeps some lines only if a name has been defined. If not, the
+    compiler never sees them.</p>
+
+    <div class="code" data-file="with_debug.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int total = 0;
+
+    for (int i = 1; i &lt;= 3; i++) {
+        total += i;
+#ifdef DEBUG
+        fprintf(stderr, "i is %d, total is %d\n", i, total);
+#endif
+    }
+    printf("%d\n", total);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror with_debug.c -o with_debug
+<span class="prompt">$</span> ./with_debug
+6</pre>
+    </div>
+
+    <p>Now define the name in the command, with <code>-D</code>:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -DDEBUG with_debug.c -o with_debug
+<span class="prompt">$</span> ./with_debug
+i is 1, total is 1
+i is 2, total is 3
+i is 3, total is 6
+6</pre>
+    </div>
+
+    <p>It is the same file, and it makes two different programs.</p>
+
+    <p>The other common use is code that differs between systems. Compilers define some names by
+    themselves: <code>__APPLE__</code> on a Mac, <code>__linux__</code> on Linux,
+    <code>_WIN32</code> on Windows.</p>
+
+    <div class="gotcha">
+      <p>Use this as little as you can. Each <code>#ifdef</code> doubles the number of programs
+      in your file, and you test only one of them.</p>
+    </div>
+
+    <h3 id="traps">Macro traps</h3>
+    <p>You know <code>#define MAX 100</code>. A macro can also have <strong>parameters</strong>.
+    It looks like a function. It is not one. It pastes text.</p>
+
+    <div class="code" data-file="trap.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+#define DOUBLE(x) x + x
+#define SQUARE(x) x * x
+
+int main(void) {
+    printf("%d\n", DOUBLE(5) * 10);
+    printf("%d\n", SQUARE(2 + 3));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror trap.c -o trap
+<span class="prompt">$</span> ./trap
+55
+11</pre>
+    </div>
+
+    <p>You would expect 100 and 25. Do the pasting yourself to see why:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>You wrote</th><th>After pasting</th><th>Which is</th></tr></thead>
+      <tbody>
+          <tr><td><code>DOUBLE(5) * 10</code></td><td><code>5 + 5 * 10</code></td><td>55</td></tr>
+          <tr><td><code>SQUARE(2 + 3)</code></td><td><code>2 + 3 * 2 + 3</code></td><td>11</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The cure is brackets around each parameter, and around the whole thing: <code>#define
+    SQUARE(x) ((x) * (x))</code>.</p>
+
+    <p>Brackets do not cure everything. <code>SQUARE(next())</code> becomes <code>((next()) *
+    (next()))</code>. The function is called <strong>twice</strong>. If it reads a number from
+    the keyboard, you get two different numbers.</p>
+
+    <details class="predict">
+      <summary>With the fixed <code>SQUARE</code>, what is wrong with
+      <code>SQUARE(i++)</code>?</summary>
+      <p>It becomes <code>((i++) * (i++))</code>. <code>i</code> goes up twice, and changing it
+      twice in one expression is undefined behavior.</p>
+    </details>
+
+    <h3 id="macro-or-function">Macro or function?</h3>
+    <p><strong>Use a function.</strong> It has none of these traps. It checks the types, and it
+    looks at its arguments once. "But a macro is faster" is an old story. Today's compilers
+    paste short functions in by themselves.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Job</th><th>Use</th></tr></thead>
+      <tbody>
+          <tr><td>A short calculation</td><td>a function</td></tr>
+          <tr><td>A fixed number</td><td><code>#define</code>, or <code>enum</code></td></tr>
+          <tr><td>An include guard</td><td><code>#ifndef</code></td></tr>
+          <tr><td>Code for one system only</td><td><code>#ifdef</code></td></tr>
+          <tr><td>Printing the file and line of a mistake</td><td>a macro</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The last row is the real reason to write one. The preprocessor swaps
+    <code>__FILE__</code> and <code>__LINE__</code> for where they stand. In a macro, that is
+    where the macro was <strong>used</strong>. In a function, it would always be the same line.
+    That is how <code>assert</code> can tell you which check failed.</p>
+
+    <details class="predict">
+      <summary>Why is <code>#define MAX(a, b) ((a) &gt; (b) ? (a) : (b))</code> still risky,
+      with all its brackets?</summary>
+      <p>One of the two is worked out twice. <code>MAX(read_number(), 10)</code> may read two
+      numbers from the keyboard.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will fix a macro, replace one with a function, and write one of the few that earns
+    its place.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/3-chapter-the-preprocessor</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from editing text to joining pieces</h2>
+    <p>You know the whole build now, except for its last step. The preprocessor edits the text.
+    The compiler turns the text into machine code. One habit matters most: reach for a function
+    first.</p>
+
+    <p>The last step joins the pieces. When it fails, its messages look like nothing you have
+    seen so far. Next chapter, <strong>Compiling and Linking</strong>, makes them easy to
+    read.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/preprocessor/replace">replacing text macros</a> and <a
+  href="https://en.cppreference.com/w/c/preprocessor/conditional">conditional inclusion</a>
+  pages have the exact rules.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-header-files/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

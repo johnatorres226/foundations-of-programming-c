@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.2 — Creating Threads with pthreads · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 2 of 4</p>
+    <h1>Creating Threads with pthreads</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a thread is a function call that does not wait</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#create-join">Creating and joining</a></li>
+            <li><a href="#data-in">Passing data in</a></li>
+            <li><a href="#data-out">Getting a result out</a></li>
+            <li><a href="#loop-trap">The shared loop variable trap</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from threads that mind their own business to threads that share</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned that threads share the globals and the heap, that each has its
+    own stack, and that they pay off when work can be split. You split a sum into parts. This
+    chapter gives each part to a real thread.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a thread is a function call that does not wait</h2>
+    <p>When you call a function, you wait for it. <code>main</code> stands still until the
+    function returns.</p>
+
+    <p>Starting a thread is like calling a function and <strong>not</strong> waiting. The
+    function goes off and runs, and <code>main</code> goes on with its next line. Now two lines
+    of work are under way. That raises new questions. How does the function get its data? How do
+    you get its answer? And how do you know when it is done?</p>
+
+    <p>This course uses <strong>pthreads</strong>, a library that is already there on a Mac, on
+    Linux, and in WSL.</p>
+  </section>
+
+  <section class="core-idea">
+    Start a thread with <code>pthread_create</code>, and wait for it with
+    <code>pthread_join</code> before you use its result.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="create-join">Creating and joining</h3>
+    <div class="code" data-file="hello_thread.c" data-check="varies">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static void *say_hello(void *arg) {
+    (void) arg;
+    printf("hello from the thread\n");
+    return NULL;
+}
+
+int main(void) {
+    pthread_t thread;
+
+    if (pthread_create(&amp;thread, NULL, say_hello, NULL) != 0) {
+        return 1;
+    }
+    printf("hello from main\n");
+    pthread_join(thread, NULL);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Build it with one more flag, <code>-pthread</code>:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -pthread hello_thread.c -o hello_thread
+<span class="prompt">$</span> ./hello_thread
+hello from main
+hello from the thread</pre>
+    </div>
+
+    <p>Or the other way around! Nobody promised which line comes first. Run it a few times.</p>
+
+    <p><code>pthread_create</code> takes four things:</p>
+
+    <ol>
+      <li>where to put the thread's handle, so you can find it again</li>
+      <li>settings (<code>NULL</code> means the normal ones)</li>
+      <li>the function to run</li>
+      <li>one argument for that function</li>
+    </ol>
+
+    <p>It returns 0 if it worked. The function always has the same shape: it takes a <code>void
+    *</code> and returns a <code>void *</code>.</p>
+
+    <p><code>pthread_join</code> <strong>waits</strong> until that thread is finished. Always
+    join your threads. If <code>main</code> returns first, the whole program ends, and the
+    threads are cut off in the middle of their work.</p>
+
+    <h3 id="data-in">Passing data in</h3>
+    <p>You get one argument, and it is a <code>void *</code>, a pointer to anything. To pass
+    several things, put them in a struct, and pass its address:</p>
+
+    <div class="code" data-file="one_worker.c">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+struct job {
+    const int *numbers;
+    int count;
+    long sum;
+};
+
+static void *add_up(void *arg) {
+    struct job *job = arg;
+
+    job-&gt;sum = 0;
+    for (int i = 0; i &lt; job-&gt;count; i++) {
+        job-&gt;sum += job-&gt;numbers[i];
+    }
+    return NULL;
+}
+
+int main(void) {
+    int numbers[] = {10, 20, 30};
+    struct job job = {numbers, 3, 0};
+    pthread_t thread;
+
+    if (pthread_create(&amp;thread, NULL, add_up, &amp;job) != 0) {
+        return 1;
+    }
+    pthread_join(thread, NULL);
+    printf("%ld\n", job.sum);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror one_worker.c -o one_worker
+<span class="prompt">$</span> ./one_worker
+60</pre>
+    </div>
+
+    <p>The first line of <code>add_up</code> turns the <code>void *</code> back into what it
+    really is. The compiler cannot check that. If you pass the address of something else, you
+    get nonsense.</p>
+
+    <h3 id="data-out">Getting a result out</h3>
+    <p>Look again: the thread put its answer <strong>into the struct</strong>. <code>main</code>
+    reads it from there. That is the simplest way, and you should use it.</p>
+
+    <p>But notice <strong>when</strong> <code>main</code> reads it: after the join. Before that,
+    the sum may be half done.</p>
+
+    <div class="gotcha">
+      <p>Never return the address of a local variable from a thread. Its stack is gone when it
+      ends, as with any function (chapter 8.3). The struct in <code>main</code> is safe, because
+      <code>main</code> is still there.</p>
+    </div>
+
+    <details class="predict">
+      <summary>What might this program print if you move the <code>printf</code> up, above
+      <code>pthread_join</code>?</summary>
+      <p>Perhaps 0, or 10, or 30, or 60. It depends on how far the thread has got. It could even
+      look right every time you try it.</p>
+    </details>
+
+    <h3 id="loop-trap">The shared loop variable trap</h3>
+    <p>Here is how to start four workers <strong>wrongly</strong>. Nearly everyone writes this
+    once:</p>
+
+    <div class="code" data-file="wrong.c">
+<pre><code>pthread_t threads[4];
+
+for (int i = 0; i &lt; 4; i++) {
+    pthread_create(&amp;threads[i], NULL, work, &amp;i);
+}</code></pre>
+    </div>
+
+    <p>Each thread gets the address of <code>i</code>. There is only <strong>one</strong>
+    <code>i</code>, and the loop keeps changing it. By the time thread 0 looks, <code>i</code>
+    may be 1, or 3. Two threads may do the same part, and another part is never done.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 146" role="img" aria-label="i holds 3 at address 4000; thread 0 holds arg; thread 1 holds arg; thread 2 holds arg; thread 3 holds arg; an arrow goes from thread 0 to i; an arrow goes from thread 1 to i; an arrow goes from thread 2 to i; an arrow goes from thread 3 to i." style="max-width:100%;height:auto;max-height:146px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <defs><marker id="fa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">i</text><text x="68" y="58" font-size="17">3</text><text x="68" y="92" font-size="13">4000</text>
+        <rect x="180" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="236" y="20">thread 0</text><text x="236" y="58" font-size="17">arg</text>
+        <rect x="292" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="348" y="20">thread 1</text><text x="348" y="58" font-size="17">arg</text>
+        <rect x="404" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="460" y="20">thread 2</text><text x="460" y="58" font-size="17">arg</text>
+        <rect x="516" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="572" y="20">thread 3</text><text x="572" y="58" font-size="17">arg</text>
+        <path d="M236 100C236 144 68 144 68 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+        <path d="M348 100C348 150 86 150 86 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+        <path d="M460 100C460 150 104 150 104 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+        <path d="M572 100C572 150 122 150 122 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+      </svg>
+      <figcaption>Figure 1 — Four threads, and one variable. By the time they look, it has changed.</figcaption>
+    </figure>
+
+    <p>The cure is to give each thread <strong>something of its own</strong>:</p>
+
+    <div class="code" data-file="right.c">
+<pre><code>pthread_t threads[4];
+struct job jobs[4];
+
+for (int i = 0; i &lt; 4; i++) {
+    jobs[i].me = i;
+    pthread_create(&amp;threads[i], NULL, work, &amp;jobs[i]);
+}
+for (int i = 0; i &lt; 4; i++) {
+    pthread_join(threads[i], NULL);
+}</code></pre>
+    </div>
+
+    <p>Each has its own struct, with its own copy of the number. And note the
+    <strong>two</strong> loops. Start all of them first, and then wait for all of them.</p>
+
+    <details class="predict">
+      <summary>What happens if you put <code>pthread_join</code> inside the first loop, right
+      after <code>pthread_create</code>?</summary>
+      <p>It works, and it is no faster. Each thread has to finish before the next one starts.
+      Only one is ever running.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Start one thread, then several, and then use them to split a real job. Give each thread a
+    struct of its own.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/2-chapter-creating-threads</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from threads that mind their own business to threads that share</h2>
+    <p>You can start threads, hand each one its work, and collect the answers. So far, no thread
+    touched anything that belonged to another. That is the safest way to work, and you should
+    use it whenever you can.</p>
+
+    <p>Sometimes it cannot be done. Two threads have to change the <strong>same</strong> thing.
+    Next chapter, <strong>Race Conditions</strong>, shows what happens then, and it is not
+    pretty.</p>
+  </section>
+
+  <p>Go deeper: the Linux manual pages for <a
+  href="https://man7.org/linux/man-pages/man3/pthread_create.3.html">pthread_create</a> and <a
+  href="https://man7.org/linux/man-pages/man3/pthread_join.3.html">pthread_join</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-why-concurrency/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

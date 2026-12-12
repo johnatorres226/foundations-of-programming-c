@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.1 Homework — Using a Debugger Properly · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 11 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: Using a Debugger Properly</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four programs with a bug in each. Build it by hand with <code>-g</code>, and open it in
+    <code>lldb</code> or <code>gdb</code>. Find the bug there before you change anything. They
+    say <code>FAIL</code> until they are fixed.</p>
+  </section>
+
+  <section>
+    <h2 id="coldest-day"><code>exercises/01_coldest_day.c</code></h2>
+    <p>The program prints 0, and no day was that cold. Set a breakpoint on the <code>if</code>,
+    and <a href="../CONTENT.html#breakpoints">step</a> around the loop once. <a
+    href="../CONTENT.html#looking">Print</a> <code>coldest</code> and <code>days[i]</code>. When
+    does the <code>if</code> come true?</p>
+
+    <p>The output should be <code>Coldest: 3</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="back-again"><code>exercises/02_back_again.c</code></h2>
+    <p>This loop swaps letters to turn a word around, and the word comes out as it went in. Stop
+    on the swap, and print <code>word</code> after <strong>every</strong> trip. What does it
+    look like halfway?</p>
+
+    <p>The output should be <code>olleh</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="who-took-it"><code>exercises/03_who_took_it.c</code></h2>
+    <p>The balance is 100 at the start. Nobody spends anything, and at the end it is less. One
+    of the functions changes it, and it has no business doing so.</p>
+
+    <p>Do not read all the functions. Set a <a href="../CONTENT.html#watchpoints">watchpoint</a>
+    on <code>balance</code>, and let the program tell you.</p>
+
+    <div class="gotcha">
+      <p>Set the watchpoint after the program has stopped in <code>main</code>, and not before
+      <code>run</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="crash-in-strlen"><code>exercises/04_crash_in_strlen.c</code></h2>
+    <p>This program crashes in <code>strlen</code>. Run it in the debugger, and type
+    <code>bt</code> when it stops. <a href="../CONTENT.html#backtrace">Walk down</a> to your own
+    functions. Where does the <code>NULL</code> come from?</p>
+
+    <p><code>name_of</code> returns <code>NULL</code> for an id it does not know. That is fine.
+    <code>print_row</code> should check, and print <code>unknown</code> then.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/1-chapter-using-a-debugger</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

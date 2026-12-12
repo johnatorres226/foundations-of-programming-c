@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.4 Homework — The string.h Toolkit · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 4 · Chapter 4 of 5 · Homework</p>
+    <h1>Homework: The <code>string.h</code> Toolkit</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Five functions about text. Add <code>#include &lt;string.h&gt;</code> when you use the
+    toolkit. For each copy, ask first: is there room?</p>
+  </section>
+
+  <section>
+    <h2 id="same-word"><code>exercises/01_same_word.c</code></h2>
+    <p>Write <code>int same_word(const char a[], const char b[])</code>. Return <code>1</code>
+    if they are the same text and <code>0</code> if not.</p>
+
+    <p>Which value does <a href="../CONTENT.html#strcmp"><code>strcmp</code></a> give for
+    "equal"?</p>
+  </section>
+
+  <section>
+    <h2 id="first-in-order"><code>exercises/02_first_in_order.c</code></h2>
+    <p>Write <code>int first_in_order(const char words[][10], int count)</code>.
+    <code>words</code> is a list of words, each up to 9 letters. <code>words[i]</code> is word
+    number <code>i</code>. Return the index of the one that comes first in order.</p>
+
+    <p>It is last chapter's "smallest" pattern, with <a
+    href="../CONTENT.html#strcmp"><code>strcmp</code></a> in place of <code>&lt;</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="copy-if-fits"><code>exercises/03_copy_if_fits.c</code></h2>
+    <p>Write <code>int copy_if_fits(char to[], int room, const char from[])</code>.
+    <code>room</code> is how many boxes <code>to</code> has. If the text and its marker fit,
+    copy it and return <code>1</code>. If not, leave <code>to</code> alone and return
+    <code>0</code>.</p>
+
+    <div class="gotcha">
+      <p>Text of <a href="../CONTENT.html#strcpy">5 letters needs 6 boxes</a>.
+      <code>strlen</code> gives an unsigned number, so put <code>(int)</code> in front of it
+      before you compare it with <code>room</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="copy-cut"><code>exercises/04_copy_cut.c</code></h2>
+    <p>Write <code>void copy_cut(char to[], int room, const char from[])</code>. Copy as much as
+    fits, and cut off the rest. The result must always end with a marker. Into 4 boxes,
+    <code>"elephant"</code> becomes <code>"ele"</code>.</p>
+
+    <p><a href="../CONTENT.html#strncpy"><code>strncpy</code></a> needs your help with the last
+    box.</p>
+  </section>
+
+  <section>
+    <h2 id="ends-with"><code>exercises/05_ends_with.c</code></h2>
+    <p>Write <code>int ends_with(const char s[], const char ending[])</code>.
+    <code>ends_with("hello.c", ".c")</code> gives <code>1</code>.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Work out both <a href="../CONTENT.html#strlen">lengths</a>. The ending has to start at
+      position <code>length of s - length of ending</code>. If that is negative, the answer is
+      no. Then compare letter by letter.</p>
+    </details>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/4-chapter-string-h-toolkit</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

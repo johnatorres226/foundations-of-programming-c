@@ -92,8 +92,10 @@ Every `CONTENT.html`:
 <link rel="stylesheet" href="../../../../assets/style.css">
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 5 · Chapter 2</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 2 of 4</p>
     <h1>Pointer Arithmetic</h1>
+    <ol class="journey">…</ol>              <!-- chapters with exercises -->
+    <nav class="chapter-toc">…</nav>
   </header>
 
   <section class="recap">…</section>        <!-- 1 -->
@@ -116,7 +118,7 @@ diagrams may exceed it.
 
 ## 4. Component kit
 
-Twelve blocks. Everything in a chapter or its homework is built from these — do not invent
+Everything in a chapter or its homework is built from these blocks — do not invent
 new ones without adding them here first.
 
 | Class | Use |
@@ -125,14 +127,18 @@ new ones without adding them here first.
 | `.homework-intro` | Same box as `.recap`, different label (`::before` stamps "Now practice it"). `exercises/HOMEWORK.html`'s opening section only — never `.recap` there, since homework isn't positioning the learner against the rest of the course. See `PRD.md` §9. |
 | `.big-picture` | Accent left-border callout. The advance organizer. Its `<h2>` names what the chapter connects to, not the bare label — see `PRD.md` §3. |
 | `.core-idea` | Boxed, accent background, larger type. **One sentence.** |
-| `.chapter-toc` | A real nested table of contents — not a link list — inside `.chapter-head`, right after `<h1>`. Every chapter has one. See `PRD.md` §3. |
+| `.chapter-toc` | A real nested table of contents — not a link list — inside `.chapter-head`, right after `<h1>`. Every chapter has one. At 1200px and wider it sits in the left margin and stays put, and the text stays centered. See `PRD.md` §3. |
+| `.journey` | The Read / Practice / Quiz bar under `<h1>` on all three pages. `aria-current="page"` marks the current one. |
 | `.code` | Code sample. Requires a `data-file` attribute showing the filename. |
 | `.terminal` | Command + output. Visually distinct from `.code` — dark ground, `$` prompt. |
+| `.stepper` | A `.code` sample plus a JSON list of steps. `assets/stepper.js` adds the memory boxes, output, and questions. The schema is at the top of that file. Without JavaScript the plain sample still shows. |
+| `.predict` | A native `<details>`. The `<summary>` is the question and the rest is the answer. |
 | `.try-it` | Accent box linking to `exercises/*.c`. |
 | `.gotcha` | Warning colors. Undefined behavior and common beginner traps. |
 | `.vocab` | Inline chip defining a term on first use. |
 | `.zoom-out` | Closing recap, mirrors `.big-picture` styling. Its `<h2>` names what the chapter zooms out **to** — see `PRD.md` §3. |
-| `.chapter-nav` | Prev / next links. |
+| `.chapter-nav` | Links to the step before and the step after. |
+| `.course-map` | The chapter lists in the root `index.html`. Nowhere else. |
 
 ### Required footer
 

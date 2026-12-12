@@ -8,7 +8,7 @@
 | **Exercises** | 21 |
 | **Tags** | arrays, strings, bounds |
 | **Prerequisites** | Module 3 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -31,6 +31,15 @@ Discharges the Module 4 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 4._
+- [Arrays lesson](https://www.learn-c.org/en/Arrays) (learn-c.org), in 4.1, 4.2
+- [array](https://en.cppreference.com/w/c/language/array) (cppreference.com), in 4.1
+- [CS50x, Week 2](https://cs50.harvard.edu/x/weeks/2/) (cs50.harvard.edu), in 4.2, 4.4
+- [Strings lesson](https://www.learn-c.org/en/Strings) (learn-c.org), in 4.3
+- [null-terminated strings](https://en.cppreference.com/w/c/string/byte) (cppreference.com), in 4.3
+- [strlen](https://en.cppreference.com/w/c/string/byte/strlen) (cppreference.com), in 4.4
+- [strcmp](https://en.cppreference.com/w/c/string/byte/strcmp) (cppreference.com), in 4.4
+- [strcpy](https://en.cppreference.com/w/c/string/byte/strcpy) (cppreference.com), in 4.4
+- [strncpy](https://en.cppreference.com/w/c/string/byte/strncpy) (cppreference.com), in 4.4
+- [Multidimensional Arrays lesson](https://www.learn-c.org/en/Multidimensional_Arrays) (learn-c.org), in 4.5

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 3 Project — Guess the Number · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Project</p>
+    <h1>Project: Guess the Number</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a small game out of functions. The program thinks of a number. The player types
+    guesses until they get it, and the program says "too low" or "too high". You have everything
+    you need: input, loops, choices, and functions.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p>Here is one full game. The player typed the numbers.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./guess
+Guess my number, 1 to 100.
+50
+Too low.
+80
+Too high.
+64
+You got it in 3 tries!</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The plan</h2>
+    <p>Build it in four small steps. Run the check after each one.</p>
+
+    <ol>
+      <li><strong><code>compare_guess</code></strong> says how a guess compares with the secret
+      number.</li>
+      <li><strong><code>is_valid_guess</code></strong> says whether a guess is from 1 to
+      100.</li>
+      <li><strong><code>guesses_needed</code></strong> plays the game perfectly. It always
+      guesses the middle, so it shows the best score anyone can count on.</li>
+      <li><strong>The game</strong> puts it together.</li>
+    </ol>
+
+    <p>Keep each function short. If one is doing two jobs, split it.</p>
+  </section>
+
+  <section>
+    <h2>Rules</h2>
+    <ul>
+      <li>No global variables. Pass what a function needs, and return the answer.</li>
+      <li>Put <code>main</code> first in the game file, with prototypes above it.</li>
+      <li>Use at least three functions in the game, besides <code>main</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_compare_guess.c</code></strong> holds two functions. <code>int
+    compare_guess(int guess, int secret)</code> returns <code>-1</code> for too low,
+    <code>1</code> for too high, and <code>0</code> for right. <code>int is_valid_guess(int
+    guess)</code> returns <code>1</code> for 1 to 100.</p>
+
+    <p><strong><code>02_guesses_needed.c</code></strong> holds <code>int guesses_needed(int low,
+    int high, int secret)</code>. Guess the middle of <code>low</code> and <code>high</code>. If
+    that is wrong, half the numbers are ruled out. Count this guess, then solve the smaller
+    half. Which chapter was that?</p>
+
+    <p><strong><code>03_guess_game.c</code></strong> is the whole program. The secret is 64, so
+    that the check can play along. A guess outside 1 to 100 gets <code>Pick a number from 1 to
+    100.</code> and does not count as a try.</p>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Make it yours. Let a second person type the secret number first. Or tell the player how
+    their score compares with <code>guesses_needed</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/3-module-functions/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=3-module-functions/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-recursion/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

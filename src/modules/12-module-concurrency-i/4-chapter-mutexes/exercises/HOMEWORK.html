@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.4 Homework — Mutexes and Condition Variables · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 12 · Chapter 4 of 4 · Homework</p>
+    <h1>Homework: Mutexes and Condition Variables</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Five exercises, all checked by ThreadSanitizer. Before each one, write down which data is
+    shared, and which lock belongs to it.</p>
+  </section>
+
+  <section>
+    <h2 id="safe-counter"><code>exercises/01_safe_counter.c</code></h2>
+    <p>Write four functions for <code>struct counter</code>. <code>counter_init</code> sets it
+    to 0 and sets up the <a href="../CONTENT.html#lock">lock</a>. <code>counter_add</code> adds
+    to it. <code>counter_get</code> returns the value, and needs the lock as well.
+    <code>counter_destroy</code> destroys the lock.</p>
+
+    <div class="gotcha">
+      <p>In <code>counter_get</code>, copy the value, unlock, and then return the copy.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="take-money"><code>exercises/02_take_money.c</code></h2>
+    <p>Write <code>int take(struct account *a, int amount)</code>. If there is enough money,
+    take it and return <code>1</code>. If not, change nothing and return <code>0</code>. Many
+    threads call it at the same time, and the balance must never go below 0.</p>
+
+    <p>The check and the change <a href="../CONTENT.html#what">belong together</a>. Do not
+    forget to unlock when you return early.</p>
+  </section>
+
+  <section>
+    <h2 id="forgot-to-unlock"><code>exercises/03_forgot_to_unlock/</code></h2>
+    <p>This program hangs. Press Ctrl+C to stop it. One function leaves without giving the lock
+    back, and the next one waits for it forever.</p>
+
+    <p>Go through every <a href="../CONTENT.html#what">way out</a> of each function. The output
+    should be <code>5 of 10 sold</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="gate"><code>exercises/04_gate.c</code></h2>
+    <p>Write <code>gate_wait</code> and <code>gate_open</code> for <code>struct gate</code>.
+    Threads that call <code>gate_wait</code> <a href="../CONTENT.html#waiting">sleep</a> until
+    the gate is open. If it is open already, they walk through. <code>gate_open</code> opens it
+    for <strong>all</strong> of them, for good.</p>
+
+    <p>Which of the two <a href="../CONTENT.html#waking">waking calls</a> do you need?</p>
+  </section>
+
+  <section>
+    <h2 id="queue"><code>exercises/05_queue.c</code></h2>
+    <p>Write <code>queue_put</code> and <code>queue_take</code> for <code>struct queue</code>.
+    If the queue is full, <code>queue_put</code> waits for room. If it is empty,
+    <code>queue_take</code> waits for an item. Items come out in the order they went in.</p>
+
+    <p>There are two <a href="../CONTENT.html#waiting">condition variables</a>, one for each
+    kind of waiting. <code>first</code> is where the oldest item is. The next free place is
+    <code>(first + count) % ROOM</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/4-chapter-mutexes</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

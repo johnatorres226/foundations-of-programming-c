@@ -9,17 +9,22 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 4 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 4 of 5 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
     <a href="../5-chapter-when-things-break/CONTENT.html">Next chapter →</a>
   </nav>
 
@@ -55,7 +60,7 @@
         { "text": "Undefined behavior — `%d` and a `double` argument do not match, and the result can be anything",
           "correct": true,
           "why": "Right. An `int` and a `double` are different sizes in memory (chapter 1.3's `sizeof`), so `%d` reads the wrong bytes the wrong way. `-Wall`'s `-Wformat` check would catch this at compile time if the format string is a literal — but nothing stops it at runtime." },
-        { "text": "The compiler always refuses to build this, no matter what warnings are on",
+        { "text": "The compiler always refuses to build this, no matter which warning flags you turn on or leave off",
           "correct": false,
           "why": "The mismatch check (`-Wformat`) is part of `-Wall`, not something C always does. Without those flags on, this compiles and misbehaves silently." }
       ]
@@ -77,7 +82,7 @@
     {
       "q": "Why does `scanf(\"%d\", &age)` need the `&` in front of `age`, when `printf(\"%d\", age)` does not?",
       "options": [
-        { "text": "`&` is required by tradition, but it does not actually change what the code does",
+        { "text": "`&` is there by tradition: very old C compilers needed it, and modern ones accept it but ignore it, so nothing changes if you drop it",
           "correct": false,
           "why": "It changes everything. Leaving `&` off passes `age`'s value instead of its address — `scanf` needs the address to know *where* to write the number it reads." },
         { "text": "`scanf` changes the variable, so it needs to know where in memory that variable lives, not only its current value",

@@ -1,10 +1,10 @@
 # 7.4 — Leaks and Use-After-Free
 
-**Status:** 🚧 Not yet written · **Module 7 — Dynamic Memory** · **Exercises:** 4
+**Status:** ✅ Written · **Module 7 — Dynamic Memory** · **Exercises:** 4
 
 ## Outcome
 
-On finishing this chapter, the learner can: **Reproduce a leak and a use-after-free, then find both with AddressSanitizer**
+On finishing this chapter, the learner can: **Reproduce a leak and a use-after-free, then find both with AddressSanitizer (or `leaks` on a Mac)**
 
 Declared in [SYLLABUS.md](../../../../SYLLABUS.md). The Recap section of the *next* chapter
 is written against this outcome — not against this chapter's prose.

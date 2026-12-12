@@ -1,6 +1,6 @@
 # 12.3 — Race Conditions
 
-**Status:** 🚧 Not yet written · **Module 12 — Concurrency I** · **Exercises:** 4
+**Status:** ✅ Written · **Module 12 — Concurrency I** · **Exercises:** 4
 
 ## Outcome
 

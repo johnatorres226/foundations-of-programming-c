@@ -8,7 +8,7 @@
 | **Exercises** | 15 |
 | **Tags** | types, data-modeling |
 | **Prerequisites** | Module 5 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,11 @@ Discharges the Module 6 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 6._
+- [Structures lesson](https://www.learn-c.org/en/Structures) (learn-c.org), in 6.1
+- [Beej's Guide to C](https://beej.us/guide/bgc/html/split/structs.html) (beej.us), in 6.1, 6.2
+- [enumerations](https://en.cppreference.com/w/c/language/enum) (cppreference.com), in 6.3
+- [Unions lesson](https://www.learn-c.org/en/Unions) (learn-c.org), in 6.4
+- [unions](https://en.cppreference.com/w/c/language/union) (cppreference.com), in 6.4
+- [typedef](https://en.cppreference.com/w/c/language/typedef) (cppreference.com), in 6.4

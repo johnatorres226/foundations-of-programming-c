@@ -1,6 +1,6 @@
 # 9.2 — Reading and Writing Text Files
 
-**Status:** 🚧 Not yet written · **Module 9 — Files & I/O** · **Exercises:** 5
+**Status:** ✅ Written · **Module 9 — Files & I/O** · **Exercises:** 5
 
 ## Outcome
 

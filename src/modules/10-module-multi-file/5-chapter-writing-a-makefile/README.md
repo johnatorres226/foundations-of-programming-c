@@ -1,6 +1,6 @@
 # 10.5 — Writing a Makefile
 
-**Status:** 🚧 Not yet written · **Module 10 — Multi-File Projects** · **Exercises:** 3
+**Status:** ✅ Written · **Module 10 — Multi-File Projects** · **Exercises:** 3
 
 ## Outcome
 

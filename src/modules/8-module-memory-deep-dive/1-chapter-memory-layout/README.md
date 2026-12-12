@@ -1,6 +1,6 @@
 # 8.1 — How Memory Is Laid Out
 
-**Status:** 🚧 Not yet written · **Module 8 — Memory Deep Dive** · **Exercises:** 3
+**Status:** ✅ Written · **Module 8 — Memory Deep Dive** · **Exercises:** 3
 
 ## Outcome
 

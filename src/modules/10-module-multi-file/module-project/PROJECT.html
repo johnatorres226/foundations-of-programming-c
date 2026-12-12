@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10 Project — A Library Others Can Use · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Project</p>
+    <h1>Project: A Library Others Can Use</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a small library of text functions, with a header, a <code>.c</code> file, a program
+    that uses it, and a makefile. Someone who has never seen your code should be able to use it
+    by reading the header alone.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p><code>textkit</code> cleans up text. A library is code that other programs use. It has no
+    <code>main</code> of its own.</p>
+
+    <div class="code" data-file="the files">
+<pre><code>Makefile      builds the program
+textkit.h     the menu: what the library can do
+textkit.c     the work
+main.c        a program that uses it</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The header comes first</h2>
+    <p>In this project, you write the header before the code. Decide what each function
+    promises, and write that down in a comment above its prototype. Then make it true.</p>
+
+    <p><code>int tk_trim(char *text)</code> removes spaces, tabs, and new lines from both ends.
+    It returns how many characters it removed.</p>
+
+    <p><code>int tk_words(const char *text)</code> counts the words. A word is a run of
+    characters with no space in it.</p>
+
+    <p><code>int tk_replace(char *text, char from, char to)</code> changes every
+    <code>from</code> into <code>to</code>, and returns how many it changed.</p>
+
+    <p><code>void tk_title(char *text)</code> makes the first letter of each word a capital, and
+    the other letters small.</p>
+
+    <p>Why do they all start with <code>tk_</code>? Any program might have a function called
+    <code>trim</code>. Two functions with one name do not link. The short prefix keeps yours
+    apart.</p>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_textkit</code></strong> is a folder with <code>textkit.h</code> and
+    <code>textkit.c</code>. The header is empty except for its guard. Write the prototypes, with
+    comments, and then the functions.</p>
+
+    <p>All four change or read text in place. You do not need <code>malloc</code>. Any helper is
+    <code>static</code>. From <code>&lt;ctype.h&gt;</code>, use <code>isspace</code>,
+    <code>toupper</code>, and <code>tolower</code>.</p>
+
+    <p><strong><code>02_tidy</code></strong> is the whole project. Copy your
+    <code>textkit.h</code> and <code>textkit.c</code> into it. Write <code>main.c</code>, which
+    reads lines from <code>stdin</code>. For each line, it trims the text, turns <code>_</code>
+    into a space, and makes it a title. Then it prints the line and its number of words. It
+    skips empty lines. Lines have at most 199 characters.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./tidy &lt; notes.txt
+The Old Man And The Sea (6)
+A Short History (3)</pre>
+    </div>
+
+    <p>Then write the <code>Makefile</code>. It needs a target <code>tidy</code>, which comes
+    first, a pattern rule, and <code>clean</code>.</p>
+  </section>
+
+  <section>
+    <h2>Check it like a stranger</h2>
+    <p>Read your header as if you had never seen the code. Can you tell what
+    <code>tk_trim</code> returns? What happens with an empty string? If you have to open
+    <code>textkit.c</code> to find out, the header is not finished.</p>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Add a function, <code>tk_is_number</code>. Which files did you have to change?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/10-module-multi-file/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=10-module-multi-file/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../5-chapter-writing-a-makefile/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

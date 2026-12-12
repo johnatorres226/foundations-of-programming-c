@@ -1,6 +1,6 @@
 # 12.4 — Mutexes and Condition Variables
 
-**Status:** 🚧 Not yet written · **Module 12 — Concurrency I** · **Exercises:** 5
+**Status:** ✅ Written · **Module 12 — Concurrency I** · **Exercises:** 5
 
 ## Outcome
 

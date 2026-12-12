@@ -8,7 +8,7 @@
 | **Exercises** | 15 |
 | **Tags** | memory-layout, alignment, undefined-behavior |
 | **Prerequisites** | Module 7 |
-| **Status** | 🚧 Not yet written |
+| **Status** | ✅ Written |
 
 ## Chapters
 
@@ -30,6 +30,9 @@ Discharges the Module 8 outcomes declared in [SYLLABUS.md](../../../SYLLABUS.md)
 
 ## References
 
-<!-- Populate when this module is written. Cite-only, never mirror. See .claude/project-specs/PRD.md §7. -->
+Linked, never copied. See `.claude/project-specs/PRD.md` §7.
 
-- _TODO: add per-chapter references at the tier appropriate for Module 8._
+- [storage duration](https://en.cppreference.com/w/c/language/storage_duration) (cppreference.com), in 8.1
+- [object and alignment](https://en.cppreference.com/w/c/language/object) (cppreference.com), in 8.2
+- [lifetime](https://en.cppreference.com/w/c/language/lifetime) (cppreference.com), in 8.3
+- [undefined behavior](https://en.cppreference.com/w/c/language/behavior) (cppreference.com), in 8.4

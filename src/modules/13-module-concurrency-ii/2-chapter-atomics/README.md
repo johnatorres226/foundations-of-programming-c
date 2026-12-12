@@ -1,6 +1,6 @@
 # 13.2 — Atomics
 
-**Status:** 🚧 Not yet written · **Module 13 — Concurrency II** · **Exercises:** 4
+**Status:** ✅ Written · **Module 13 — Concurrency II** · **Exercises:** 4
 
 ## Outcome
 

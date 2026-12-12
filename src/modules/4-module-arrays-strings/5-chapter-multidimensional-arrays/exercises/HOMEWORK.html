@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.5 Homework — Multi-dimensional Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 4 · Chapter 5 of 5 · Homework</p>
+    <h1>Homework: Multi-dimensional Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions on grids. The number of columns is in the brackets, and you get the number
+    of rows as a separate value.</p>
+  </section>
+
+  <section>
+    <h2 id="grid-total"><code>exercises/01_grid_total.c</code></h2>
+    <p>Write <code>int grid_total(int grid[][4], int rows)</code>. Add up every value in the
+    grid.</p>
+
+    <p>This is the plain <a href="../CONTENT.html#nested">nested loop</a>. Use <code>r</code>
+    and <code>c</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="best-row"><code>exercises/02_best_row.c</code></h2>
+    <p>Write <code>int best_row(int grid[][3], int rows)</code>. Each row is one player's
+    scores. Return the index of the row with the highest sum. On a tie, return the first.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Write a helper that adds up one row. Then it is the "largest" pattern from chapter
+      4.2.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="flip"><code>exercises/03_flip.c</code></h2>
+    <p>Write <code>void flip(int grid[3][3])</code>. Rows become columns. The value at row 0,
+    column 2 moves to row 2, column 0.</p>
+
+    <div class="gotcha">
+      <p>If you swap every pair, each one is swapped twice, and the grid ends up the same. Which
+      squares should your inner loop visit?</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="times-table"><code>exercises/04_times_table.c</code></h2>
+    <p>Write a whole program that prints this:</p>
+
+    <div class="terminal">
+<pre>   1   2   3   4
+   2   4   6   8
+   3   6   9  12
+   4   8  12  16</pre>
+    </div>
+
+    <p>Fill a <code>[4][4]</code> array first. Then print it with a second pair of <a
+    href="../CONTENT.html#nested">loops</a>. Each number takes 4 spaces, so use
+    <code>%4d</code>. Indexes start at 0, and the table starts at 1.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/5-chapter-multidimensional-arrays</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C5-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

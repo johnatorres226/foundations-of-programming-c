@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.1 — Using a Debugger Properly · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 1 of 4</p>
+    <h1>Using a Debugger Properly</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why looking beats guessing</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#breakpoints">Breakpoints and stepping</a></li>
+            <li><a href="#looking">Looking at memory</a></li>
+            <li><a href="#watchpoints">Watchpoints: who changed this?</a></li>
+            <li><a href="#backtrace">The call stack: <code>backtrace</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from looking by hand to a watchman</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 10 ended with makefiles, which rebuild only what changed. You can now put together
+    programs of any size. This module is about what to do when one of them does not do what you
+    want.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why looking beats guessing</h2>
+    <p>When a program is wrong, most people stare at the code and guess. Then they add a
+    <code>printf</code>, build, run, and guess again. Each try answers one question, and you
+    have to know the question first.</p>
+
+    <p>A <strong>debugger</strong> runs your program for you, and it can stop it anywhere. While
+    it stands still, you can look at any variable. Then you let it go one line further, and look
+    again. You have been doing this all along, with the steppers on these pages. A debugger does
+    the same for <strong>your</strong> code.</p>
+  </section>
+
+  <section class="core-idea">
+    A debugger stops your program wherever you choose, and shows you what is really in memory.
+    There are two debuggers you may meet. Macs have <code>lldb</code>. Linux and WSL have
+    <code>gdb</code>. They work the same way, and many commands are the same too.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="breakpoints">Breakpoints and stepping</h3>
+    <p>Build with <code>-g</code>. It puts the names and line numbers of your code into the
+    program, so the debugger can use them. Then start the debugger in place of the program:</p>
+
+    <div class="code" data-file="average.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+static double average(const int *scores, int count) {
+    int total = 0;
+
+    for (int i = 0; i &lt; count; i++) {
+        total += scores[i];
+    }
+    return total / count;
+}
+
+int main(void) {
+    int scores[] = {70, 75, 80, 90};
+
+    printf("%.2f\n", average(scores, 4));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -g average.c -o average
+<span class="prompt">$</span> lldb ./average
+(lldb) b average
+(lldb) run</pre>
+    </div>
+
+    <p><code>b average</code> sets a <span class="vocab">breakpoint</span>: "stop when you get
+    to this function". <code>b average.c:9</code> stops at a line. <code>run</code> starts the
+    program, and it stops at your breakpoint. From there, you move by hand:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Command</th><th>Short</th><th>What it does</th></tr></thead>
+      <tbody>
+          <tr><td><code>next</code></td><td><code>n</code></td><td>run this line, and stop at the next one</td></tr>
+          <tr><td><code>step</code></td><td><code>s</code></td><td>the same, but go <strong>into</strong> a function that the line calls</td></tr>
+          <tr><td><code>finish</code></td><td></td><td>run until this function returns</td></tr>
+          <tr><td><code>continue</code></td><td><code>c</code></td><td>run until the next breakpoint</td></tr>
+          <tr><td><code>quit</code></td><td><code>q</code></td><td>leave the debugger</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Press Enter on an empty line to repeat the last command. That makes stepping quick.</p>
+
+    <div class="gotcha">
+      <p>The line it shows you has <strong>not run yet</strong>. It is the next one to run. If
+      you look at a variable that this line sets, you see the old value.</p>
+    </div>
+
+    <h3 id="looking">Looking at memory</h3>
+    <p>When it stands still, ask:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Command</th><th>What it shows</th></tr></thead>
+      <tbody>
+          <tr><td><code>p total</code></td><td>one variable</td></tr>
+          <tr><td><code>p scores[2]</code></td><td>any expression works</td></tr>
+          <tr><td><code>p *item</code></td><td>what a pointer points to</td></tr>
+          <tr><td><code>frame variable</code> (<code>lldb</code>) or <code>info locals</code> (<code>gdb</code>)</td><td>all the local variables</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>The program above prints <code>78.00</code>. The right answer is 78.75. Stop on line 9,
+    and look:</p>
+
+    <div class="terminal">
+<pre>(lldb) p total
+(int) 315
+(lldb) p total / count
+(int) 78
+(lldb) p (double) total / count
+(double) 78.75</pre>
+    </div>
+
+    <p><code>total</code> is right, so the loop is fine. The division is wrong: an
+    <code>int</code> divided by an <code>int</code> drops the rest. You found it in three
+    questions, and you even tried out the cure before you typed it into the file.</p>
+
+    <p>That is the method. <strong>Find a spot where everything is still right, and a later spot
+    where it is wrong. The bug is in between.</strong> Then look in the middle.</p>
+
+    <details class="predict">
+      <summary>Halfway through a program, all the variables are right. At the end, they are
+      wrong. Where do you put the next breakpoint?</summary>
+      <p>Halfway through the second half. Each look cuts what is left in two. In ten looks, you
+      can search a thousand lines.</p>
+    </details>
+
+    <h3 id="watchpoints">Watchpoints: who changed this?</h3>
+    <p>Sometimes you know <strong>what</strong> goes wrong, but not where. A variable has a
+    strange value, and any of fifty lines could have done it.</p>
+
+    <p>A <span class="vocab">watchpoint</span> stops the program whenever a variable
+    <strong>changes</strong>:</p>
+
+    <div class="terminal">
+<pre>(lldb) watchpoint set variable balance
+(lldb) continue</pre>
+    </div>
+
+    <p>In <code>gdb</code>, it is <code>watch balance</code>. The program runs on until some
+    line writes to <code>balance</code>. Then it stops, and shows you the line, the old value,
+    and the new one. You do not have to guess who did it. You catch them in the act.</p>
+
+    <h3 id="backtrace">The call stack: <code>backtrace</code></h3>
+    <p>When a program crashes inside the debugger, it stops at the crash. Type <code>bt</code>,
+    for <span class="vocab">backtrace</span>:</p>
+
+    <div class="terminal">
+<pre>(lldb) bt
+* frame #0: strlen
+  frame #1: pad(text=0x0000000000000000, width=10) at table.c:8
+  frame #2: print_row(name=0x0000000000000000, score=4) at table.c:17
+  frame #3: main at table.c:27</pre>
+    </div>
+
+    <p>(We left out some details.) This is the call stack from chapter 3.5. Read it from the
+    top: <code>strlen</code> crashed. <code>pad</code> had called it, with <code>text</code> at
+    0, which is <code>NULL</code>.</p>
+
+    <p>But <code>pad</code> is not to blame. It got the <code>NULL</code> from
+    <code>print_row</code>, which got it from <code>main</code>. So walk down, until you find
+    the function that <strong>should have known better</strong>. <code>frame select 2</code> (in
+    <code>gdb</code>, <code>frame 2</code>) takes you there, and then <code>p</code> shows you
+    its variables.</p>
+
+    <details class="predict">
+      <summary>A crash is in <code>strlen</code>. Does <code>strlen</code> have a bug?</summary>
+      <p>Almost certainly not. Millions of programs use it. Look further down the list, for the
+      first function of your own.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Four broken programs. None of them is hard to fix. The point is to <strong>find</strong>
+    the mistake with the debugger, and not by staring.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=11-module-debugging/1-chapter-using-a-debugger</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from looking by hand to a watchman</h2>
+    <p>You can stop a program, look around inside, and walk along it one line at a time. It
+    takes an hour to get used to, and it pays off for the rest of your life with C.</p>
+
+    <p>But you must be in the right place at the right time. Some mistakes are better caught by
+    a tool that watches <strong>every</strong> step. You have met two of them. Next chapter,
+    <strong>Sanitizers</strong>, teaches you to read their reports.</p>
+  </section>
+
+  <p>Go deeper: the <a href="https://lldb.llvm.org/use/tutorial.html">LLDB tutorial</a>, and a
+  <a href="https://lldb.llvm.org/use/map.html">map from GDB commands to LLDB ones</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../10-module-multi-file/5-chapter-writing-a-makefile/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

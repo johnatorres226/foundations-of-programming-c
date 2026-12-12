@@ -27,6 +27,6 @@ is genuinely declared in the pasted-in text from `stdio.h`. The compiler reads y
 
 **A compiled object file lists `printf` as an undefined (`U`) symbol. What does that mean,
 and which stage fixes it?**
-The object file mentions `printf` but holds no code for it yet. The linker searches the
-standard library's own object files for a matching defined (`T`) symbol and copies its
-machine code in, turning the `U` into a `T` in the finished program.
+The object file mentions `printf` but holds no code for it. The linker finds the library that
+has it and records which one to use. The operating system connects the two when your program
+runs.

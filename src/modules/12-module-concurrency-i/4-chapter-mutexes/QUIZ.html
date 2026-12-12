@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.4 Quiz — Mutexes and Condition Variables · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 4 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../module-project/PROJECT.html">Next: the module project →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "A thread calls `pthread_mutex_lock`, and another thread has the lock. What happens?",
+      "options": [
+        {
+          "text": "It goes on without the lock",
+          "correct": false,
+          "why": "Then the lock would be worth nothing."
+        },
+        {
+          "text": "It waits until the lock is free",
+          "correct": true,
+          "why": "Right. Then it takes it, and goes on."
+        },
+        {
+          "text": "It gets an error, and has to try again",
+          "correct": false,
+          "why": "It waits by itself. You do not have to write a loop."
+        }
+      ]
+    },
+    {
+      "q": "Only one place in the program reads `total` without the lock. All the writes have it. Is that safe?",
+      "options": [
+        {
+          "text": "Yes, because reading changes nothing",
+          "correct": false,
+          "why": "It may read in the middle of a change."
+        },
+        {
+          "text": "Yes, if the read is fast",
+          "correct": false,
+          "why": "Speed is no protection."
+        },
+        {
+          "text": "No, every use needs the lock",
+          "correct": true,
+          "why": "Right. One reader without it is enough for a race."
+        }
+      ]
+    },
+    {
+      "q": "What does `pthread_cond_wait` do with the lock while it sleeps?",
+      "options": [
+        {
+          "text": "It gives it back, and takes it again when it wakes up",
+          "correct": true,
+          "why": "Right. Otherwise nobody could make the change it is waiting for."
+        },
+        {
+          "text": "It keeps it, so that nothing can change",
+          "correct": false,
+          "why": "Then it would sleep forever."
+        },
+        {
+          "text": "It destroys it",
+          "correct": false,
+          "why": "The lock is fine, and others use it in the meantime."
+        }
+      ]
+    },
+    {
+      "q": "Why is the wait in a `while` and not in an `if`?",
+      "options": [
+        {
+          "text": "`while` is faster",
+          "correct": false,
+          "why": "It is about being right, and not about speed."
+        },
+        {
+          "text": "After waking, the condition may still be false",
+          "correct": true,
+          "why": "Right. Someone else may have been quicker, or it woke for no reason."
+        },
+        {
+          "text": "A `while` can wait for several threads",
+          "correct": false,
+          "why": "Both can wait only for what you call them with."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

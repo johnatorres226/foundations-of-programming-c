@@ -1,6 +1,6 @@
 # 4.2 — Arrays and Loops
 
-**Status:** 🚧 Not yet written · **Module 4 — Arrays & Strings** · **Exercises:** 4
+**Status:** ✅ Written · **Module 4 — Arrays & Strings** · **Exercises:** 4
 
 ## Outcome
 

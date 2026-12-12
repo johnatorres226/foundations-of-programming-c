@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.3 — Ownership · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 3 of 4</p>
+    <h1>Ownership</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why someone has to be in charge</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#who-frees">Who frees it?</a></li>
+            <li><a href="#returning">Returning memory the caller must free</a></li>
+            <li><a href="#pairs">Create and destroy pairs</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from a rule to what happens when you break it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you asked for memory with <code>malloc</code> and <code>calloc</code>, grew
+    it with <code>realloc</code>, and gave it back with <code>free</code>. You checked for
+    <code>NULL</code> every time. This chapter is about a question that the code alone cannot
+    answer: whose job is it to call <code>free</code>?</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why someone has to be in charge</h2>
+    <p>A shared kitchen has a cup in the sink. Everyone thinks someone else will wash it, so
+    nobody does. The next week, two people each throw out the same milk.</p>
+
+    <p>Memory goes wrong in the same two ways. If nobody frees a block, it is wasted. If two
+    parts of the program free it, the program breaks. C does not keep track. A pointer looks the
+    same whether it is your job to free it or not.</p>
+
+    <p>So programmers settle it with a rule that everyone follows. That rule is called
+    <strong>ownership</strong>.</p>
+  </section>
+
+  <section class="core-idea">
+    Every block on the heap has one owner, and the owner is the one who must free it.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="who-frees">Who frees it?</h3>
+    <p>The <span class="vocab">owner</span> of a block is the part of the program that has to
+    free it. Everyone else only <span class="vocab">borrows</span> it. They may look at it or
+    change it, but they never free it, and they never keep the pointer for later.</p>
+
+    <p>Look at the <code>string.h</code> functions. <code>strlen(s)</code> borrows
+    <code>s</code>. It reads the text and it is done. It would be a shock if it freed your
+    string.</p>
+
+    <p>That is the normal case. <strong>When you pass a pointer to a function, you still own
+    it,</strong> unless that function clearly says something else.</p>
+
+    <p>How does it say so? C has no keyword for it. You say it in three places:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Where</th><th>Example</th></tr></thead>
+      <tbody>
+          <tr><td>A comment above the function</td><td><code>/* The caller must free the result. */</code></td></tr>
+          <tr><td>The name</td><td><code>make_...</code>, <code>create_...</code>, <code>copy_...</code> often give you something to free</td></tr>
+          <tr><td><code>const</code></td><td><code>const char *s</code> is a strong sign that it is only borrowed</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <details class="predict">
+      <summary><code>int count_words(const char *text);</code>. Will this function free
+      <code>text</code>?</summary>
+      <p>No. <code>const</code> says it only reads, and counting does not need to own anything.
+      You still own your text.</p>
+    </details>
+
+    <h3 id="returning">Returning memory the caller must free</h3>
+    <p>A function can make a block and hand it over. From then on, the caller owns it. Write
+    that down, right above the function.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="shout.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* Returns a new string. The caller must free it. */
+char *with_bang(const char *text) {
+    size_t length = strlen(text);
+    char *result = malloc(length + 2);
+    if (result == NULL) {
+        return NULL;
+    }
+    strcpy(result, text);
+    result[length] = '!';
+    result[length + 1] = '\0';
+    return result;
+}
+
+int main(void) {
+    char *loud = with_bang("Hi");
+    if (loud == NULL) {
+        return 1;
+    }
+    printf("%s\n", loud);
+    free(loud);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 7, "vars": {"text (borrowed)": "\"Hi\"", "length": "2"}, "out": "", "say": "`with_bang` borrows `text`. It will read it and never free it.", "trace": false},
+  {"line": 8, "vars": {"text (borrowed)": "\"Hi\"", "length": "2", "heap block": {"value": "?", "at": "5000"}, "result": {"value": "5000", "to": "heap block"}}, "out": "", "say": "A new block, with 4 bytes: 2 letters, the `!`, and the marker. Right now `with_bang` owns it.", "trace": false},
+  {"line": 15, "vars": {"text (borrowed)": "\"Hi\"", "length": "2", "heap block": {"value": "\"Hi!\"", "at": "5000"}, "result": {"value": "5000", "to": "heap block"}}, "out": "", "say": "The block is filled in. The function returns its address.", "trace": false, "ask": {"q": "result is a local variable, so it goes away now. What about the block?", "options": [{"text": "It stays, and main owns it now", "correct": true, "why": "The address was handed to `main`. With it comes the job of freeing."}, {"text": "It goes away with result", "correct": false, "why": "Only the pointer was on the stack. The block is on the heap."}, {"text": "It is freed on its own, because the function is over", "correct": false, "why": "C never frees for you."}]}},
+  {"line": 19, "vars": {"heap block": {"value": "\"Hi!\"", "at": "5000"}, "loud": {"value": "5000", "to": "heap block"}}, "out": "", "say": "`loud` holds the address now. `main` is the owner.", "trace": false},
+  {"line": 23, "vars": {"heap block": {"value": "\"Hi!\"", "at": "5000"}, "loud": {"value": "5000", "to": "heap block"}}, "out": "", "say": "It uses the block.", "trace": false},
+  {"line": 24, "vars": {"loud": {"value": "5000", "to": ""}}, "out": "Hi!\n", "say": "And it frees it. One `malloc`, one `free`, and one clear owner.", "trace": false}
+] }
+      </script>
+    </div>
+
+    <p><code>with_bang</code> did not free the block, and that is right. Freeing it there would
+    hand the caller a key to a room that is no longer theirs.</p>
+
+    <div class="gotcha">
+      <p>Do not write <code>printf("%s\n", with_bang("Hi"));</code>. It prints the right thing
+      and loses the only pointer to the block. Nobody can free it now. Always store the
+      result.</p>
+    </div>
+
+    <h3 id="pairs">Create and destroy pairs</h3>
+    <p>A struct may own more memory through its own pointers. Then freeing the struct is not
+    enough. You have to free the parts too.</p>
+
+    <p>The clean way is to write two functions that belong together. One builds the whole thing.
+    The other takes it all apart.</p>
+
+    <div class="code" data-file="team.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct scores {
+    int *values;
+    int count;
+};
+
+/* Returns a new list with every value 0. Free it with scores_destroy. */
+struct scores *scores_create(int count) {
+    struct scores *s = malloc(sizeof(*s));
+    if (s == NULL) {
+        return NULL;
+    }
+    s-&gt;values = calloc((size_t) count, sizeof(*s-&gt;values));
+    if (s-&gt;values == NULL) {
+        free(s);
+        return NULL;
+    }
+    s-&gt;count = count;
+    return s;
+}
+
+void scores_destroy(struct scores *s) {
+    if (s == NULL) {
+        return;
+    }
+    free(s-&gt;values);
+    free(s);
+}
+
+int main(void) {
+    struct scores *s = scores_create(3);
+    if (s == NULL) {
+        return 1;
+    }
+    s-&gt;values[0] = 90;
+    printf("%d %d\n", s-&gt;values[0], s-&gt;values[2]);
+    scores_destroy(s);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror team.c -o team
+<span class="prompt">$</span> ./team
+90 0</pre>
+    </div>
+
+    <p>There are two things to notice.</p>
+
+    <p><strong>The order in <code>scores_destroy</code>.</strong> The parts go first, and the
+    struct goes last. If you free <code>s</code> first, you may not read
+    <code>s-&gt;values</code> anymore.</p>
+
+    <p><strong>What happens when the second request fails.</strong> By then we already own the
+    first block. So <code>scores_create</code> frees it before it gives up. A function that
+    fails should leave nothing behind.</p>
+
+    <p>You have seen this pairing before without its name. Whenever you read C code and find a
+    <code>create</code>, look for its <code>destroy</code>.</p>
+
+    <details class="predict">
+      <summary>What is wrong if <code>scores_destroy</code> only calls
+      <code>free(s)</code>?</summary>
+      <p>The array in <code>s-&gt;values</code> is lost. The struct held the only pointer to it,
+      and the struct is gone.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three sets of functions and fix one program. Above every function that
+    returns new memory, write a comment that says who frees it.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/3-chapter-ownership</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from a rule to what happens when you break it</h2>
+    <p>Ownership is not part of the C language. It is an agreement between the people who write
+    the code, and good programs stick to it. One block, one owner, one <code>free</code>.</p>
+
+    <p>Everyone slips up sometimes. Next chapter, <strong>Leaks and Use-After-Free</strong>,
+    makes each mistake on purpose, so that you can see what it looks like and learn to find
+    it.</p>
+  </section>
+
+  <p>Go deeper: <a
+  href="https://beej.us/guide/bgc/html/split/manual-memory-allocation.html">Beej's Guide to
+  C</a> has a chapter on allocating and freeing by hand.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-malloc-and-free/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

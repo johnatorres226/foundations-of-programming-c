@@ -15,6 +15,12 @@
  * before that question — exams group by chapter this way. Quizzes never set
  * it, so this is a no-op for them.
  *
+ * Each question answers back the moment an option is picked. A wrong pick shows
+ * its own "why" and leaves the rest open. The right pick shows every "why".
+ * The score counts first tries.
+ * Options are shuffled, so their order in the data never gives an answer away.
+ * Never write a "why" that says "the first option" or "all of the above".
+ *
  * No localStorage. No network. Nothing is saved. (PRD §2 rule 4)
  */
 (function () {
@@ -54,117 +60,123 @@
     return;
   }
 
-  var form = document.createElement("form");
-  form.setAttribute("novalidate", "");
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
 
-  var lastSection = null;
+  function button(className, text) {
+    var el = make("button", className, text);
+    el.type = "button";
+    return el;
+  }
 
-  questions.forEach(function (q, qi) {
-    if (q.section && q.section !== lastSection) {
-      var sectionHead = document.createElement("h2");
-      sectionHead.className = "quiz-section";
-      withCode(sectionHead, q.section);
-      form.appendChild(sectionHead);
-      lastSection = q.section;
+  function shuffled(list) {
+    var copy = list.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var held = copy[i];
+      copy[i] = copy[j];
+      copy[j] = held;
+    }
+    return copy;
+  }
+
+  var firstTries = []; // question number -> was the first pick right?
+  var score = make("p", "quiz-score");
+  score.setAttribute("role", "status");
+  var restart = button("quiz-btn", "Retake the whole quiz");
+  restart.addEventListener("click", function () {
+    start();
+    mount.querySelector("h3").focus();
+  });
+
+  function showScore() {
+    var done = firstTries.filter(function (t) { return t !== undefined; }).length;
+    var right = firstTries.filter(Boolean).length;
+    restart.hidden = done < questions.length;
+    if (!done) {
+      score.textContent = "";
+    } else if (done < questions.length) {
+      score.textContent = done + " of " + questions.length + " answered.";
+    } else {
+      score.textContent = "You got " + right + " of " + questions.length +
+        " right on the first try. " +
+        (right === questions.length
+          ? "Every one. On to the next chapter."
+          : "Go back over the ones you missed, then carry on.");
+    }
+  }
+
+  function ask(box, q, qi) {
+    var heading = withCode(make("h3"), qi + 1 + ". " + q.q);
+    heading.id = "q" + (qi + 1);
+    heading.tabIndex = -1;
+    var verdict = make("p", "quiz-verdict");
+    verdict.tabIndex = -1;
+    var group = make("div");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-labelledby", heading.id);
+
+    var choices = shuffled(q.options).map(function (opt) {
+      var pick = withCode(button("quiz-opt"), opt.text);
+      group.appendChild(pick);
+      return { opt: opt, el: pick, tried: false };
+    });
+
+    // Swap a button for a plain block that carries its explanation.
+    function explain(choice) {
+      var opt = choice.opt;
+      var shown = make("div", "quiz-opt is-shown");
+      if (opt.correct) shown.classList.add("is-correct");
+      else if (choice.tried) shown.classList.add("is-wrong");
+      if (choice.tried) {
+        shown.appendChild(make("p", "quiz-label",
+          opt.correct ? "Your answer: right" : "Your answer: not this one"));
+      }
+      shown.append(withCode(make("p", "quiz-text"), opt.text),
+                   withCode(make("p", "quiz-why"), opt.why));
+      choice.el.replaceWith(shown);
+      choice.el = shown;
     }
 
-    var box = document.createElement("section");
-    box.className = "quiz-q";
-
-    var heading = document.createElement("h3");
-    withCode(heading, qi + 1 + ". " + q.q);
-    box.appendChild(heading);
-
-    // A fieldset groups the radios so screen readers announce the question with them.
-    var set = document.createElement("fieldset");
-    set.style.border = "0";
-    set.style.margin = "0";
-    set.style.padding = "0";
-
-    var legend = document.createElement("legend");
-    legend.className = "visually-hidden";
-    legend.textContent = String(q.q).replace(/`/g, "");
-    legend.style.position = "absolute";
-    legend.style.clip = "rect(0 0 0 0)";
-    set.appendChild(legend);
-
-    (q.options || []).forEach(function (opt, oi) {
-      var label = document.createElement("label");
-      label.className = "quiz-opt";
-      label.dataset.q = String(qi);
-      label.dataset.o = String(oi);
-
-      var radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "q" + qi;
-      radio.value = String(oi);
-
-      label.appendChild(radio);
-      withCode(label, opt.text);
-      set.appendChild(label);
-    });
-
-    box.appendChild(set);
-    form.appendChild(box);
-  });
-
-  var btn = document.createElement("button");
-  btn.type = "submit";
-  btn.className = "quiz-btn";
-  btn.textContent = "Check my answers";
-  form.appendChild(btn);
-
-  var score = document.createElement("p");
-  score.className = "quiz-score";
-  score.setAttribute("role", "status");
-  form.appendChild(score);
-
-  form.addEventListener("submit", function (ev) {
-    ev.preventDefault();
-
-    var right = 0;
-
-    questions.forEach(function (q, qi) {
-      var picked = form.querySelector('input[name="q' + qi + '"]:checked');
-      var pickedIndex = picked ? Number(picked.value) : -1;
-
-      (q.options || []).forEach(function (opt, oi) {
-        var label = form.querySelector(
-          '.quiz-opt[data-q="' + qi + '"][data-o="' + oi + '"]'
-        );
-        if (!label) return;
-
-        label.querySelector("input").disabled = true;
-
-        if (oi === pickedIndex) {
-          label.classList.add(opt.correct ? "is-correct" : "is-wrong");
-        } else if (opt.correct) {
-          // Show the right answer even when they picked something else.
-          label.classList.add("is-missed");
+    choices.forEach(function (choice) {
+      choice.el.addEventListener("click", function () {
+        if (firstTries[qi] === undefined) firstTries[qi] = Boolean(choice.opt.correct);
+        choice.tried = true;
+        if (choice.opt.correct) {
+          choices.forEach(explain);
+          verdict.textContent = "Right.";
+        } else {
+          explain(choice);
+          verdict.textContent = "Not this time. Read why, then pick again.";
         }
-
-        // Explain every option they engaged with, plus the correct one.
-        if (opt.why && (oi === pickedIndex || opt.correct)) {
-          var why = document.createElement("p");
-          why.className = "quiz-why";
-          withCode(why, opt.why);
-          label.insertAdjacentElement("afterend", why);
-        }
+        verdict.focus();
+        showScore();
       });
-
-      if (pickedIndex >= 0 && q.options[pickedIndex] && q.options[pickedIndex].correct) {
-        right++;
-      }
     });
 
-    form.classList.add("quiz-answered");
-    btn.disabled = true;
-    score.textContent =
-      "You got " + right + " of " + questions.length + " right. " +
-      (right === questions.length
-        ? "Every one. Move on to the next chapter."
-        : "Read the explanations above, then revisit the chapter section they point at.");
-  });
+    box.append(heading, verdict, group);
+  }
 
-  mount.appendChild(form);
+  function start() {
+    firstTries = [];
+    mount.textContent = "";
+    var lastSection = null;
+    questions.forEach(function (q, qi) {
+      if (q.section && q.section !== lastSection) {
+        mount.appendChild(withCode(make("h2", "quiz-section"), q.section));
+        lastSection = q.section;
+      }
+      var box = make("section", "quiz-q");
+      ask(box, q, qi);
+      mount.appendChild(box);
+    });
+    mount.append(score, restart);
+    showScore();
+  }
+
+  start();
 })();

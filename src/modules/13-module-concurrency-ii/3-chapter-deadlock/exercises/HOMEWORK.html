@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.3 Homework — Deadlock and Lock Ordering · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 13 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Deadlock and Lock Ordering</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises. If one hangs, the check stops it after a while and tells you so. By hand,
+    use Ctrl+C.</p>
+  </section>
+
+  <section>
+    <h2 id="transfer"><code>exercises/01_transfer.c</code></h2>
+    <p>Write <code>int transfer(struct account *from, struct account *to, int amount)</code>. If
+    there is enough money, move it and return <code>1</code>. If not, return <code>0</code>.
+    From an account to itself, change nothing and return <code>1</code>.</p>
+
+    <p>The test sends money both ways at once. <a href="../CONTENT.html#ordering">Take the
+    locks</a> in the order of the ids.</p>
+  </section>
+
+  <section>
+    <h2 id="stuck"><code>exercises/02_stuck/</code></h2>
+    <p>Two threads each need the pencil and the paper, and each takes a different one <a
+    href="../CONTENT.html#two-locks">first</a>. The short sleep makes sure that it goes wrong
+    every time. Do not remove the sleeps.</p>
+
+    <p>Fix the order in one of them. The output should be <code>both drew</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="good-order"><code>exercises/03_good_order.c</code></h2>
+    <p>Write <code>int in_order(const int *locks, int count)</code>. The array holds the numbers
+    of the locks, in the order in which a thread takes them. It holds on to all of them. Return
+    <code>1</code> if each number is higher than the one before it, and <code>0</code> if
+    not.</p>
+
+    <p>The same lock twice <a href="../CONTENT.html#ordering">is wrong too</a>. Why?</p>
+  </section>
+
+  <section>
+    <h2 id="is-deadlocked"><code>exercises/04_is_deadlocked.c</code></h2>
+    <p>Write <code>int is_deadlocked(const int *waits_for, int count, int start)</code>.
+    <code>waits_for[t]</code> is the thread that thread <code>t</code> is waiting for, or
+    <code>-1</code> if it waits for nobody. Return <code>1</code> if thread <code>start</code>
+    can never go on.</p>
+
+    <p>Follow the chain from <code>start</code>. If it reaches <code>-1</code>, all is well. If
+    you have taken more than <code>count</code> steps, you are going around in a <a
+    href="../CONTENT.html#two-locks">circle</a>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/3-chapter-deadlock</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

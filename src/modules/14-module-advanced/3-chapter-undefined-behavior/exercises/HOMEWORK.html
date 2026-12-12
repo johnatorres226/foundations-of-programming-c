@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.3 Homework — Undefined Behavior in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 14 · Chapter 3 of 5 · Homework</p>
+    <h1>Homework: Undefined Behavior in Depth</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises at the edge of what an <code>int</code> can hold. Include
+    <code>&lt;limits.h&gt;</code>. The sanitizer watches you, so your checks themselves must not
+    overflow.</p>
+  </section>
+
+  <section>
+    <h2 id="safe-add"><code>exercises/01_safe_add.c</code></h2>
+    <p>Write <code>int safe_add(int a, int b, int *sum)</code>. If the sum fits, store it and
+    return <code>1</code>. If not, return <code>0</code> and leave <code>*sum</code> alone.</p>
+
+    <p>Check <a href="../CONTENT.html#numbers">before you add</a>. Think about both ends: too
+    high, and too low.</p>
+  </section>
+
+  <section>
+    <h2 id="middle"><code>exercises/02_middle.c</code></h2>
+    <p><code>middle</code> finds the place halfway between two others. It is right for small
+    numbers, and it overflows for large ones. <a href="../CONTENT.html#numbers">Rewrite the
+    sum</a> so that it never gets larger than <code>high</code>. The program should print
+    <code>5</code>, and then <code>2000000000</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="safe-divide"><code>exercises/03_safe_divide.c</code></h2>
+    <p>Write <code>int safe_divide(int a, int b, int *result)</code>. Return <code>1</code> and
+    store the result, or return <code>0</code> if the division is undefined. Dividing by 0 is
+    one such case. There is <strong>one more</strong>, and it has to do with
+    <code>INT_MIN</code>.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>The smallest <code>int</code> is -2147483648, and the largest is 2147483647. What is
+      the smallest divided by -1?</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="float-bits"><code>exercises/04_float_bits.c</code></h2>
+    <p>Write <code>uint32_t float_bits(float f)</code>. Return the 32 bits of <code>f</code>,
+    copied with <a href="../CONTENT.html#defend"><code>memcpy</code></a>. A pointer of another
+    type would be undefined behavior.</p>
+
+    <p>Then write <code>int is_negative(float f)</code>. Bit 31 of a <code>float</code> is its
+    sign. Return <code>1</code> if it is on. Use what you learned in chapter 14.1. Your function
+    will notice something that <code>f &lt; 0</code> does not: there is a -0.0.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/3-chapter-undefined-behavior</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

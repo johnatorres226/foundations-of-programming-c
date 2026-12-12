@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10 Exam — Multi-File Projects · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Exam</p>
+    <h1>Module 10 exam: Multi-File Projects</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../11-module-debugging/1-chapter-using-a-debugger/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Splitting Code Into Files",
+      "q": "Which is the best subject for a file?",
+      "options": [
+        {
+          "text": "\"Functions that return an `int`\"",
+          "correct": false,
+          "why": "That groups by kind of code. Two functions may both return an `int` and have nothing in common."
+        },
+        {
+          "text": "\"Loading and saving the list\"",
+          "correct": true,
+          "why": "Right. It is one subject, and it is easy to say."
+        },
+        {
+          "text": "\"Everything that did not fit elsewhere\"",
+          "correct": false,
+          "why": "A file like that grows forever, and nobody can find anything in it."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Splitting Code Into Files",
+      "q": "Why does a call to a function in another file need a prototype?",
+      "options": [
+        {
+          "text": "The compiler reads each file on its own",
+          "correct": true,
+          "why": "Right. The prototype tells it how to call the function."
+        },
+        {
+          "text": "The prototype makes a copy of the function",
+          "correct": false,
+          "why": "It holds no code. It is only a promise."
+        },
+        {
+          "text": "Without one, the function could not be `static`",
+          "correct": false,
+          "why": "A `static` function cannot be called from another file at all."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Splitting Code Into Files",
+      "q": "When is a good time to split a file?",
+      "options": [
+        {
+          "text": "As soon as it has two functions",
+          "correct": false,
+          "why": "That would give you many tiny files, and a lot of jumping around."
+        },
+        {
+          "text": "When it reaches exactly 500 lines",
+          "correct": false,
+          "why": "No number is right for every program."
+        },
+        {
+          "text": "When you can see separate subjects in it",
+          "correct": true,
+          "why": "Right. The groups tell you where to cut."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Header Files",
+      "q": "What is the difference between `#include \"pets.h\"` and `#include <stdio.h>`?",
+      "options": [
+        {
+          "text": "`\" \"` is for `.h` files and `< >` is for `.c` files",
+          "correct": false,
+          "why": "Both are for headers. Never include a `.c` file."
+        },
+        {
+          "text": "`\" \"` is for your own headers, and `< >` is for C's",
+          "correct": true,
+          "why": "Right. They differ in where the preprocessor looks first."
+        },
+        {
+          "text": "`\" \"` includes the file twice",
+          "correct": false,
+          "why": "Both include it once."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Header Files",
+      "q": "Why should `pets.c` include `pets.h`?",
+      "options": [
+        {
+          "text": "Because it would not link without its own header",
+          "correct": false,
+          "why": "It might well link, and that is what makes the mistake hard to notice."
+        },
+        {
+          "text": "So that `main` runs first",
+          "correct": false,
+          "why": "`main` always runs first."
+        },
+        {
+          "text": "So that the compiler can compare the two",
+          "correct": true,
+          "why": "Right. It will tell you if one has changed and the other has not."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Header Files",
+      "q": "A helper is used only inside `pets.c`. What should you do with it?",
+      "options": [
+        {
+          "text": "Make it `static`, and leave it out of the header",
+          "correct": true,
+          "why": "Right. Then nobody else can depend on it."
+        },
+        {
+          "text": "Put its prototype in the header, to be complete",
+          "correct": false,
+          "why": "The header is for others. They do not need to know about it."
+        },
+        {
+          "text": "Give it a long name, so that nobody uses it",
+          "correct": false,
+          "why": "`static` really hides it. A long name only hopes."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: The Preprocessor",
+      "q": "`#define ADD(a, b) a + b`. What is `ADD(1, 2) * 3`?",
+      "options": [
+        {
+          "text": "9",
+          "correct": false,
+          "why": "That is what you would want. Paste the text, and look again."
+        },
+        {
+          "text": "7",
+          "correct": true,
+          "why": "Right. It becomes `1 + 2 * 3`, and the multiplication goes first."
+        },
+        {
+          "text": "6",
+          "correct": false,
+          "why": "Nothing is lost here. The text is `1 + 2 * 3`."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: The Preprocessor",
+      "q": "How do you define `DEBUG` without changing the file?",
+      "options": [
+        {
+          "text": "`cc -c DEBUG prog.c`",
+          "correct": false,
+          "why": "`-c` means \"compile without linking\", and then `DEBUG` would be taken for a file."
+        },
+        {
+          "text": "`./prog DEBUG`",
+          "correct": false,
+          "why": "By then the program is built, and the preprocessor is long done."
+        },
+        {
+          "text": "`cc -DDEBUG prog.c`",
+          "correct": true,
+          "why": "Right. `-D` and then the name."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: The Preprocessor",
+      "q": "What is a good reason to write a macro with parameters?",
+      "options": [
+        {
+          "text": "You need the line where it was used",
+          "correct": true,
+          "why": "Right. That is how `assert` works."
+        },
+        {
+          "text": "You want it to run faster than a function",
+          "correct": false,
+          "why": "Today's compilers do that for you."
+        },
+        {
+          "text": "You want the types to be checked",
+          "correct": false,
+          "why": "A macro checks nothing. A function does."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Compiling and Linking",
+      "q": "\"Duplicate symbol `_limit`\". What does it mean?",
+      "options": [
+        {
+          "text": "`limit` is used in two places",
+          "correct": false,
+          "why": "You can use a name as often as you like."
+        },
+        {
+          "text": "Nobody defined `limit`",
+          "correct": false,
+          "why": "That would be an undefined symbol."
+        },
+        {
+          "text": "Two files define `limit`",
+          "correct": true,
+          "why": "Right. Look for a definition inside a header."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Compiling and Linking",
+      "q": "Why compile to `.o` files, and link afterwards?",
+      "options": [
+        {
+          "text": "The program runs faster that way",
+          "correct": false,
+          "why": "The finished program is the same."
+        },
+        {
+          "text": "Only changed files are compiled again",
+          "correct": true,
+          "why": "Right. The other object files can be used as they are."
+        },
+        {
+          "text": "The linker can read only one file at a time",
+          "correct": false,
+          "why": "It reads all of them together. That is its job."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Compiling and Linking",
+      "q": "How do two files share one global variable?",
+      "options": [
+        {
+          "text": "Define it in a header that both include",
+          "correct": false,
+          "why": "Then each has its own, and the linker complains."
+        },
+        {
+          "text": "Define it in one `.c` file, and put `extern` in the header",
+          "correct": true,
+          "why": "Right. One definition, and one promise."
+        },
+        {
+          "text": "Make it `static` in both files",
+          "correct": false,
+          "why": "Then they are two separate variables that happen to have the same name."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Writing a Makefile",
+      "q": "What does `make` do if you give it no target?",
+      "options": [
+        {
+          "text": "It makes the first target in the file",
+          "correct": true,
+          "why": "Right. So put the program first."
+        },
+        {
+          "text": "It makes every target in the file",
+          "correct": false,
+          "why": "It makes the first one, and whatever that needs."
+        },
+        {
+          "text": "It lists the targets",
+          "correct": false,
+          "why": "It gets straight to work."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Writing a Makefile",
+      "q": "You changed only `shapes.c`. What does a good makefile do?",
+      "options": [
+        {
+          "text": "It compiles every file again and links",
+          "correct": false,
+          "why": "That works, but it wastes the time that `make` is meant to save."
+        },
+        {
+          "text": "It only links, because the other files did not change",
+          "correct": false,
+          "why": "`shapes.o` is out of date now, so it has to be made first."
+        },
+        {
+          "text": "It compiles `shapes.c` and links",
+          "correct": true,
+          "why": "Right. Everything else is still good."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Writing a Makefile",
+      "q": "In a recipe, what does `$@` stand for?",
+      "options": [
+        {
+          "text": "All the prerequisites",
+          "correct": false,
+          "why": "That is `$^`."
+        },
+        {
+          "text": "The target",
+          "correct": true,
+          "why": "Right. `-o $@` gives the output the name of the target."
+        },
+        {
+          "text": "The first prerequisite",
+          "correct": false,
+          "why": "That is `$<`."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.2 — Pointers and Functions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 2 of 5</p>
+    <h1>Pointers and Functions</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a function cannot change your variable</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#copy">Why a copy is not enough</a></li>
+            <li><a href="#passing-address">Passing an address</a></li>
+            <li><a href="#more-than-one">Giving back more than one result</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one box to a row of them</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you met pointers. <code>&amp;</code> gives the address of a variable,
+    <code>*</code> follows an address to what is there, and <code>NULL</code> points to nothing.
+    This chapter puts them to work, so that a function can change its caller's variables.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a function cannot change your variable</h2>
+    <p>Chapter 3.1 showed that C hands a function a <strong>copy</strong>. If you give a
+    function your score, it can change its copy all day, and yours stays the same.</p>
+
+    <p>Most of the time you want that. It keeps functions from surprising you. But sometimes
+    changing your variable is the whole job. <code>scanf</code> is no use if the number you
+    typed never reaches your program.</p>
+
+    <p>The answer is the shelf from last chapter. Do not hand over a copy of the book. Say where
+    the book is.</p>
+  </section>
+
+  <section class="core-idea">
+    To let a function change a variable, pass the variable's address, and have the function
+    follow it.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="copy">Why a copy is not enough</h3>
+    <p>Trading two values is called a swap. Here is a swap that looks right and does
+    nothing:</p>
+
+    <div class="code" data-file="no_swap.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void swap(int a, int b) {
+    int saved = a;
+    a = b;
+    b = saved;
+    printf("inside: %d %d\n", a, b);
+}
+
+int main(void) {
+    int x = 1;
+    int y = 2;
+
+    swap(x, y);
+    printf("after:  %d %d\n", x, y);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror no_swap.c -o no_swap
+<span class="prompt">$</span> ./no_swap
+inside: 2 1
+after:  1 2</pre>
+    </div>
+
+    <p>Inside, the swap worked. But <code>a</code> and <code>b</code> are the function's own
+    boxes. They were filled with copies of 1 and 2, they were traded, and then they were gone.
+    Nothing ever touched <code>x</code> and <code>y</code>.</p>
+
+    <p><code>return</code> cannot save this either. A function returns one value, and a swap
+    changes two.</p>
+
+    <h3 id="passing-address">Passing an address</h3>
+    <p>Now pass addresses. Three things change, and they always change together:</p>
+
+    <ol>
+      <li>The parameters become pointers: <code>int *a</code>.</li>
+      <li>The function uses <code>*a</code> to reach the value.</li>
+      <li>The call sends addresses: <code>swap(&amp;x, &amp;y)</code>.</li>
+    </ol>
+
+    <div class="stepper">
+      <div class="code" data-file="swap.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void swap(int *a, int *b) {
+    int saved = *a;
+    *a = *b;
+    *b = saved;
+}
+
+int main(void) {
+    int x = 1;
+    int y = 2;
+
+    swap(&amp;x, &amp;y);
+    printf("%d %d\n", x, y);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 13, "vars": {"main x": {"value": "1", "at": "1000"}, "main y": {"value": "2", "at": "1004"}}, "out": "", "say": "Two boxes in `main`. The call sends their addresses, not their values.", "trace": false},
+  {"line": 4, "vars": {"main x": {"value": "1", "at": "1000"}, "main y": {"value": "2", "at": "1004"}, "a": {"value": "1000", "at": "2000", "to": "main x"}, "b": {"value": "1004", "at": "2008", "to": "main y"}, "saved": "1"}, "out": "", "say": "`swap` has its own boxes, `a` and `b`. They hold copies of the addresses, so they point back into `main`. `saved` keeps what `a` points to.", "trace": false, "ask": {"q": "What will line 5, *a = *b, do?", "options": [{"text": "Copy the value of y into x", "correct": true, "why": "Read it as \"put what b points to where a points\". That is `x = y`."}, {"text": "Make a point to y", "correct": false, "why": "That would be `a = b`, with no stars. It would move the arrow and leave `x` alone."}, {"text": "Change a into 2", "correct": false, "why": "`a` holds an address. The star means the change happens at that address."}]}},
+  {"line": 5, "vars": {"main x": {"value": "2", "at": "1000"}, "main y": {"value": "2", "at": "1004"}, "a": {"value": "1000", "at": "2000", "to": "main x"}, "b": {"value": "1004", "at": "2008", "to": "main y"}, "saved": "1"}, "out": "", "say": "`x` is now 2. The arrow did not move. For a moment, both are 2.", "trace": false},
+  {"line": 6, "vars": {"main x": {"value": "2", "at": "1000"}, "main y": {"value": "1", "at": "1004"}, "a": {"value": "1000", "at": "2000", "to": "main x"}, "b": {"value": "1004", "at": "2008", "to": "main y"}, "saved": "1"}, "out": "", "say": "The saved 1 goes where `b` points. That is `y`.", "trace": false},
+  {"line": 14, "vars": {"x": {"value": "2", "at": "1000"}, "y": {"value": "1", "at": "1004"}}, "out": "2 1\n", "say": "`a`, `b`, and `saved` are gone. The changes to `x` and `y` stay."}
+] }
+      </script>
+    </div>
+
+    <p>C still passes by value. It copied the two addresses. But a copy of an address leads to
+    the same house.</p>
+
+    <p>This is what <code>scanf("%d", &amp;age)</code> has been doing since Module 1.</p>
+
+    <div class="gotcha">
+      <p>Forget the <code>&amp;</code> and write <code>swap(x, y)</code>, and the compiler stops
+      you: it wanted an address and got an <code>int</code>. Read that error as "you sent the
+      book, not the shelf".</p>
+    </div>
+
+    <div class="gotcha">
+      <p>Inside the function, do not forget the star. <code>a = b;</code> compiles. It moves the
+      function's own arrow, and your variables never change.</p>
+    </div>
+
+    <h3 id="more-than-one">Giving back more than one result</h3>
+    <p>A function can return only one value. With pointers it can fill in as many boxes as you
+    give it. A parameter used this way is called an <span class="vocab">out
+    parameter</span>.</p>
+
+    <div class="code" data-file="time_parts.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+void split_minutes(int total, int *hours, int *minutes) {
+    *hours = total / 60;
+    *minutes = total % 60;
+}
+
+int main(void) {
+    int h = 0;
+    int m = 0;
+
+    split_minutes(135, &amp;h, &amp;m);
+    printf("%d h %d min\n", h, m);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror time_parts.c -o time_parts
+<span class="prompt">$</span> ./time_parts
+2 h 15 min</pre>
+    </div>
+
+    <p><code>total</code> goes in by value, because the function only reads it.
+    <code>hours</code> and <code>minutes</code> are addresses, because the function writes to
+    them. You can tell which is which by looking at the call: <code>&amp;</code> marks what may
+    change.</p>
+
+    <p>A very common pattern in C returns "did it work?" and puts the answer in an out
+    parameter:</p>
+
+    <div class="code" data-file="it_might_fail.c">
+<pre><code>int divide(int a, int b, int *answer) {
+    if (b == 0) {
+        return 0;
+    }
+    *answer = a / b;
+    return 1;
+}</code></pre>
+    </div>
+
+    <p>The caller writes <code>if (divide(10, n, &amp;result))</code> and uses
+    <code>result</code> only when the function said yes.</p>
+
+    <p>So when should you use a pointer parameter? When the function must change the caller's
+    variable, or give back more than one thing. If neither is true, pass the value and return
+    the answer. It is simpler to read.</p>
+
+    <details class="predict">
+      <summary><code>void reset(int *n) { *n = 0; }</code>. How do you call it to reset a
+      variable named <code>lives</code>?</summary>
+      <p><code>reset(&amp;lives);</code>. The function wants an address, and
+      <code>&amp;lives</code> is the address of <code>lives</code>.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions that change the caller's variables. For each one, decide
+    which parameters need a star.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/2-chapter-pointers-and-functions</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one box to a row of them</h2>
+    <p>You now have the first big reason for pointers. A function that knows where your variable
+    lives can change it. That is how C functions fill things in, hand back several results, and
+    report failure.</p>
+
+    <p>So far each pointer has pointed to one lone variable. What if it points to the first box
+    of an array? Next chapter, <strong>Pointer Arithmetic</strong>, shows how to move from one
+    box to the next.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a
+  href="https://www.learn-c.org/en/Function_arguments_by_reference">Function arguments by
+  reference</a> lesson runs in your browser.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-what-a-pointer-is/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

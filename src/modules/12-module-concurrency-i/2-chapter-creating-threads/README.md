@@ -1,6 +1,6 @@
 # 12.2 — Creating Threads with pthreads
 
-**Status:** 🚧 Not yet written · **Module 12 — Concurrency I** · **Exercises:** 4
+**Status:** ✅ Written · **Module 12 — Concurrency I** · **Exercises:** 4
 
 ## Outcome
 

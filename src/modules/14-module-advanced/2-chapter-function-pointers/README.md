@@ -1,6 +1,6 @@
 # 14.2 — Function Pointers
 
-**Status:** 🚧 Not yet written · **Module 14 — Advanced** · **Exercises:** 4
+**Status:** ✅ Written · **Module 14 — Advanced** · **Exercises:** 4
 
 ## Outcome
 

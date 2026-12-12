@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M6.2 — Structs and Pointers · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 6 · Chapter 2 of 4</p>
+    <h1>Structs and Pointers</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why not copy everything</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#arrow">A pointer to a struct, and <code>-&gt;</code></a></li>
+            <li><a href="#value-or-pointer">By value or by pointer</a></li>
+            <li><a href="#const-struct"><code>const</code> struct pointers</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from grouping values to naming them</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you grouped values into a struct, copied it with <code>=</code>, and made
+    arrays of them. A function that takes a struct gets a copy. This chapter hands over a
+    pointer instead, when a copy will not do.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why not copy everything</h2>
+    <p>A copy of a struct with two <code>int</code>s costs nothing worth counting. But think of
+    a struct with a name, an address, and a hundred scores. Every call would copy all of it,
+    even if the function reads one field.</p>
+
+    <p>A copy has another limit, and you met it in Module 5. If the function changes its copy,
+    yours stays the same. For a function called <code>add_life</code>, that is no good.</p>
+
+    <p>The answer is the one you know. Pass the address.</p>
+  </section>
+
+  <section class="core-idea">
+    Pass a pointer to a struct when the function must change it, or when it is too big to copy
+    for no reason.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="arrow">A pointer to a struct, and <code>-&gt;</code></h3>
+    <p>Suppose <code>p</code> points to a player. To reach a field, you follow the pointer and
+    then use the dot: <code>(*p).score</code>. The <code>( )</code> are needed, and that gets
+    tiring. So C has a short form that looks like an arrow:</p>
+
+    <div class="code" data-file="same_thing.c">
+<pre><code>(*p).score
+p-&gt;score</code></pre>
+    </div>
+
+    <p>They mean the same. Read <code>p-&gt;score</code> as "the score of the thing
+    <code>p</code> points to".</p>
+
+    <div class="stepper">
+      <div class="code" data-file="lives.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct player {
+    int score;
+    int lives;
+};
+
+void lose_life(struct player *p) {
+    p-&gt;lives = p-&gt;lives - 1;
+    p-&gt;score = 0;
+}
+
+int main(void) {
+    struct player ann = {50, 3};
+
+    lose_life(&amp;ann);
+    printf("%d %d\n", ann.score, ann.lives);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 14, "vars": {"ann.score": "50", "ann.lives": "3"}, "out": "", "say": "Ann has 50 points and 3 lives."},
+  {"line": 9, "vars": {"ann.score": "50", "ann.lives": "2", "p": {"value": "1000", "to": ""}}, "out": "", "say": "`p` holds the address of `ann`. `p->lives` is Ann's real `lives`, not a copy.", "trace": false, "ask": {"q": "Why does this use -> and not a dot?", "options": [{"text": "p is a pointer, so it has to be followed first", "correct": true, "why": "The arrow does both steps: follow, then pick the field."}, {"text": "The function is outside main", "correct": false, "why": "Where the code is does not matter. What matters is whether you have a struct or a pointer to one."}, {"text": "Dots are only for reading, and arrows are for changing", "correct": false, "why": "Both can read and change. It depends on the type of the thing on the left."}]}},
+  {"line": 10, "vars": {"ann.score": "0", "ann.lives": "2", "p": {"value": "1000", "to": ""}}, "out": "", "say": "Now the score.", "trace": false},
+  {"line": 17, "vars": {"ann.score": "0", "ann.lives": "2"}, "out": "0 2\n", "say": "Back in `main`, both changes are there."}
+] }
+      </script>
+    </div>
+
+    <p>The rule is short. <strong>A struct on the left, use a dot. A pointer on the left, use an
+    arrow.</strong> If you mix them up, the compiler tells you, and often suggests the right
+    one.</p>
+
+    <h3 id="value-or-pointer">By value or by pointer</h3>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Pass the struct</th><th>Pass a pointer</th></tr></thead>
+      <tbody>
+          <tr><td>Can it change the caller's?</td><td>no</td><td>yes</td></tr>
+          <tr><td>What is copied?</td><td>every field</td><td>one address</td></tr>
+          <tr><td>What if there is nothing?</td><td>not possible</td><td>it may be <code>NULL</code></td></tr>
+          <tr><td>In the call</td><td><code>area(r)</code></td><td><code>grow(&amp;r)</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>So how do you choose?</p>
+
+    <ol>
+      <li>Does the function change it? Use a pointer.</li>
+      <li>Is it big? Use a pointer.</li>
+      <li>Is it small, and only read? Pass the struct. It is simpler, and nothing can go wrong
+      with it.</li>
+    </ol>
+
+    <p>How big is "big"? A good rule of thumb is more than two or three numbers.</p>
+
+    <details class="predict">
+      <summary><code>struct color { int red; int green; int blue; }</code>, and a function that
+      works out how bright it is. Value or pointer?</summary>
+      <p>By value is fine. It is small, and the function only reads it.</p>
+    </details>
+
+    <h3 id="const-struct"><code>const</code> struct pointers</h3>
+    <p>What if a struct is big, and the function only wants to look? Use a pointer to avoid the
+    copy, and <code>const</code> to keep the promise:</p>
+
+    <div class="code" data-file="print_it.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+struct book {
+    char title[100];
+    int pages;
+};
+
+void print_book(const struct book *b) {
+    printf("%s, %d pages\n", b-&gt;title, b-&gt;pages);
+}
+
+int main(void) {
+    struct book one = {"The Sea", 240};
+
+    print_book(&amp;one);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror print_it.c -o print_it
+<span class="prompt">$</span> ./print_it
+The Sea, 240 pages</pre>
+    </div>
+
+    <p><code>const struct book *b</code> means you can read through <code>b</code> and not
+    write. If <code>print_book</code> tried <code>b-&gt;pages = 0;</code>, the compiler would
+    stop it.</p>
+
+    <p>You will see this shape more than any other in real C code: <strong>a pointer,
+    <code>const</code> if the function only reads.</strong></p>
+
+    <div class="gotcha">
+      <p>A struct pointer follows every rule from Module 5. It can be <code>NULL</code>, and
+      <code>p-&gt;score</code> on a <code>NULL</code> pointer crashes. If a caller may pass
+      <code>NULL</code>, check first.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write four functions that take struct pointers. Decide for each parameter: does
+    it need <code>const</code>?</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=6-module-structs/2-chapter-structs-and-pointers</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from grouping values to naming them</h2>
+    <p>You can now pass structs around without copying them, and change them where they live.
+    <code>-&gt;</code> will be in almost every program you write from here on.</p>
+
+    <p>Structs made your data easier to read. But what about the plain numbers inside your code?
+    What does <code>state == 2</code> mean? Next chapter, <strong>Enums</strong>, gives names to
+    numbers like that.</p>
+  </section>
+
+  <p>Go deeper: <a href="https://beej.us/guide/bgc/html/split/structs.html">Beej's Guide to
+  C</a> has a short section on passing structs and the arrow operator.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-structs/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM6C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

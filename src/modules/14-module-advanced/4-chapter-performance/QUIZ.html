@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.4 Quiz — Performance · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 4 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../5-chapter-where-to-go-next/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Your program is slow. What do you do first?",
+      "options": [
+        {
+          "text": "Rewrite the function that looks the slowest",
+          "correct": false,
+          "why": "Looks deceive. You may spend a day on 1% of the time."
+        },
+        {
+          "text": "Use more threads",
+          "correct": false,
+          "why": "They help only if the slow part can be split. You do not know yet which part it is."
+        },
+        {
+          "text": "Measure where the time goes",
+          "correct": true,
+          "why": "Right. Then work on that part alone."
+        }
+      ]
+    },
+    {
+      "q": "Why is going through a 2D array by row faster than by column?",
+      "options": [
+        {
+          "text": "The next element is already in the cache",
+          "correct": true,
+          "why": "Right. One trip to memory brings the neighbors along."
+        },
+        {
+          "text": "There are fewer elements",
+          "correct": false,
+          "why": "There are just as many. Only the order is different."
+        },
+        {
+          "text": "The compiler can skip some of the rows",
+          "correct": false,
+          "why": "All of them are read, both ways."
+        }
+      ]
+    },
+    {
+      "q": "A function takes 4% of the time. You make it a hundred times faster. What do you gain?",
+      "options": [
+        {
+          "text": "The program runs a hundred times faster",
+          "correct": false,
+          "why": "Only that function does."
+        },
+        {
+          "text": "Nothing at all",
+          "correct": false,
+          "why": "A little, but hardly enough to notice."
+        },
+        {
+          "text": "A little less than 4%",
+          "correct": true,
+          "why": "Right. You can never save more than the part had."
+        }
+      ]
+    },
+    {
+      "q": "What is most often the best way to make a program faster?",
+      "options": [
+        {
+          "text": "Write it in fewer lines",
+          "correct": false,
+          "why": "Short code can be slow, and long code can be fast."
+        },
+        {
+          "text": "Leave out work that is not needed",
+          "correct": true,
+          "why": "Right. `strlen` in front of the loop, and not inside it."
+        },
+        {
+          "text": "Replace every array with a linked list",
+          "correct": false,
+          "why": "That is usually slower, because the nodes are spread all over memory."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

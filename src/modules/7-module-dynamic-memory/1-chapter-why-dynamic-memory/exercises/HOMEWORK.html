@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.1 Homework — Why Dynamic Memory · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 7 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: Why Dynamic Memory</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three small exercises about size and lifetime.</p>
+  </section>
+
+  <section>
+    <h2 id="bytes-for"><code>exercises/01_bytes_for.c</code></h2>
+    <p>Write <code>size_t bytes_for(int count)</code>. Return how many <strong>bytes</strong> it
+    takes to hold <code>count</code> values of type <code>double</code>. If <code>count</code>
+    is negative, return 0.</p>
+
+    <p>You will need this sum every time you ask for memory. Do not write 8. Use
+    <code>sizeof</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="choose-home"><code>exercises/02_choose_home.c</code></h2>
+    <p>Write <code>enum home choose_home(const struct need *n)</code>. Return <code>HEAP</code>
+    if <strong>any</strong> of the <a href="../CONTENT.html#when">three reasons</a> is true: the
+    size is not known ahead of time, it must outlive the function, or it is more than 100,000
+    bytes. If none is, return <code>STACK</code>.</p>
+
+    <p>This puts the rule into code, so that you have to get it exactly right.</p>
+  </section>
+
+  <section>
+    <h2 id="full-house"><code>exercises/03_full_house.c</code></h2>
+    <p>This program stores numbers in an array with room for 5. The check sends it 8, so it
+    writes past the end. Fix it so that it keeps the first 5 and counts the rest:</p>
+
+    <div class="terminal">
+<pre>Kept 5
+No room for 3</pre>
+    </div>
+
+    <p>This is the best a fixed array can do. In the next chapter, you will keep all 8.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/1-chapter-why-dynamic-memory</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

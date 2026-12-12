@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 14 Project — A Computer Made of C · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Project</p>
+    <h1>Project: A Computer Made of C</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a small computer, in software. It has four boxes for numbers, a memory for its
+    program, and nine instructions. You will pack instructions into bits, pick the code for each
+    one from a table of functions, and then write programs <strong>for your own
+    machine</strong>.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p>The machine has four <strong>registers</strong>, named <code>R0</code> to
+    <code>R3</code>. Each one holds an <code>int</code>. It reads one instruction at a time from
+    memory and does what it says.</p>
+
+    <p>One instruction is a 16-bit number:</p>
+
+    <figure>
+      <svg viewBox="0 0 530 106" role="img" aria-label="bits 12 to 15 holds what at address 12; bits 10 and 11 holds reg a at address 10; bits 8 and 9 holds reg b at address 8; bits 0 to 7 holds value at address 0." style="max-width:100%;height:auto;max-height:106px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="131" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="77" y="20">bits 12 to 15</text><text x="77" y="58" font-size="17">what</text><text x="77" y="92" font-size="13">12</text>
+        <rect x="143" y="30" width="139" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="212" y="20">bits 10 and 11</text><text x="212" y="58" font-size="17">reg a</text><text x="212" y="92" font-size="13">10</text>
+        <rect x="282" y="30" width="122" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="343" y="20">bits 8 and 9</text><text x="343" y="58" font-size="17">reg b</text><text x="343" y="92" font-size="13">8</text>
+        <rect x="404" y="30" width="114" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="461" y="20">bits 0 to 7</text><text x="461" y="58" font-size="17">value</text><text x="461" y="92" font-size="13">0</text>
+      </svg>
+      <figcaption>Figure 1 — One instruction. The top 4 bits say what to do, and the rest say with what.</figcaption>
+    </figure>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Number</th><th>Name</th><th>What it does</th></tr></thead>
+      <tbody>
+          <tr><td>0</td><td><code>HALT</code></td><td>stop</td></tr>
+          <tr><td>1</td><td><code>SET</code></td><td><code>a = value</code></td></tr>
+          <tr><td>2</td><td><code>COPY</code></td><td><code>a = b</code></td></tr>
+          <tr><td>3</td><td><code>ADD</code></td><td><code>a = a + b</code></td></tr>
+          <tr><td>4</td><td><code>SUB</code></td><td><code>a = a - b</code></td></tr>
+          <tr><td>5</td><td><code>MUL</code></td><td><code>a = a * b</code></td></tr>
+          <tr><td>6</td><td><code>PRINT</code></td><td>print <code>a</code> and a new line</td></tr>
+          <tr><td>7</td><td><code>JUMP</code></td><td>go on at place <code>value</code></td></tr>
+          <tr><td>8</td><td><code>JUMPNZ</code></td><td>the same, but only if <code>a</code> is not 0</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>So <code>0x1405</code> is <code>SET R1, 5</code>: <code>what</code> is 1, <code>a</code>
+    is 1, and <code>value</code> is 5.</p>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_decode.c</code></strong> packs and unpacks. <code>struct instruction
+    decode(uint16_t word)</code> splits a number into its four parts. <code>uint16_t
+    encode(struct instruction in)</code> does the opposite.</p>
+
+    <p><strong><code>02_machine.c</code></strong> runs a program. <code>int run(struct machine
+    *m, const uint16_t *program, int size)</code> does one instruction after another until
+    <code>HALT</code>. It returns <code>1</code>.</p>
+
+    <p>There are ways to go wrong, and then it returns <code>0</code> at once: an unknown
+    instruction, or a place outside the program. An endless loop is possible too, so stop after
+    100,000 steps and return <code>0</code>.</p>
+
+    <p>Use a dispatch table: an array of nine function pointers, with <code>what</code> as the
+    index. Each function gets the machine and the instruction. Let <code>PRINT</code> add the
+    number to <code>m-&gt;output</code>, so that the test can see it. The sums use
+    <code>int</code>. Do them in <code>unsigned int</code> and convert back, so that a large one
+    wraps around and is not undefined.</p>
+
+    <p><strong><code>03_computer.c</code></strong> is the whole thing: it reads a program from
+    <code>stdin</code>, as hex numbers with spaces between them, runs it, and prints the output.
+    If <code>run</code> returns 0, it prints <code>the machine stopped with an error</code>.
+    Programs have at most 256 instructions.</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> echo "1003 1401 6000 4100 8002 0000" | ./computer
+3
+2
+1</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Write a program for it</h2>
+    <p>Read the line above, one number at a time, and find out how it counts down. Then write
+    your own. Try 5 × 4 × 3 × 2 × 1. That is machine language, and you can write it now.</p>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Add an instruction, <code>READ</code>, that puts a number from the keyboard into
+    <code>a</code>. How many places in your code did you have to change?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/14-module-advanced/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=14-module-advanced/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../5-chapter-where-to-go-next/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

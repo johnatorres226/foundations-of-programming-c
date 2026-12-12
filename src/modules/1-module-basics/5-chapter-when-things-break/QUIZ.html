@@ -9,18 +9,23 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 1 · Chapter 5 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 1 · Chapter 5 of 5 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
-    <a href="../../2-module-control-flow/1-chapter-making-decisions/CONTENT.html">Next chapter →</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../../2-module-control-flow/1-chapter-making-decisions/CONTENT.html">Next module →</a>
   </nav>
 
   <footer class="chapter-foot">
@@ -41,7 +46,7 @@
         { "text": "The problem is at column 17 of line 6 — count characters from the start of that line",
           "correct": true,
           "why": "Right. `file:line:column` is the compiler's location format. Column 17 tells you exactly where on that line to look, instead of scanning the whole line yourself." },
-        { "text": "The program will take 17 seconds to compile",
+        { "text": "The compiler found 17 problems on line 6, and it is only showing you the first one of them",
           "correct": false,
           "why": "Compile time has nothing to do with this. Every number in a compiler error location describes where in the file the problem is, not how long anything takes." }
       ]
@@ -49,7 +54,7 @@
     {
       "q": "A wall of ten compiler errors appears after one small edit. What should you do first?",
       "options": [
-        { "text": "Fix all ten, then recompile once",
+        { "text": "Fix all ten before you recompile, so you do not waste time building twice",
           "correct": false,
           "why": "One real mistake often confuses the compiler about everything after it, so most of those ten errors may not be real. Fixing all ten wastes time chasing errors that were never there." },
         { "text": "Fix only the first error, then recompile before reading the rest",
@@ -66,7 +71,7 @@
         { "text": "It turns every warning the compiler would otherwise print into a hard error that stops the build",
           "correct": true,
           "why": "Right. `-Wall -Wextra` turn on the warnings worth seeing; `-Werror` makes sure you cannot ignore them and get a program anyway." },
-        { "text": "It finds warnings the compiler would otherwise miss entirely",
+        { "text": "It makes the compiler look harder, so it finds extra warnings that it would otherwise miss entirely",
           "correct": false,
           "why": "`-Wall` and `-Wextra` are what turn on more warnings. `-Werror` does not detect anything new — it changes what happens to warnings that were already going to be reported." },
         { "text": "It only affects error messages, not warnings",
@@ -97,13 +102,13 @@
         { "text": "`-g` embeds line numbers and variable names so the debugger can connect what is happening back to your source file",
           "correct": true,
           "why": "Right. Without `-g`, a debugger can still run the program, but it only sees raw instructions — no file, no line, no variable names to show you." },
-        { "text": "`-g` is required before the compiler will accept any breakpoints at all",
+        { "text": "`-g` is required before the compiler will accept any breakpoints, because breakpoints are compiled into the program itself",
           "correct": false,
           "why": "Breakpoints are a debugger feature, not a compiler one — the compiler does not know about them. `-g` only supplies the information the debugger needs to display them meaningfully." }
       ]
     },
     {
-      "q": "A program writes one slot past the end of a 5-slot heap array, then runs and prints five correct-looking numbers with no crash. What does this show?",
+      "q": "A program writes one slot past the end of a 5-slot array, then runs and prints five correct-looking numbers with no crash. What does this show?",
       "options": [
         { "text": "The program has no bug, since it printed the right output",
           "correct": false,

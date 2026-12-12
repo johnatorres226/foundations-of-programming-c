@@ -1,6 +1,6 @@
 # 11.3 — Valgrind and Memory Profiling
 
-**Status:** 🚧 Not yet written · **Module 11 — Debugging & Tooling** · **Exercises:** 3
+**Status:** ✅ Written · **Module 11 — Debugging & Tooling** · **Exercises:** 3
 
 ## Outcome
 

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 Exam — Control Flow · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Exam</p>
+    <h1>Module 2 exam: Control Flow</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../3-module-functions/1-chapter-writing-functions/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM2+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Making Decisions",
+      "q": "`int x = -1; if (x) { printf(\"yes\"); } else { printf(\"no\"); }`. What prints?",
+      "options": [
+        {
+          "text": "yes",
+          "correct": true,
+          "why": "Right. Only 0 is false, and -1 is not 0."
+        },
+        {
+          "text": "no",
+          "correct": false,
+          "why": "Being negative does not make a number false. Only 0 is."
+        },
+        {
+          "text": "Nothing, because `x` is not a comparison",
+          "correct": false,
+          "why": "An `if` takes any number. It does not need a comparison."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Making Decisions",
+      "q": "A chain checks `temp > 10`, then `else if (temp > 30)`. `temp` is 35. Which block runs?",
+      "options": [
+        {
+          "text": "The second, because it is the closer match",
+          "correct": false,
+          "why": "C does not look for the closest. It stops at the first true one."
+        },
+        {
+          "text": "The first, because it is the first true one",
+          "correct": true,
+          "why": "Right. 35 is more than 10, so the second question is never asked."
+        },
+        {
+          "text": "Both, because both conditions are true",
+          "correct": false,
+          "why": "`else if` is asked only when everything above it was false."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Making Decisions",
+      "q": "What is the difference between `x = 3` and `x == 3`?",
+      "options": [
+        {
+          "text": "Nothing, though `==` is the newer way to write it",
+          "correct": false,
+          "why": "They do very different jobs, and both are as old as C."
+        },
+        {
+          "text": "`x = 3` compares, and `x == 3` stores",
+          "correct": false,
+          "why": "It is the other way around."
+        },
+        {
+          "text": "`x = 3` stores, and `x == 3` compares",
+          "correct": true,
+          "why": "Right. One `=` puts a value in the box. Two ask a question."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Combining Conditions",
+      "q": "Which condition is true when `n` is from 1 to 10, including both ends?",
+      "options": [
+        {
+          "text": "`n >= 1 && n <= 10`",
+          "correct": true,
+          "why": "Right. Both questions must be true."
+        },
+        {
+          "text": "`n >= 1 || n <= 10`",
+          "correct": false,
+          "why": "With \"or\", every number passes. 500 is at least 1."
+        },
+        {
+          "text": "`1 <= n <= 10`",
+          "correct": false,
+          "why": "C reads this from the left. `1 <= n` gives 0 or 1, and both are below 10, so it is always true."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Combining Conditions",
+      "q": "`p != 0 && 100 / p > 5`, and `p` is 0. What happens?",
+      "options": [
+        {
+          "text": "The program divides by zero",
+          "correct": false,
+          "why": "The left side is false, so C never reaches the division."
+        },
+        {
+          "text": "The compiler refuses, because `p` could be 0",
+          "correct": false,
+          "why": "The compiler does not know the value of `p`. This is a normal and useful pattern."
+        },
+        {
+          "text": "The answer is false, and the division is skipped",
+          "correct": true,
+          "why": "Right. `&&` stops as soon as it finds a false."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Combining Conditions",
+      "q": "What is `!(a && b)` when `a` is 1 and `b` is 0?",
+      "options": [
+        {
+          "text": "0",
+          "correct": false,
+          "why": "`a && b` is 0, and `!` flips it."
+        },
+        {
+          "text": "1",
+          "correct": true,
+          "why": "Right. \"Not both\" is true, because `b` is 0."
+        },
+        {
+          "text": "-1",
+          "correct": false,
+          "why": "C's logical operators give only 0 or 1."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Repeating Work",
+      "q": "How many times does `for (int i = 0; i < 4; i++)` run its body?",
+      "options": [
+        {
+          "text": "3",
+          "correct": false,
+          "why": "It runs for 0, 1, 2, and 3. Count them: that is four numbers."
+        },
+        {
+          "text": "4",
+          "correct": true,
+          "why": "Right. It runs for 0, 1, 2, and 3."
+        },
+        {
+          "text": "5",
+          "correct": false,
+          "why": "It would with `i <= 4`."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Repeating Work",
+      "q": "You want to ask for a password, and keep asking until it is right. Which loop fits best?",
+      "options": [
+        {
+          "text": "`do`/`while`, because you must ask at least once",
+          "correct": true,
+          "why": "Right. There is nothing to check until the person has typed something."
+        },
+        {
+          "text": "`for`, because passwords have a fixed length",
+          "correct": false,
+          "why": "The number of tries is what matters, and you do not know that."
+        },
+        {
+          "text": "None, because a loop cannot read input",
+          "correct": false,
+          "why": "A loop can hold any statement, and `scanf` is one."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Repeating Work",
+      "q": "`int n = 5; while (n > 0) { printf(\"%d\", n); }`. What is wrong?",
+      "options": [
+        {
+          "text": "It never starts, because `n` is already more than 0",
+          "correct": false,
+          "why": "A true condition is what makes it start."
+        },
+        {
+          "text": "It stops one step too early",
+          "correct": false,
+          "why": "It does not stop at all."
+        },
+        {
+          "text": "Nothing changes `n`, so it never ends",
+          "correct": true,
+          "why": "Right. The body has to move `n` toward making the condition false."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Choosing Many Paths",
+      "q": "A `switch` has no `default`, and no case matches. What happens?",
+      "options": [
+        {
+          "text": "The first case runs",
+          "correct": false,
+          "why": "C jumps only to a case that matches."
+        },
+        {
+          "text": "Nothing in the switch runs, and C carries on after it",
+          "correct": true,
+          "why": "Right. `default` is optional. Without it, unmatched values do nothing."
+        },
+        {
+          "text": "The program stops with an error",
+          "correct": false,
+          "why": "It is perfectly legal. The `switch` is skipped."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Choosing Many Paths",
+      "q": "`case 1:` prints \"a\" and has no `break`. `case 2:` prints \"b\" and has one. The value is 1. What prints?",
+      "options": [
+        {
+          "text": "a",
+          "correct": false,
+          "why": "Without a `break`, C does not stop at the end of case 1."
+        },
+        {
+          "text": "b",
+          "correct": false,
+          "why": "C starts at the case that matches, which prints \"a\" first."
+        },
+        {
+          "text": "ab",
+          "correct": true,
+          "why": "Right. It falls through from case 1 into case 2, and stops at the `break` there."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: Choosing Many Paths",
+      "q": "What does `continue` do in a loop?",
+      "options": [
+        {
+          "text": "Skips the rest of this time around, and goes on to the next",
+          "correct": true,
+          "why": "Right. The loop carries on."
+        },
+        {
+          "text": "Ends the loop, and goes on to the code after it",
+          "correct": false,
+          "why": "That is `break`."
+        },
+        {
+          "text": "Starts the loop over from its first value",
+          "correct": false,
+          "why": "The loop moves forward. It does not reset."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

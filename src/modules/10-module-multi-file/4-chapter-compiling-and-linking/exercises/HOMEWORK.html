@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.4 Homework — Compiling and Linking Many Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 10 · Chapter 4 of 5 · Homework</p>
+    <h1>Homework: Compiling and Linking Many Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four folders. The first three fail to build until you fix them. Build by hand with
+    <code>cc *.c -o try</code>, so that you see the linker's message as it comes.</p>
+  </section>
+
+  <section>
+    <h2 id="undefined"><code>exercises/01_undefined/</code></h2>
+    <p>The linker says that a name is missing. The function is right there in
+    <code>sum.c</code>, and it is spelled correctly. So why can <code>main.c</code> not see
+    it?</p>
+
+    <p>Look at the <a href="../CONTENT.html#undefined">three causes</a>. Then let
+    <code>sum.c</code> include its own header, so the compiler can warn you next time. The
+    output should be <code>Total: 42, average: 14</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="duplicate"><code>exercises/02_duplicate/</code></h2>
+    <p>The same function ends up in two object files. The header is <a
+    href="../CONTENT.html#duplicate">the place to look</a>. Move what does not belong there to a
+    file where it does. The output should be <code>12 and 20</code>.</p>
+
+    <p>There is a nearly empty <code>shapes.c</code> waiting for you.</p>
+  </section>
+
+  <section>
+    <h2 id="shared-volume"><code>exercises/03_shared_volume/</code></h2>
+    <p><code>settings.h</code> defines a variable, and two files include it. The linker finds it
+    twice. Make the header <a href="../CONTENT.html#extern">promise</a> the variable, and define
+    it in <code>settings.c</code>.</p>
+
+    <p>Do not make it <code>static</code>. Then each file would have its own, and the program
+    would print the wrong number.</p>
+  </section>
+
+  <section>
+    <h2 id="hidden-volume"><code>exercises/04_hidden_volume/</code></h2>
+    <p>Now do it the better way. In <code>volume.c</code>, keep the volume in a private variable
+    that starts at 5. Write <code>get_volume</code> and <code>set_volume</code>.</p>
+
+    <p><code>set_volume</code> keeps the value between 0 and 10. Anything lower becomes 0, and
+    anything higher becomes 10. With a shared variable, <a href="../CONTENT.html#extern">who
+    would check that</a>?</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/4-chapter-compiling-and-linking</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

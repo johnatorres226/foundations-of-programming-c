@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14.4 — Performance · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 14 · Chapter 4 of 5</p>
+    <h1>Performance</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why guessing about speed goes wrong</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#measure">Measure first</a></li>
+            <li><a href="#locality">Memory order matters</a></li>
+            <li><a href="#profiler">Reading a profiler's output</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from making it faster to what comes next</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you saw how the compiler uses C's rules to make programs faster, and how
+    that surprises people who break them. This chapter asks how fast your program really is, and
+    where the time goes.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why guessing about speed goes wrong</h2>
+    <p>Your program is slow. You have a feeling where the trouble is. You spend a day on that
+    function, and now it is twice as fast. The program as a whole is 1% faster.</p>
+
+    <p>It happens to everybody, even to experts. Nearly all of the time is spent in a few lines,
+    and they are almost never the ones you suspect. So the first rule of speed has nothing to do
+    with clever code. It is: <strong>measure</strong>.</p>
+  </section>
+
+  <section class="core-idea">
+    Measure first, and then make the one part faster where the time really goes.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="measure">Measure first</h3>
+    <p>To time a whole program, put <code>time</code> in front of it:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> time ./my_program</pre>
+    </div>
+
+    <p>To time a part of it, use <code>clock()</code>, from <code>&lt;time.h&gt;</code>. It
+    counts how much the CPU has worked for you so far:</p>
+
+    <div class="code" data-file="time_a_part.c">
+<pre><code>clock_t start = clock();
+do_the_work();
+double seconds = (double) (clock() - start) / CLOCKS_PER_SEC;</code></pre>
+    </div>
+
+    <p>A few rules, so that your numbers mean something:</p>
+
+    <ul>
+      <li><strong>Build with <code>-O2</code>,</strong> and without the sanitizers. Otherwise,
+      you measure those.</li>
+      <li><strong>Run it several times.</strong> The first run is often slower. If the numbers
+      jump around, do not trust small differences.</li>
+      <li><strong>Use the result.</strong> If nobody looks at it, the compiler may remove the
+      whole work. Then it takes 0 seconds.</li>
+      <li><strong>Change one thing at a time,</strong> and measure again after it.</li>
+    </ul>
+
+    <p>And decide beforehand what is fast <strong>enough</strong>. When you get there, stop.
+    Fast code is often harder to read.</p>
+
+    <h3 id="locality">Memory order matters</h3>
+    <p>Here are two ways to add up the same table. Only the two loops have changed places:</p>
+
+    <div class="code" data-file="grid.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;time.h&gt;
+
+#define SIZE 4000
+
+static int grid[SIZE][SIZE];
+
+static double seconds(clock_t start) {
+    return (double) (clock() - start) / CLOCKS_PER_SEC;
+}
+
+int main(void) {
+    long sum = 0;
+
+    for (int row = 0; row &lt; SIZE; row++) {
+        for (int col = 0; col &lt; SIZE; col++) {
+            grid[row][col] = row + col;
+        }
+    }
+
+    clock_t start = clock();
+    for (int row = 0; row &lt; SIZE; row++) {
+        for (int col = 0; col &lt; SIZE; col++) {
+            sum += grid[row][col];
+        }
+    }
+    double by_row = seconds(start);
+
+    start = clock();
+    for (int col = 0; col &lt; SIZE; col++) {
+        for (int row = 0; row &lt; SIZE; row++) {
+            sum += grid[row][col];
+        }
+    }
+    printf("by row %.3f, by column %.3f (%ld)\n", by_row, seconds(start), sum);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -O2 grid.c -o grid
+<span class="prompt">$</span> ./grid
+by row 0.006, by column 0.079 (127968000000)</pre>
+    </div>
+
+    <p>They do the same 16 million additions. One took more than ten times as long, on the
+    computer where we tried it. Why?</p>
+
+    <p>Memory is slow, compared with the CPU. So the CPU keeps a small, fast copy of what it
+    used last, called the <span class="vocab">cache</span>. When you ask for one
+    <code>int</code>, it fetches the <strong>neighbors</strong> too, usually 64 bytes at
+    once.</p>
+
+    <p>Going along a row, the next 15 numbers are already there. Going down a column, the next
+    number is 16,000 bytes away. Every step means a new trip to slow memory.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 106" role="img" aria-label="[0][0] holds fetched at address 0; [0][1] holds fetched at address 4; [0][2] holds fetched at address 8; [0][3] holds fetched at address 12; [1][0] holds far away at address 16000." style="max-width:100%;height:auto;max-height:106px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">[0][0]</text><text x="68" y="58" font-size="17">fetched</text><text x="68" y="92" font-size="13">0</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="20">[0][1]</text><text x="180" y="58" font-size="17">fetched</text><text x="180" y="92" font-size="13">4</text>
+        <rect x="236" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="292" y="20">[0][2]</text><text x="292" y="58" font-size="17">fetched</text><text x="292" y="92" font-size="13">8</text>
+        <rect x="348" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="404" y="20">[0][3]</text><text x="404" y="58" font-size="17">fetched</text><text x="404" y="92" font-size="13">12</text>
+        <rect x="516" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="572" y="20">[1][0]</text><text x="572" y="58" font-size="17">far away</text><text x="572" y="92" font-size="13">16000</text>
+      </svg>
+      <figcaption>Figure 1 — One trip to memory brings 16 ints. By row, you use them all. By column, you use one and throw the rest away.</figcaption>
+    </figure>
+
+    <p>So: <strong>use memory in the order in which it lies there.</strong> Arrays are good at
+    this. Linked lists are bad, because each node can be anywhere. That is why an array often
+    wins, even where a list looks smarter on paper.</p>
+
+    <details class="predict">
+      <summary>You need only the <code>age</code> of a million pets, and each <code>struct
+      pet</code> is 64 bytes. Why might a separate array of ages be faster?</summary>
+      <p>In the array of structs, each trip to memory brings one age, and 60 bytes you do not
+      need. In an array of ages, it brings 16 ages.</p>
+    </details>
+
+    <h3 id="profiler">Reading a profiler's output</h3>
+    <p>A <span class="vocab">profiler</span> tells you where the time goes. It stops your
+    program many times a second, and notes which function it is in. At the end, it counts.</p>
+
+    <p>On a Mac, <code>sample</code> does that for a program that is running. On Linux, use
+    <code>perf record</code> and then <code>perf report</code>. Build with <code>-g</code> and
+    <code>-O2</code>.</p>
+
+    <p>This is a program that counts letters in a long text, on a Mac. We cut out a few
+    columns:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> sample hot 1
+    811 main  (in hot)  hot.c:6
+      809 count_slow  (in hot)  hot.c:4
+      + 809 strlen  (in libsystem_platform.dylib)
+      2 count_slow  (in hot)  hot.c:4</pre>
+    </div>
+
+    <p>It took 811 looks. Read it from the top. <code>main</code> was running in all of them. In
+    809 of them, it was inside <code>count_slow</code>, and <strong>there</strong>, inside
+    <code>strlen</code>. Only 2 found <code>count_slow</code> doing its own work. So 99% of the
+    time is spent in <code>strlen</code>. Here is why:</p>
+
+    <div class="code" data-file="count_slow.c">
+<pre><code>for (size_t i = 0; i &lt; strlen(text); i++) {
+    if (text[i] == wanted) {
+        count++;
+    }
+}</code></pre>
+    </div>
+
+    <p><code>strlen</code> walks through the whole text, and the loop calls it again <strong>on
+    every trip</strong>. For 200,000 letters, that makes 40 billion steps. Move it in front of
+    the loop, and it runs once.</p>
+
+    <p>That is the usual story. The cure was not a clever trick. The program did something again
+    and again that it needed only once. Before you try to do work faster, look for <strong>work
+    you can leave out</strong>.</p>
+
+    <p>Know, too, when to stop. If a function takes 10% of the time, then making it endlessly
+    fast saves you 10%.</p>
+
+    <details class="predict">
+      <summary>A profile says: <code>load</code> 5%, <code>parse</code> 80%, <code>print</code>
+      15%. You can make one of them twice as fast. Which one, and what do you gain?</summary>
+      <p><code>parse</code>. Its 80% becomes 40%, so the program needs 60% of the time it did
+      before. Doubling the speed of <code>print</code> would save 7.5%.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>None of these tests uses a clock, because clocks differ. They check what matters: the
+    order in which you visit memory, and how often you do the work.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=14-module-advanced/4-chapter-performance</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from making it faster to what comes next</h2>
+    <p>You know how to find out where time goes, why the order of memory matters, and that
+    leaving work out beats doing it faster. Measure, change one thing, measure again.</p>
+
+    <p>That was the last new topic of this course. One short chapter is left. <strong>Where to
+    Go Next</strong> looks at the roads that start here.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/chrono/clock">clock</a>
+  page.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-undefined-behavior/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM14C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.3 Homework — Race Conditions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 12 · Chapter 3 of 4 · Homework</p>
+    <h1>Homework: Race Conditions</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four exercises. The check runs the last three under ThreadSanitizer, so a right answer is
+    not enough. The program must have no race.</p>
+  </section>
+
+  <section>
+    <h2 id="play-it-out"><code>exercises/01_play_it_out.c</code></h2>
+    <p>Write <code>int play(const char *order)</code>. It starts with a count of 0. Two threads,
+    A and B, each do <code>count++</code> once, in <a href="../CONTENT.html#three-steps">three
+    steps</a>. The text tells you whose turn it is: in <code>"AAABBB"</code>, A does all its
+    steps, and then B does.</p>
+
+    <p>Return the count at the end. Keep track of which step each one is at, and of what each
+    has in its hand.</p>
+  </section>
+
+  <section>
+    <h2 id="own-counter"><code>exercises/02_own_counter.c</code></h2>
+    <p>This is the program from the chapter. Fix it <strong>without sharing</strong>. Each
+    thread counts in a variable of its own, and <code>main</code> adds the two after
+    joining.</p>
+
+    <p>Use a struct for each thread, as you did in chapter 12.2. The output should be
+    <code>2000000</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="read-too-soon"><code>exercises/03_read_too_soon.c</code></h2>
+    <p>There is no counter here, and it is still a race. One thread writes the answer while
+    <code>main</code> reads it. <a href="../CONTENT.html#tsan">The report</a> shows both
+    places.</p>
+
+    <p>Nothing new is needed. One line is in the wrong place. The output should be <code>answer
+    42</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="hidden-static"><code>exercises/04_hidden_static.c</code></h2>
+    <p>Each thread has its own struct, and still there is a race. <code>label</code> keeps its
+    text in a <code>static</code> array, and there is only <a href="../CONTENT.html#overlap">one
+    of those</a> for all the threads.</p>
+
+    <p>Change <code>label</code>, so that the caller passes in the array to fill. Two lines
+    should come out: <code>row 1</code> and <code>row 2</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/3-chapter-race-conditions</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

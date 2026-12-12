@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7.4 — Leaks and Use-After-Free · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 7 · Chapter 4 of 4</p>
+    <h1>Leaks and Use-After-Free</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why these mistakes hide</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#leak">Making a leak</a></li>
+            <li><a href="#use-after-free">Use-after-free</a></li>
+            <li><a href="#double-free">Freeing twice</a></li>
+            <li><a href="#report">Reading the report</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from using memory to seeing how it is laid out</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you gave every block one owner, and wrote create and destroy functions in
+    pairs. That is the plan. This chapter is about what happens when the plan slips, and how to
+    find out where.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why these mistakes hide</h2>
+    <p>Most mistakes show themselves. You get a wrong number, or a crash. Memory mistakes are
+    different. The program may run perfectly on your computer for a month and then fail on
+    someone else's.</p>
+
+    <p>A lost block costs a little memory. Lose one each second, and a program that runs all
+    week uses up the whole computer. Using a block after it is freed may work, until the day
+    something else moves in.</p>
+
+    <p>You will not find these by staring at the output. You find them with tools. So you will
+    make each mistake on purpose, and see what the tool says.</p>
+  </section>
+
+  <section class="core-idea">
+    A leak is memory you never gave back, a use-after-free is memory you used too late, and both
+    are found with tools.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="leak">Making a leak</h3>
+    <p>A <span class="vocab">memory leak</span> is a block that nobody can free anymore, because
+    its address is lost.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="leak.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *p = malloc(sizeof(int));
+    if (p == NULL) {
+        return 1;
+    }
+    *p = 1;
+
+    p = malloc(sizeof(int));
+    if (p == NULL) {
+        return 1;
+    }
+    *p = 2;
+    printf("%d\n", *p);
+    free(p);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 5, "vars": {"block 1": {"value": "?", "at": "5000"}, "p": {"value": "5000", "at": "2000", "to": "block 1"}}, "out": "", "say": "One block on the heap, and `p` points to it.", "trace": false},
+  {"line": 9, "vars": {"block 1": {"value": "1", "at": "5000"}, "p": {"value": "5000", "at": "2000", "to": "block 1"}}, "out": "", "say": "It holds 1.", "trace": false, "ask": {"q": "Line 11 stores a new address in p. What happens to block 1?", "options": [{"text": "It stays on the heap, and nothing points to it", "correct": true, "why": "`p` was the only arrow. Now nobody knows where block 1 is, so nobody can free it."}, {"text": "malloc frees it first", "correct": false, "why": "`malloc` knows nothing about `p`. It only finds new space."}, {"text": "It is used again for the second request", "correct": false, "why": "It is still taken. A block is free only after `free`."}]}},
+  {"line": 11, "vars": {"block 1": {"value": "1", "at": "5000"}, "block 2": {"value": "?", "at": "6000"}, "p": {"value": "6000", "at": "2000", "to": "block 2"}}, "out": "", "say": "The arrow moved. Block 1 is lost. This is the leak.", "trace": false},
+  {"line": 15, "vars": {"block 1": {"value": "1", "at": "5000"}, "block 2": {"value": "2", "at": "6000"}, "p": {"value": "6000", "at": "2000", "to": "block 2"}}, "out": "", "say": "`p` works fine. Nothing looks wrong.", "trace": false},
+  {"line": 17, "vars": {"block 1": {"value": "1", "at": "5000"}, "block 2": {"value": "2", "at": "6000"}, "p": {"value": "6000", "at": "2000", "to": "block 2"}}, "out": "2\n", "say": "The output is right, too."},
+  {"line": 17, "vars": {"block 1": {"value": "1", "at": "5000"}, "p": {"value": "6000", "at": "2000", "to": ""}}, "out": "2\n", "say": "This freed block 2. Block 1 is still there when the program ends.", "trace": false}
+] }
+      </script>
+    </div>
+
+    <p>There are three usual causes:</p>
+
+    <ul>
+      <li>You store a new address in your only pointer, as above.</li>
+      <li>You <code>return</code> early, and skip the <code>free</code> at the bottom.</li>
+      <li>You free a struct but not the parts it owns.</li>
+    </ul>
+
+    <p>When a program ends, the system takes back all its memory. So a leak in a short program
+    does no harm. In a program that keeps running, such as a server or a game, it adds up.</p>
+
+    <h3 id="use-after-free">Use-after-free</h3>
+    <p><span class="vocab">Use-after-free</span> means following a pointer to a block you
+    already gave back.</p>
+
+    <div class="code" data-file="after.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *age = malloc(sizeof(int));
+
+    if (age == NULL) {
+        return 1;
+    }
+    *age = 9;
+    free(age);
+    printf("%d\n", *age);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>This may print 9. That is the trouble with it. The old value is often still there, so the
+    program seems fine. Later, the same spot is given to someone else. Then you read
+    <strong>their</strong> data, or write over it.</p>
+
+    <p>A pointer like <code>age</code> after the <code>free</code> is called a <span
+    class="vocab">dangling pointer</span>. It points to a place that is no longer yours. The
+    next module comes back to it.</p>
+
+    <h3 id="double-free">Freeing twice</h3>
+    <p>A <span class="vocab">double free</span> gives back the same block two times. The second
+    one damages the lists that <code>malloc</code> uses to keep track. The program may crash
+    right there, or much later, in a part of the code that did nothing wrong.</p>
+
+    <p>It usually means that two parts of the program both believe they own the block.</p>
+
+    <div class="code" data-file="twice.c">
+<pre><code>free(name);
+/* ... a hundred lines later ... */
+free(name);</code></pre>
+    </div>
+
+    <p>Setting a pointer to <code>NULL</code> after <code>free</code> helps with both mistakes.
+    <code>free(NULL)</code> does nothing. Following <code>NULL</code> crashes right away, at the
+    line with the bug.</p>
+
+    <div class="gotcha">
+      <p>It helps only with <strong>that</strong> pointer. If <code>a</code> and <code>b</code>
+      hold the same address, then <code>free(a); a = NULL;</code> leaves <code>b</code>
+      dangling.</p>
+    </div>
+
+    <h3 id="report">Reading the report</h3>
+    <p>AddressSanitizer catches use-after-free and double free on every system. Here is what it
+    says about <code>after.c</code>, with the long lines cut short:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -g -fsanitize=address after.c -o after
+<span class="prompt">$</span> ./after
+ERROR: AddressSanitizer: heap-use-after-free on address 0x6020000000d0
+READ of size 4
+    #0 main after.c:12
+freed by thread T0 here:
+    #0 free
+    #1 main after.c:11
+previously allocated by thread T0 here:
+    #0 malloc
+    #1 main after.c:5</pre>
+    </div>
+
+    <p>It tells the life of the block, and you read it like a story told backwards:</p>
+
+    <ol>
+      <li><strong>What went wrong, and where.</strong> A read, at line 12.</li>
+      <li><strong>Who freed it.</strong> Line 11.</li>
+      <li><strong>Who asked for it.</strong> Line 5.</li>
+    </ol>
+
+    <p>Then ask: which of these three lines is the mistake? Often it is the <code>free</code>,
+    because it came too early.</p>
+
+    <p>Leaks need a different look, because the program does nothing <strong>wrong</strong>. It
+    only forgets. The tool depends on your computer.</p>
+
+    <p><strong>Linux and WSL.</strong> AddressSanitizer also checks for leaks when the program
+    ends. You need nothing more.</p>
+
+    <p><strong>Mac.</strong> AddressSanitizer cannot do that here. Use Apple's own tool,
+    <code>leaks</code>, on a program built <strong>without</strong> the sanitizer:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -g leak.c -o leak
+<span class="prompt">$</span> leaks -quiet --atExit -- ./leak
+Process 77623: 1 leak for 16 total leaked bytes.
+STACK OF 1 INSTANCE OF 'ROOT LEAK: &lt;malloc in main&gt;':
+1   leak    main + 25  leak.c:5</pre>
+    </div>
+
+    <p>Both tell you where the lost block was <strong>allocated</strong>. They cannot tell you
+    where the <code>free</code> should have been. You have to work that out: who owned it, and
+    how did it get lost?</p>
+
+    <details class="predict">
+      <summary>The report says a leaked block came from <code>copy_text</code>, which is right
+      and well tested. Where do you look for the mistake?</summary>
+      <p>In the code that <strong>called</strong> <code>copy_text</code>. It owned the new
+      string, and it did not free it.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>All four exercises are broken programs. Two of them leak, and two use memory they should
+    not. Use the tools before you read the code. Let the report lead you to the line.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=7-module-dynamic-memory/4-chapter-leaks-and-use-after-free</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from using memory to seeing how it is laid out</h2>
+    <p>That completes Module 7. You can ask for memory, grow it, hand it over, and give it back.
+    When something slips, you know which tool to use and how to read what it says. This is the
+    skill that separates people who have tried C from people who can use it.</p>
+
+    <p>You have heard about the stack and the heap. There are two more regions, and knowing all
+    four explains a lot. Module 8 opens it all up, starting with <strong>How Memory Is Laid
+    Out</strong>.</p>
+  </section>
+
+  <p>Go deeper: the <a
+  href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a> page lists
+  everything it can catch.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-ownership/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM7C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

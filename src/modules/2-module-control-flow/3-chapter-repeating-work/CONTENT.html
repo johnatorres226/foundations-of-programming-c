@@ -10,23 +10,29 @@
 <article class="chapter">
 
   <header class="chapter-head">
-    <p class="crumb">Module 2 · Chapter 3</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Chapter 3 of 4</p>
     <h1>Repeating Work</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
     <nav class="chapter-toc" aria-label="Chapter contents">
       <p>In this chapter</p>
       <ol>
-        <li><a href="#big-picture">Big picture: why C gives you three different ways to repeat something</a></li>
+        <li><a href="#big-picture">Big picture: why C has three ways to repeat</a></li>
         <li><a href="#how">How it works</a>
           <ol>
             <li><a href="#while-loop">The <code>while</code> loop</a></li>
             <li><a href="#do-while-loop">The <code>do</code>/<code>while</code> loop</a></li>
             <li><a href="#for-loop">The <code>for</code> loop</a></li>
-            <li><a href="#off-by-one">Off-by-one: getting the boundary right</a></li>
-            <li><a href="#loop-termination">Loops that don't stop: reasoning about termination</a></li>
+            <li><a href="#choosing-a-loop">Choosing a loop</a></li>
+            <li><a href="#off-by-one">Off-by-one: getting the edge right</a></li>
+            <li><a href="#loop-termination">Loops that never stop</a></li>
           </ol>
         </li>
         <li><a href="#try-it">Try it</a></li>
-        <li><a href="#zoom-out">Zooming out: from repeating one thing to choosing among many</a></li>
+        <li><a href="#zoom-out">Zooming out: from one repeated job to many paths</a></li>
         <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
       </ol>
     </nav>
@@ -34,67 +40,40 @@
 
   <!-- ===== 1. RECAP ===== -->
   <section class="recap">
-    <p>Last chapter you combined conditions with <code>&&</code>, <code>||</code>, and
-    <code>!</code>, and learned why short-circuit evaluation matters for safety — a
-    left-hand check that fails can stop an unsafe right-hand check from ever running.
-    This chapter reuses that same idea, a condition that is either true or false, for a
-    new job: not deciding whether to run a block of code once, but deciding how many
-    times to run it, and how to be sure it eventually stops.</p>
+    <p>Last chapter you joined conditions with <code>&amp;&amp;</code>, <code>||</code>, and
+    <code>!</code>, and saw C skip a check it does not need. This chapter uses conditions for
+    a new job. They will decide how many times a block of code runs.</p>
   </section>
 
   <!-- ===== 2. BIG PICTURE ===== -->
   <section class="big-picture" id="big-picture">
-    <h2>Big picture: why C gives you three different ways to repeat something</h2>
-    <p>Every program you have written so far runs each line exactly once, top to bottom.
-    That is fine for a program that prints one message or checks one condition. It falls
-    apart the moment a task is naturally repetitive: add up a hundred numbers, print every
-    row of a table, keep asking a person for input until they type something valid. Typing
-    the same line a hundred times is not a real option. A
-    <span class="vocab">loop</span> is C's answer: a block of code you write once that the
-    computer runs over and over, as many times as a condition says it should.</p>
-    <p>Each single run of a loop's body is called an
-    <span class="vocab">iteration</span>. What changes between one loop and the next is not
-    whether it repeats — every loop does that — but two much more specific questions: does
-    the body need to run at least once no matter what, and do you already know how many
-    iterations you need before the loop starts? C gives you three loop forms —
-    <code>while</code>, <code>do</code>/<code>while</code>, and <code>for</code> — because
-    those two questions have different honest answers depending on the task, and forcing
-    every task through one shape of loop hides which answer actually applies.</p>
-    <p>This is not C being generous with syntax for no reason. Every one of these three
-    forms compiles down to the same handful of machine instructions: check a condition,
-    maybe jump backward, maybe jump forward past the loop. Choosing between them is a
-    readability decision, not a performance one — the right choice tells the next person
-    reading your code (often you, in a week) what kind of repetition this is, before they
-    read a single line of the body. A <code>for</code> loop announces "this runs a known
-    number of times." A <code>while</code> loop announces "this keeps going as long as
-    something stays true, and might not run at all." A <code>do</code>/<code>while</code>
-    loop announces "this always runs at least once." Picking the wrong one is not only a
-    matter of looks — it hides the real shape of what your program does from anyone
-    reading it, including future you.</p>
-    <p>The harder problem sits underneath all three: a loop that never stops is not a
-    slower program, it is a broken one. Chapter 1.5 showed you a program can compile clean
-    under <code>-Werror</code> and still be wrong at runtime. A loop is the clearest place
-    that happens — the compiler cannot tell you whether your condition will ever become
-    false, only you can reason that out. This chapter's real subject, underneath the three
-    keywords, is that reasoning: how to look at a loop and know, before you run it, that it
-    will actually end.</p>
-    <p>A recipe makes the same three-way distinction, without ever naming it. "Stir until
-    the batter is smooth" is a <code>while</code>: you do not know in advance how many
-    stirs that takes, and if the batter came out of the bag already smooth, you would not
-    stir at all. "Add the eggs, then taste it and adjust" is a
-    <code>do</code>/<code>while</code>: tasting always happens at least once, adjusting is
-    optional after that. "Stir 20 times" is a <code>for</code>: a fixed count, known before
-    you start, with nothing in the recipe that depends on what the batter actually looks
-    like. None of the three instructions is wrong on its own — a recipe writer picks
-    whichever one actually describes when to stop, and so do you, every time you write a
-    loop.</p>
+    <h2>Big picture: why C has three ways to repeat</h2>
+    <p>So far, every line you wrote ran once at most. That works for one message. It does not
+    work for adding up a hundred numbers. Nobody wants to type the same line a hundred
+    times.</p>
+    <p>A <span class="vocab">loop</span> is a block of code that runs again and again while a
+    condition stays true. Each run is called an <span class="vocab">iteration</span>.</p>
+    <p>C has three kinds of loop. A recipe uses all three without naming them:</p>
+    <ul>
+      <li>"Stir until smooth." You do not know how many stirs it takes. If it is already
+      smooth, you stir zero times. That is <code>while</code>.</li>
+      <li>"Taste it, and add salt until it is right." You always taste at least once. That is
+      <code>do</code>/<code>while</code>.</li>
+      <li>"Stir 20 times." You know the count before you start. That is
+      <code>for</code>.</li>
+    </ul>
+    <p>The computer does not care which one you pick. All three turn into the same few machine
+    steps. The choice is for people. It tells the next reader what kind of repeating this is
+    before they read the rest.</p>
+    <p>All three share one danger. A loop that never stops is a broken program, and the
+    compiler usually cannot warn you. By the end of this chapter you will be able to look at a
+    loop and say why it stops.</p>
   </section>
 
   <!-- ===== 3. CORE IDEA ===== -->
   <section class="core-idea">
-    A loop repeats a block of code while a condition holds true, and C's three loop forms
-    — <code>while</code>, <code>do</code>/<code>while</code>, and <code>for</code> — exist
-    to match how a task's iteration count and start-up condition actually behave.
+    A loop runs a block of code again and again while a condition is true, and something in
+    the loop must change so the condition can turn false.
   </section>
 
   <!-- ===== 4. HOW IT WORKS ===== -->
@@ -102,81 +81,69 @@
     <h2>How it works</h2>
 
     <h3 id="while-loop">The <code>while</code> loop</h3>
-    <p>A <span class="vocab">while loop</span> checks a
-    <span class="vocab">condition</span> — an expression C treats as true or false, the
-    same kind you used with <code>if</code> — before every iteration. If the condition is
-    false the very first time, the body never runs at all: zero iterations is a completely
-    normal outcome for a <code>while</code> loop, not an edge case to work around.</p>
+    <p>A <span class="vocab">while loop</span> checks its
+    <span class="vocab">condition</span> first. A condition is a question with a true or false
+    answer, the same kind you put in an <code>if</code>. If it is true, the
+    <span class="vocab">loop body</span> runs. The body is the code between
+    <code>{</code> and <code>}</code>. Then C goes back up and checks again.</p>
+    <p>Step through this countdown. Watch the box for <code>n</code>.</p>
 
-    <p>The code between a loop's <code>{ }</code> is its
-    <span class="vocab">loop body</span> — the part that actually repeats. Everything
-    outside those braces, the condition and whatever comes after the loop, runs on its own
-    schedule: the condition once per iteration, the code after the loop exactly once, the
-    moment the condition finally turns false.</p>
-
-    <div class="code" data-file="countdown.c">
+    <div class="stepper">
+      <div class="code" data-file="countdown.c">
 <pre><code>#include &lt;stdio.h&gt;
 
 int main(void) {
-    int n = 5;
+    int n = 3;
 
-    while (n > 0) {
+    while (n &gt; 0) {
         printf("%d\n", n);
         n--;
     }
     printf("Liftoff!\n");
     return 0;
 }</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  { "line": 4, "vars": { "n": "3" }, "out": "", "say": "`n` starts at 3." },
+  { "line": 6, "vars": { "n": "3" }, "out": "", "say": "Check. Is 3 > 0? Yes. The body runs." },
+  { "line": 7, "vars": { "n": "3" }, "out": "3\n", "say": "The body prints `n`." },
+  { "line": 8, "vars": { "n": "2" }, "out": "3\n", "say": "`n--` takes one away from `n`. That is the end of the body, so C goes back up to the check." },
+  { "line": 6, "vars": { "n": "2" }, "out": "3\n", "say": "Check. Is 2 > 0? Yes. The body runs again." },
+  { "line": 7, "vars": { "n": "2" }, "out": "3\n2\n", "say": "It prints 2." },
+  { "line": 8, "vars": { "n": "1" }, "out": "3\n2\n", "say": "Now `n` is 1. Back up to the check.",
+    "ask": { "q": "Will the body run again?", "options": [
+      { "text": "Yes", "correct": true, "why": "1 > 0 is true. The loop does not stop early because the number is small." },
+      { "text": "No", "correct": false, "why": "1 > 0 is still true, so the body runs one more time. The condition stops the loop at 0, not at 1." } ] } },
+  { "line": 7, "vars": { "n": "1" }, "out": "3\n2\n1\n", "say": "It prints 1." },
+  { "line": 8, "vars": { "n": "0" }, "out": "3\n2\n1\n", "say": "Now `n` is 0. Back up to the check.",
+    "ask": { "q": "Will the body run again?", "options": [
+      { "text": "Yes", "correct": false, "why": "0 > 0 is false. Zero is not greater than itself, so the loop ends here and 0 is never printed." },
+      { "text": "No", "correct": true, "why": "0 > 0 is false, so the loop ends. That is why 0 is never printed." } ] } },
+  { "line": 10, "vars": { "n": "0" }, "out": "3\n2\n1\nLiftoff!\n", "say": "C moves on to the first line after the loop. This line runs once." }
+] }
+      </script>
     </div>
 
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror countdown.c -o countdown
-<span class="prompt">$</span> ./countdown
-5
-4
-3
-2
-1
-Liftoff!</pre>
-    </div>
-
-    <p>Read this the way the computer does. Check <code>n > 0</code>. It is true (n is
-    5), so run the body: print <code>5</code>, then subtract one from <code>n</code>. Go
-    back to the top. Check again. Keep doing this until <code>n</code> reaches
-    <code>0</code>, at which point <code>n > 0</code> is false, the loop ends, and control
-    falls through to <code>printf("Liftoff!\n")</code>. Nothing here is special syntax —
-    it is the same kind of condition you have already written in an <code>if</code>,
-    checked over and over instead of once.</p>
+    <p>The check comes first, so the body might never run. If <code>n</code> started at
+    <code>0</code>, you would see only <code>Liftoff!</code>. Zero iterations is a normal
+    result, not a mistake.</p>
 
     <div class="gotcha">
-      <p>C's <code>if</code> and loops all attach to exactly one statement unless you wrap
-      the body in <code>{ }</code>. <code>while (n > 0) printf("%d\n", n); n--;</code>
-      (no braces) only repeats the <code>printf</code> — the <code>n--;</code> is a
-      separate statement that runs once, after the loop, not part of it. Since
-      <code>n</code> never changes inside the actual loop body, that version never
-      terminates. Always use <code>{ }</code> around a loop body with more than one
-      statement, and most style guides say to use it even for one statement, since adding
-      a second line later is an easy way to reintroduce this exact bug.</p>
+      <p>Always put <code>{ }</code> around a loop body. Without them, only the first
+      statement repeats. In <code>while (n &gt; 0) printf("%d\n", n); n--;</code> the
+      <code>n--</code> is outside the loop. So <code>n</code> never changes, and the loop
+      prints forever.</p>
     </div>
 
-    <p>Of the three loop forms this chapter covers, <code>while</code> is the most basic
-    one — the other two are really <code>while</code> wearing different clothes.
-    <code>do</code>/<code>while</code> is a <code>while</code> loop with its first
-    condition check skipped. <code>for</code> is a <code>while</code> loop with its setup
-    and update lines folded onto one line instead of scattered across three. Anything you
-    can write with <code>for</code> or <code>do</code>/<code>while</code>, you could also
-    write with a plain <code>while</code> — the other two forms exist purely to say, in
-    the shape of the code itself, which specific pattern of repetition you mean.</p>
-
     <h3 id="do-while-loop">The <code>do</code>/<code>while</code> loop</h3>
-    <p>A <span class="vocab">do/while loop</span> flips the order: it runs the body first,
-    and checks the condition afterward, at the bottom. That means the body always runs at
-    least once, even if the condition was already false before the loop started. This is
-    the one situation a plain <code>while</code> cannot express directly — with
-    <code>while</code>, a false condition on the first check skips the body entirely, no
-    exceptions.</p>
+    <p>A <span class="vocab">do/while loop</span> turns the order around. It runs the body
+    first and checks after. So the body always runs at least once.</p>
+    <p>In this example the condition is false from the very start. See what happens
+    anyway.</p>
 
-    <div class="code" data-file="do_while_demo.c">
+    <div class="stepper">
+      <div class="code" data-file="do_while_demo.c">
 <pre><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -185,129 +152,132 @@ int main(void) {
     do {
         printf("n is %d\n", n);
         n++;
-    } while (n < 0);
+    } while (n &lt; 0);
 
     return 0;
 }</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  { "line": 4, "vars": { "n": "0" }, "out": "", "say": "`n` starts at 0. Look ahead to the check: `n < 0`. It is already false.",
+    "ask": { "q": "Will the body run at all?", "options": [
+      { "text": "Yes, once", "correct": true, "why": "The check sits at the bottom. C does not see it until the body has run." },
+      { "text": "No", "correct": false, "why": "A `while` loop would skip the body here. `do`/`while` runs the body before it looks at the check." } ] } },
+  { "line": 7, "vars": { "n": "0" }, "out": "n is 0\n", "say": "The body runs. No check has happened yet." },
+  { "line": 8, "vars": { "n": "1" }, "out": "n is 0\n", "say": "`n++` adds one to `n`." },
+  { "line": 9, "vars": { "n": "1" }, "out": "n is 0\n", "say": "Now the check. Is 1 < 0? No. The loop ends after one iteration." },
+  { "line": 11, "vars": { "n": "1" }, "out": "n is 0\n", "say": "The program is done." }
+] }
+      </script>
     </div>
 
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror do_while_demo.c -o do_while_demo
-<span class="prompt">$</span> ./do_while_demo
-n is 0</pre>
-    </div>
-
-    <p>Notice the condition, <code>n < 0</code>, is false from the very first check — n
-    is <code>0</code>, not negative. A <code>while (n < 0) { ... }</code> written the same
-    way would print nothing at all, since it checks before running anything. The
-    <code>do</code>/<code>while</code> version still prints <code>n is 0</code> exactly
-    once, because it always runs the body before it ever looks at the condition. Reach for
-    <code>do</code>/<code>while</code> specifically when a task must happen at least once
-    by definition — no reasonable version of the task can run zero times — and only
-    afterward decides whether to repeat.</p>
+    <p>You will need this one the least. Use it when the job makes no sense zero times. The
+    best example is asking a question. You have to ask once before there is any answer to
+    check.</p>
 
     <div class="gotcha">
-      <p><code>do</code>/<code>while</code> is the one loop that needs a semicolon after
-      its condition: <code>do { ... } while (n < 0);</code>. Forget it, and most compilers
-      report a confusing error pointing at the <em>next</em> line, not the missing
-      semicolon itself, since the parser was still expecting one when it read further.
-      If a <code>do</code>/<code>while</code> loop won't compile and the error looks like
-      it is about something unrelated below it, check the semicolon first.</p>
+      <p>This is the only loop that needs a semicolon after its condition:
+      <code>} while (n &lt; 0);</code>. Leave it out and the compiler says
+      <code>expected ';' after do/while statement</code>.</p>
     </div>
 
-    <p><code>do</code>/<code>while</code> is the least common of the three loop forms in
-    real C code, precisely because "must run at least once" is a narrower situation than
-    it first sounds. The classic case is asking a person for input and re-asking only if
-    what they typed was invalid — you cannot check whether their answer was valid before
-    they have given one, so the asking has to happen first, and the checking second. A
-    later chapter puts real input reading into that pattern; for now, notice the shape:
-    <code>do { get an answer; } while (the answer was not good enough);</code>. Whenever
-    you catch yourself writing a <code>while</code> loop and then also writing a copy of
-    its body directly above it so the first check has something to look at, that duplication
-    is usually a sign the task actually wanted <code>do</code>/<code>while</code> all
-    along.</p>
-
     <h3 id="for-loop">The <code>for</code> loop</h3>
-    <p>A <span class="vocab">for loop</span> is a <code>while</code> loop with its three
-    moving parts gathered into one line: where the loop variable starts, what condition
-    keeps it going, and how it changes after each iteration.</p>
+    <p>Look back at the countdown. Three lines controlled it: one to start <code>n</code>, one
+    to check it, and one to change it. They were spread out. A
+    <span class="vocab">for loop</span> puts all three on one line:</p>
+    <ul>
+      <li><code>int i = 1</code> is the <strong>initializer</strong>. It runs once, at the
+      start.</li>
+      <li><code>i &lt;= 3</code> is the <strong>condition</strong>. C checks it before every
+      iteration.</li>
+      <li><code>i++</code> is the <strong>update</strong>. It runs after the body, every
+      time.</li>
+    </ul>
 
-    <div class="code" data-file="times_table.c">
+    <div class="stepper">
+      <div class="code" data-file="times_table.c">
 <pre><code>#include &lt;stdio.h&gt;
 
 int main(void) {
-    for (int i = 1; i &lt;= 5; i++) {
-        printf("%d x 3 = %d\n", i, i * 3);
+    for (int i = 1; i &lt;= 3; i++) {
+        printf("%d x 5 = %d\n", i, i * 5);
     }
     return 0;
 }</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  { "line": 4, "vars": { "i": "1" }, "out": "", "say": "Initializer. `int i = 1` runs once. It never runs again." },
+  { "line": 4, "vars": { "i": "1" }, "out": "", "say": "Condition. Is 1 <= 3? Yes. The body runs." },
+  { "line": 5, "vars": { "i": "1" }, "out": "1 x 5 = 5\n", "say": "The body prints the first row.",
+    "ask": { "q": "Which part of the `for` line runs next?", "options": [
+      { "text": "`i++`", "correct": true, "why": "The update runs after the body. Then C checks the condition again." },
+      { "text": "`i <= 3`", "correct": false, "why": "The check does come, but `i++` runs first. If it did not, C would check the same number twice." },
+      { "text": "`int i = 1`", "correct": false, "why": "The initializer runs only once. If it ran again, `i` would go back to 1 and the loop would never end." } ] } },
+  { "line": 4, "vars": { "i": "2" }, "out": "1 x 5 = 5\n", "say": "Update. `i` is now 2. Then the condition: is 2 <= 3? Yes." },
+  { "line": 5, "vars": { "i": "2" }, "out": "1 x 5 = 5\n2 x 5 = 10\n", "say": "The second row." },
+  { "line": 4, "vars": { "i": "3" }, "out": "1 x 5 = 5\n2 x 5 = 10\n", "say": "Update. `i` is now 3.",
+    "ask": { "q": "The condition is `i <= 3`. Will the body run?", "options": [
+      { "text": "Yes", "correct": true, "why": "3 <= 3 is true. The `=` part lets the last number in." },
+      { "text": "No", "correct": false, "why": "`<=` means less than or equal. 3 is equal to 3, so the check passes. With `<` you would be right." } ] } },
+  { "line": 5, "vars": { "i": "3" }, "out": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n", "say": "The third row." },
+  { "line": 4, "vars": { "i": "4" }, "out": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n", "say": "Update. `i` is now 4. Is 4 <= 3? No. The loop ends." },
+  { "line": 7, "vars": {}, "out": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n", "say": "`i` is gone. It only lived inside the loop." }
+] }
+      </script>
     </div>
 
-    <div class="terminal">
-<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror times_table.c -o times_table
-<span class="prompt">$</span> ./times_table
-1 x 3 = 3
-2 x 3 = 6
-3 x 3 = 9
-4 x 3 = 12
-5 x 3 = 15</pre>
-    </div>
+    <p>The last step matters. A variable made inside the <code>for</code> line belongs to that
+    loop. Use <code>i</code> after the closing <code>}</code> and the compiler says it does not
+    know the name. That is handy: the next loop can have its own <code>i</code>.</p>
 
-    <p>The three parts inside <code>for ( ; ; )</code> run in a fixed order, and it is
-    worth naming each one exactly once: <code>int i = 1</code> is the
-    <strong>initializer</strong>, and it runs exactly once, before the loop starts
-    anything. <code>i <= 5</code> is the <strong>condition</strong>, checked before every
-    iteration, the same as a <code>while</code>. <code>i++</code> is the
-    <strong>update</strong>, and it runs after the body, at the end of every iteration —
-    not before, and not instead of the body. Writing this same loop with
-    <code>while</code> takes three separate lines instead of one:</p>
+    <p>Here is the same loop written with <code>while</code>. It does the same job with the
+    three parts spread out again:</p>
 
     <div class="code" data-file="times_table_while.c">
 <pre><code>int i = 1;
-while (i &lt;= 5) {
-    printf("%d x 3 = %d\n", i, i * 3);
+while (i &lt;= 3) {
+    printf("%d x 5 = %d\n", i, i * 5);
     i++;
 }</code></pre>
     </div>
 
-    <p>Both versions do exactly the same thing. The <code>for</code> version is preferred
-    whenever you already know, before the loop starts, roughly how many times it needs to
-    run and what is counting up (or down) to get there — a fixed range, a count, a table.
-    Gathering the start, the check, and the update onto one line means all three are
-    sitting next to each other, so a reader (and you, checking your own work) can see the
-    whole shape of the repetition at a glance, instead of hunting for the update
-    somewhere inside the body.</p>
-
     <div class="gotcha">
-      <p>A loop condition is a comparison, written with <code>&lt;</code>,
-      <code>&lt;=</code>, or <code>==</code>. Typing a single <code>=</code> instead — an
-      assignment — is valid C, so the compiler will not stop you: <code>for (int i = 0;
-      i = 5; i++)</code> assigns <code>5</code> to <code>i</code> every single iteration,
-      and <code>5</code> is treated as true (any nonzero number is), so the condition
-      never becomes false. This is one of the most common ways beginners accidentally
-      write an infinite loop, and it is worth reading your own loop conditions back once,
-      slowly, checking for a lone <code>=</code> where you meant <code>==</code>.</p>
+      <p>One <code>=</code> stores a value. Two, <code>==</code>, compare. If you type
+      <code>i = 3</code> as the condition, you store <code>3</code> in <code>i</code> every
+      time. Since <code>3</code> is not zero, C reads it as true, forever. This course's flags
+      stop you with <code>using the result of an assignment as a condition</code> on a Mac, and
+      a similar message on Linux.</p>
     </div>
 
-    <p>A variable declared inside the <code>for</code>'s own parentheses, like
-    <code>i</code> above, only exists inside that loop — the moment the loop ends, C
-    forgets <code>i</code> entirely, and trying to use it in a <code>printf</code> after
-    the closing <code>}</code> is a compile error, not a leftover value. This mirrors
-    Chapter 1.3's rule about a variable declared inside <code>main</code>'s braces: where
-    you declare something decides how long it lives. It also means two different
-    <code>for</code> loops in the same function can both use <code>i</code> as their
-    counter without conflict, since each loop's <code>i</code> belongs only to that loop.
-    You can also leave any of the three parts empty — <code>for (;;) { ... }</code> is a
-    loop with no built-in condition at all, which runs forever unless something inside the
-    body itself decides to stop it. Next chapter's <code>break</code> is exactly how a loop
-    body makes that decision.</p>
+    <h3 id="choosing-a-loop">Choosing a loop</h3>
+    <p>Ask two questions, in this order.</p>
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Question</th><th>If yes, use</th></tr></thead>
+      <tbody>
+        <tr><td>Do I know the count before I start?</td><td><code>for</code></td></tr>
+        <tr><td>Must the body run at least once?</td><td><code>do</code>/<code>while</code></td></tr>
+        <tr><td>Neither one?</td><td><code>while</code></td></tr>
+      </tbody>
+    </table>
+    </div>
 
-    <h3 id="off-by-one">Off-by-one: getting the boundary right</h3>
-    <p>An <span class="vocab">off-by-one error</span> is a loop that runs one time too
-    many, or one time too few, because its condition drew the boundary in the wrong place.
-    It is called that because the bug is never "the loop is completely wrong" — it is
-    almost right, out by exactly one iteration, which is exactly what makes it easy to
-    miss.</p>
+    <details class="predict">
+      <summary>You want to halve a number again and again until it is below 1. Some numbers
+      start below 1. Which loop fits?</summary>
+      <p><code>while</code>. You do not know the count. And a number that starts below 1 needs
+      zero halvings, so the body must be able to run zero times.</p>
+    </details>
+
+    <details class="predict">
+      <summary>You want to print the 12 months. Which loop fits?</summary>
+      <p><code>for</code>. You know the count before you start: 12.</p>
+    </details>
+
+    <h3 id="off-by-one">Off-by-one: getting the edge right</h3>
+    <p>An <span class="vocab">off-by-one error</span> is a loop that runs one time too many or
+    one time too few. The loop is almost right, and that makes it easy to miss.</p>
 
     <div class="code" data-file="off_by_one.c">
 <pre><code>#include &lt;stdio.h&gt;
@@ -321,7 +291,9 @@ int main(void) {
 }</code></pre>
     </div>
 
-    <div class="terminal">
+    <details class="predict">
+      <summary>The comment says 1 through 5. What does it really print?</summary>
+      <div class="terminal">
 <pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror off_by_one.c -o off_by_one
 <span class="prompt">$</span> ./off_by_one
 1
@@ -329,14 +301,9 @@ int main(void) {
 3
 4</pre>
     </div>
-
-    <p><code>5</code> never prints. The condition <code>i < 5</code> is false the moment
-    <code>i</code> reaches <code>5</code>, so the loop stops one iteration short of what
-    "1 through 5" actually means. The fix is <code>i <= 5</code> — include the endpoint,
-    not stop before it. There is no shortcut that avoids this trap other than checking,
-    for every loop you write, exactly which numbers it is supposed to touch and reading
-    your condition back against that: does it include the first one, and does it include
-    the last one?</p>
+      <p>The 5 is missing. When <code>i</code> reaches 5, the check <code>5 &lt; 5</code> is
+      false, so the loop ends before it prints.</p>
+    </details>
 
     <figure>
       <svg viewBox="0 0 460 120" role="img" aria-label="Five boxes numbered 1 through 5 in
@@ -369,143 +336,86 @@ int main(void) {
         <text x="180" y="111" text-anchor="middle" font-size="11" fill="currentColor"
               stroke="none" font-family="system-ui" opacity=".65">boxes 1 through 5, none skipped</text>
       </svg>
-      <figcaption>Figure 1 — <code>i &lt; 5</code> excludes the boundary value itself;
-      <code>i &lt;= 5</code> includes it. The right choice depends only on whether your
-      task's last value is meant to count.</figcaption>
+      <figcaption>Figure 1 — <code>i &lt; 5</code> leaves the last number out.
+      <code>i &lt;= 5</code> lets it in.</figcaption>
     </figure>
 
-    <p>This chapter's fourth exercise, counting multiples of a step up to a limit, is
-    built around exactly this boundary. When the limit itself is one of the multiples
-    (like <code>9</code> being a multiple of <code>3</code>), the condition has to accept
-    it, not stop one short of it.</p>
+    <p>To catch this, test the two ends by hand. Is the first number handled? Is the last one?
+    You do not need to check the middle.</p>
 
-    <p>The same boundary question shows up the other direction, too, once counting starts
-    from <code>0</code> instead of <code>1</code> — which is exactly how Module 4's arrays
-    count. A list of <code>5</code> items is numbered <code>0</code>, <code>1</code>,
-    <code>2</code>, <code>3</code>, <code>4</code> — five positions, but the last one is
-    <code>4</code>, not <code>5</code>. A loop meant to touch every item, written
-    <code>for (int i = 0; i <= 5; i++)</code>, runs one time too many instead of too few,
-    reaching for a sixth position that was never part of the list. "How many items" and
-    "what is the last valid position" are off by one from each other whenever counting
-    starts at <code>0</code>, and mixing the two up is the single most common off-by-one
-    mistake once arrays enter the picture.</p>
+    <p>Watch for this again in Module 4. There, C counts from <code>0</code>. Five items get the
+    numbers 0, 1, 2, 3, and 4. The last number is 4, not 5, so those loops use
+    <code>&lt;</code>.</p>
 
-    <h3 id="loop-termination">Loops that don't stop: reasoning about termination</h3>
-    <p>An <span class="vocab">infinite loop</span> is a loop whose condition never becomes
-    false, so it never stops on its own. The program does not crash — it keeps running,
-    forever, doing whatever the body does, until something outside the program
-    (you, pressing Ctrl-C, or the operating system running out of patience) kills it. This
-    is the failure mode Chapter 1.5 warned you about: a program that compiles clean and
-    starts up fine, but is still wrong.</p>
+    <h3 id="loop-termination">Loops that never stop</h3>
+    <p>An <span class="vocab">infinite loop</span> is a loop whose condition never turns false.
+    The program does not crash. It keeps going until you stop it.</p>
 
     <div class="code" data-file="broken_countdown.c">
-<pre><code>/* BROKEN — do not run this. n never changes, so n &gt; 0 is always true. */
-int n = 5;
+<pre><code>/* BROKEN. One line is missing. */
+int n = 3;
 while (n &gt; 0) {
     printf("%d\n", n);
 }</code></pre>
     </div>
 
-    <p>Compare that to the working countdown from the start of this chapter. The only
-    difference is one missing line, <code>n--;</code>. Without it, <code>n</code> is
-    <code>5</code> forever, <code>n > 0</code> is true forever, and the loop prints
-    <code>5</code> forever. If you ever run a program and it seems to hang — no output,
-    no prompt back, nothing — a loop that forgot to update its own condition is the first
-    thing to suspect. Ctrl-C, the interrupt key Chapter 1.5 introduced for stopping a
-    stuck program, is exactly the tool for getting your terminal back when this happens.</p>
+    <details class="predict">
+      <summary>Compare this with the first countdown. What is missing, and what will you
+      see?</summary>
+      <p>The line <code>n--;</code> is missing. <code>n</code> stays 3, so
+      <code>n &gt; 0</code> stays true. The screen fills with 3s. Press <kbd>Ctrl</kbd> and
+      <kbd>C</kbd> together to stop it.</p>
+    </details>
 
-    <p>The way to be sure a loop terminates, before you ever run it, is to find one
-    quantity in the condition that moves, every single iteration, toward the value that
-    makes the condition false — and to check it actually can get there. In the countdown,
-    that quantity is <code>n</code>: it strictly decreases by exactly <code>1</code> each
-    time, and it starts at a normal, finite number, so it is guaranteed to reach
-    <code>0</code> eventually. In the times-table <code>for</code> loop, <code>i</code>
-    strictly increases toward <code>5</code>. This chapter's fifth exercise asks you to
-    reason about a loop the other direction — a value that doubles every iteration —
-    and to see why doubling toward a target is equally guaranteed to arrive as counting
-    down by ones, even though it gets there in fewer steps.</p>
+    <p>Before you run a loop, ask three questions:</p>
+    <ol>
+      <li>Which variable is in the condition?</li>
+      <li>Does the body change it every time?</li>
+      <li>Does it move toward the value that makes the condition false, and land there?</li>
+    </ol>
+    <p>Think of climbing stairs to the fifth floor. You get there if every step takes you up.
+    You never get there if you walk in place. The picture breaks down in one spot: stairs do
+    not let you jump past your floor. A loop can.</p>
+
+    <details class="predict">
+      <summary><code>int n = 10; while (n != 0) { n = n - 3; }</code> The number goes down every
+      time. Does the loop stop when it should?</summary>
+      <p>No. <code>n</code> goes 10, 7, 4, 1, and then -2. It jumps right past 0, so
+      <code>n != 0</code> stays true. Write <code>n &gt; 0</code> instead, and passing 0 is
+      enough to stop.</p>
+    </details>
 
     <div class="gotcha">
-      <p>"It decreases" is not automatically enough — it has to decrease
-      <em>toward something the condition actually stops at</em>. A loop counting down an
-      <code>unsigned int</code> with <code>while (n >= 0)</code> never stops: an unsigned
-      type cannot go below <code>0</code>, so when <code>n</code> reaches <code>0</code>
-      and the loop subtracts one more, it wraps around to a huge positive number instead
-      of becoming negative — the exact wraparound Chapter 1.3 covered — and
-      <code>n >= 0</code> stays true forever. The quantity has to reach the condition's
-      actual stopping point, not merely head in a promising direction.</p>
+      <p>An <code>unsigned int</code> can never be below 0. So <code>while (n &gt;= 0)</code>
+      never stops when <code>n</code> is unsigned. At 0, taking one away wraps around to a huge
+      number, as you saw in Chapter 1.3.</p>
     </div>
-
-    <p>A staircase makes the reasoning concrete without any code at all. Someone climbing
-    a staircase to a specific floor is guaranteed to arrive eventually, as long as every
-    step actually moves them one step closer, and the staircase has a finite number of
-    steps. If a "step" ever failed to move them closer — if they stepped in place, or the
-    staircase turned out to have no top floor — climbing would never finish, no matter how
-    much climbing happened. That is the entire test for whether a loop terminates: does
-    every iteration genuinely move the loop variable one step closer to the condition's
-    stopping point, and is the distance to travel finite? Not every loop you write later in
-    this course can be checked this cleanly — a loop that searches a list for a value that
-    might not be in it needs a second way out, which is exactly what <code>break</code> is
-    for, next chapter — but the countdown, doubling, and boundary examples in this chapter
-    all pass the staircase test directly.</p>
   </section>
 
   <!-- ===== 5. TRY IT ===== -->
   <section class="try-it" id="try-it">
-    <p>You read how <code>while</code>, <code>do</code>/<code>while</code>, and
-    <code>for</code> each decide when to check their condition and how many times they
-    run, plus the two traps that catch nearly every beginner loop at some point: the
-    off-by-one boundary, and a condition that never turns false. Now write five small
-    functions that put each of those ideas to work:
-    <code>exercises/01_sum_of_digits.c</code>, <code>02_count_digits.c</code>,
-    <code>03_sum_range.c</code>, <code>04_count_multiples.c</code>, and
-    <code>05_first_power_of_two_at_least.c</code>.</p>
-    <p><a href="exercises/HOMEWORK.html">Open your homework →</a> for what each one asks,
-    why, and a hint if you get stuck.</p>
-    <p>Check your work with <code>make check-mine</code>. To check only this chapter, run
-    <code>make check-mine CHAPTER=2-module-control-flow/3-chapter-repeating-work</code>.
-    Each exercise is a small function; the test file compiled alongside it calls that
-    function and checks its return value with <code>assert</code>.</p>
+    <p>You have watched loops run one step at a time. Now you write five of them. Each one is
+    the body of a small function, and each uses one idea from this chapter.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>To check your work, run
+    <code>make check-mine CHAPTER=2-module-control-flow/3-chapter-repeating-work</code>. It
+    tells you which exercise is next.</p>
   </section>
 
   <!-- ===== 6. ZOOM OUT ===== -->
   <section class="zoom-out" id="zoom-out">
-    <h2>Zooming out: from repeating one thing to choosing among many</h2>
-    <p>You can now choose the right loop for a task — <code>while</code> when zero
-    iterations is a real possibility, <code>do</code>/<code>while</code> when the body
-    must run at least once by definition, <code>for</code> when you already know roughly
-    how many iterations you need — and, equally important, you can look at a loop you
-    did not write and check whether it actually terminates: find the quantity that moves
-    toward the stopping condition every iteration, and confirm it can really get there.</p>
-    <p>Every loop in this chapter picked one specific job and repeated it, the same job,
-    every single iteration. Real programs often need to do something slightly different
-    depending on which iteration it is, or on some other condition checked partway through
-    the loop's own body — skip this one, stop early once you find what you were looking
-    for, react differently to a handful of specific cases. Next chapter, <strong>Choosing
-    Many Paths</strong>, covers <code>switch</code>, C's tool for picking one path out of
-    several based on a single value, and explains <span class="vocab">fall-through</span>
-    — what happens between two <code>switch</code> cases if you forget to say otherwise.
-    It also names two keywords this chapter deliberately left alone,
-    <code>break</code> and <code>continue</code>: both jump out of a loop's normal flow
-    early, and next chapter is where you learn to reach for each of them on purpose,
-    not by accident.</p>
-    <p>Every module ahead assumes you can read a loop and immediately answer three
-    questions: what is it repeating, why did the author pick this loop form over the
-    other two, and will it actually stop. Arrays and strings, starting in Module 4, are
-    walked almost entirely with <code>for</code> loops — a loop over every element of a
-    fixed-size list is the single most common loop shape in the rest of this course, and
-    it is built from exactly the three parts you learned above to read at a glance. Loops
-    inside functions, Module 3's subject, work no differently than the loops in this
-    chapter's <code>main</code> — a loop does not care whether it is sitting in
-    <code>main</code> or in a function you wrote yourself, only that its body and
-    condition are still correct wherever it lives.</p>
-    <p>One shape you have not seen yet is a loop inside another loop — a
-    <span class="vocab">nested loop</span>, where each single iteration of the outer loop
-    runs the entire inner loop from start to finish. Printing a full multiplication table,
-    not only one row like this chapter's example, needs exactly that: an outer loop over
-    each row, and an inner loop, a complete copy of this chapter's <code>for</code> loop,
-    over each column within it. Nothing new to learn there either — it is the same three
-    loop forms, the same termination reasoning, applied twice, once inside the other.</p>
+    <h2>Zooming out: from one repeated job to many paths</h2>
+    <p>You can now repeat work three ways and say why a loop stops. That second skill is the one
+    to keep. Every loop you read from here on gets the same question: what changes, and where
+    does it end?</p>
+    <p>Loops show up in almost every later chapter. In Module 4 a <code>for</code> loop walks
+    through a list of numbers or the letters of a word. Loops can also go inside other loops. A
+    full times table needs that: one loop for the rows, and one inside it for the columns. You
+    already know all the pieces.</p>
+    <p>So far your loops do the same job every time. Next chapter, <strong>Choosing Many
+    Paths</strong>, you will pick between several jobs with <code>switch</code>. You will also
+    meet <code>break</code> and <code>continue</code>, which let you leave a loop early or skip
+    ahead.</p>
   </section>
 
   <p>Go deeper: learn-c.org's
@@ -521,7 +431,7 @@ while (n &gt; 0) {
 
   <nav class="chapter-nav">
     <a href="../2-chapter-combining-conditions/CONTENT.html">← Previous chapter</a>
-    <a href="QUIZ.html">Take the quiz →</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
   </nav>
 
   <footer class="chapter-foot">
@@ -530,5 +440,7 @@ while (n &gt; 0) {
   </footer>
 
 </article>
+
+<script src="../../../../assets/stepper.js"></script>
 </body>
 </html>

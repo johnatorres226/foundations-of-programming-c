@@ -18,8 +18,9 @@ escape sequence — a backslash plus a letter meaning something other than the l
 
 **A program is missing the closing `"` on one of its string literals, part-way through. What
 happens?**
-The compiler keeps reading the rest of the file as if it were part of that string. The error
-it reports often points somewhere far from the real mistake.
+The compiler stops with an error, because a string must close on the line it starts on. It
+reports `missing terminating '"' character`, often with more errors after it. Fix the first
+one and compile again.
 
 **What does `return 0;` at the end of `main` communicate?**
 The program ran successfully — this is the exit status the operating system reads. By

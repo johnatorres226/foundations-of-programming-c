@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13.2 — Atomics · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 13 · Chapter 2 of 4</p>
+    <h1>Atomics</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why one number does not always need a lock</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#counter">An atomic counter</a></li>
+            <li><a href="#load-store">Loading and storing</a></li>
+            <li><a href="#limits">What atomics do not protect</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one small step to a big standstill</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you learned that a lock does two jobs: it keeps others out, and it makes
+    sure that they see what you wrote. Without it, a plain variable promises nothing between
+    threads. This chapter is about variables that do promise something.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why one number does not always need a lock</h2>
+    <p>A mutex around <code>count++</code> works. But it is like locking the whole bathroom in
+    order to wash your hands. For one small number, there is something lighter.</p>
+
+    <p>Modern CPUs have a special instruction: read, add, and write back in <strong>one
+    step</strong>, and let nobody in between. C gives you this through <span
+    class="vocab">atomic</span> variables. "Atomic" comes from a Greek word that means "cannot
+    be cut". Either all of it has happened, or none of it.</p>
+  </section>
+
+  <section class="core-idea">
+    An operation on an atomic variable happens as one step, and other threads see it in a
+    sensible order.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="counter">An atomic counter</h3>
+    <div class="code" data-file="atomic_count.c">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdatomic.h&gt;
+#include &lt;stdio.h&gt;
+
+static atomic_int count = 0;
+
+static void *add_many(void *arg) {
+    (void) arg;
+    for (int i = 0; i &lt; 1000000; i++) {
+        atomic_fetch_add(&amp;count, 1);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a;
+    pthread_t b;
+
+    if (pthread_create(&amp;a, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    if (pthread_create(&amp;b, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%d\n", atomic_load(&amp;count));
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror atomic_count.c -o atomic_count
+<span class="prompt">$</span> ./atomic_count
+2000000</pre>
+    </div>
+
+    <p>This is the race from chapter 12.3, with two small changes: the type is
+    <code>atomic_int</code>, and the adding is done by <code>atomic_fetch_add</code>. It is
+    right, every time. There is no lock.</p>
+
+    <p><code>atomic_fetch_add</code> also <strong>returns the old value</strong>. That is handy
+    for giving out numbers. Each thread that calls it gets a different one:</p>
+
+    <div class="code" data-file="next_ticket.c">
+<pre><code>int mine = atomic_fetch_add(&amp;next_ticket, 1);</code></pre>
+    </div>
+
+    <h3 id="load-store">Loading and storing</h3>
+    <p>These are the operations you need most. They all come from
+    <code>&lt;stdatomic.h&gt;</code>:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+      <tbody>
+          <tr><td><code>atomic_load(&amp;x)</code></td><td>reads it</td></tr>
+          <tr><td><code>atomic_store(&amp;x, 5)</code></td><td>writes it</td></tr>
+          <tr><td><code>atomic_fetch_add(&amp;x, 1)</code></td><td>adds, and returns the <strong>old</strong> value</td></tr>
+          <tr><td><code>atomic_fetch_sub(&amp;x, 1)</code></td><td>takes away, and returns the old value</td></tr>
+          <tr><td><code>atomic_exchange(&amp;x, 5)</code></td><td>writes, and returns the old value</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>A plain <code>x++</code> on an <code>atomic_int</code> is atomic as well. But write out
+    the call. Then everybody who reads your code sees that something special is going on.</p>
+
+    <p>Atomics also put things in order, as a lock does. So the broken flag from the last
+    chapter is cured with one word. Make <code>ready</code> an <code>atomic_int</code>. If B
+    loads a 1 from it, then B also sees everything that A wrote <strong>before</strong> storing
+    that 1.</p>
+
+    <div class="code" data-file="flag_that_works.c">
+<pre><code>/* thread A */                  /* thread B */
+data = 42;                      if (atomic_load(&amp;ready)) {
+atomic_store(&amp;ready, 1);            printf("%d\n", data);
+                                }</code></pre>
+    </div>
+
+    <div class="gotcha">
+      <p>There are versions with longer names, such as <code>atomic_load_explicit</code>, which
+      promise less and can be a little faster. Leave them alone. Even experts get them
+      wrong.</p>
+    </div>
+
+    <h3 id="limits">What atomics do not protect</h3>
+    <p>Each <strong>single</strong> operation is safe. Two of them in a row are not.</p>
+
+    <div class="code" data-file="still_a_race.c">
+<pre><code>if (atomic_load(&amp;stock) &gt; 0) {
+    atomic_fetch_sub(&amp;stock, 1);
+}</code></pre>
+    </div>
+
+    <p>Both lines are atomic. Between them, there is a gap. Two threads can both see that there
+    is 1 left, and then both take one away. Now <code>stock</code> is -1.</p>
+
+    <p>ThreadSanitizer says nothing about this, because no rule of C is broken. The logic is
+    wrong, and that is all.</p>
+
+    <p>The same goes for two variables that belong together. If <code>count</code> and
+    <code>total</code> are both atomic, then each is right by itself. Somebody who reads both
+    may still catch them in the middle of a change.</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>You need to</th><th>Use</th></tr></thead>
+      <tbody>
+          <tr><td>count something</td><td>an atomic</td></tr>
+          <tr><td>set a flag: "done", "stop"</td><td>an atomic</td></tr>
+          <tr><td>check first, and then change</td><td>a mutex</td></tr>
+          <tr><td>keep two things in step</td><td>a mutex</td></tr>
+          <tr><td>wait for something without spinning</td><td>a mutex and a condition variable</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>When in doubt, use the mutex. It is easier to get right, and it is fast enough nearly
+    always.</p>
+
+    <details class="predict">
+      <summary>Four threads add up prices. Each does <code>atomic_fetch_add(&amp;total,
+      price)</code> and then <code>atomic_fetch_add(&amp;items, 1)</code>. At the end, after
+      joining, you print the average. Is it right?</summary>
+      <p>Yes. After the join, nobody is changing anything, and both numbers are complete.
+      Reading the average <strong>while</strong> they run would be another matter.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>A counter, a ticket machine, and a stop flag. The last one is a trap, with an atomic
+    where a lock is needed.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=13-module-concurrency-ii/2-chapter-atomics</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one small step to a big standstill</h2>
+    <p>You have a light tool now for small jobs: counting, and flags. For everything else, there
+    is the mutex.</p>
+
+    <p>Mutexes have a danger of their own, though. With two of them, two threads can end up
+    waiting for each other, forever. Next chapter, <strong>Deadlock and Lock Ordering</strong>,
+    builds that trap on purpose, and then takes it apart.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a href="https://en.cppreference.com/w/c/atomic">atomic
+  operations</a> page lists them all.</p>
+
+  <nav class="chapter-nav">
+    <a href="../1-chapter-the-memory-model/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM13C2%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

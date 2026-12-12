@@ -9,18 +9,23 @@
 <body>
 <article class="chapter">
   <header class="chapter-head">
-    <p class="crumb">Module 2 · Chapter 4 · Quiz</p>
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Chapter 4 of 4 · Quiz</p>
     <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
   </header>
 
-  <p>Pick one answer for each question, then check. Every answer — right or wrong — comes
-  with an explanation. The wrong ones are where most of the learning is.</p>
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
 
   <div id="quiz"></div>
 
   <nav class="chapter-nav">
-    <a href="CONTENT.html">← Back to the chapter</a>
-    <a href="../../3-module-functions/1-chapter-writing-functions/CONTENT.html">Next chapter →</a>
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../../../../index.html">Back to the course map →</a>
   </nav>
 
   <footer class="chapter-foot">
@@ -49,7 +54,7 @@
     {
       "q": "Which of these is the safe, idiomatic use of fall-through, not a bug waiting to happen?",
       "options": [
-        { "text": "`case 1: printf(\"one\\n\"); case 2: printf(\"two\\n\"); break;` with no `break` after the first `printf`",
+        { "text": "`case 1: printf(\"one\\n\"); case 2: printf(\"two\\n\"); break;` with no `break` after the first `printf` call",
           "correct": false,
           "why": "This prints both lines for `case 1`, which is very likely not intended — it is the shape of the classic missing-break mistake, not the safe pattern." },
         { "text": "`case 1: case 3: case 5: return 31;` — several empty case labels stacked before one shared line of code",
@@ -80,7 +85,7 @@
         { "text": "Yes — a for loop's update step still runs after continue, then the condition is checked",
           "correct": true,
           "why": "Right. In a for loop, continue jumps to the increment expression, not past it. If it skipped `i++` too, a continue near the top of the loop body would freeze `i` and the loop would never end." },
-        { "text": "No — continue skips the increment step entirely, straight to the condition check",
+        { "text": "No — continue skips the increment step entirely and goes straight to the condition check",
           "correct": false,
           "why": "This is the mistake that causes accidental infinite loops in hand-written while loops, but a for loop's own increment expression is not skipped by continue — it always runs first." },
         { "text": "It depends on where in the loop body the continue is written",
@@ -93,13 +98,13 @@
       "options": [
         { "text": "The comment changes how the compiler runs the code",
           "correct": false,
-          "why": "A comment never changes what compiled code does — the program behaves identically with or without it. The comment is for the next person reading the code, not for the compiler." },
+          "why": "A comment never changes what a program does when it runs. GCC does look for this one, but only to decide whether to warn you about the missing `break`." },
         { "text": "It tells the next reader the missing break was a choice, not a mistake that looks identical otherwise",
           "correct": true,
           "why": "Right. A case with real code and no break looks exactly like the classic missing-break bug. The comment is how a reader — including a future you — tells the two apart." },
         { "text": "C requires a comment on every case that does not end in break",
           "correct": false,
-          "why": "Nothing in C requires this comment — a switch with no break at all still compiles and runs. It is a widely used convention, not a rule the compiler enforces." }
+          "why": "The C language has no such rule. Some compilers do warn when a case falls through with no comment, and this course's flags turn that warning into an error on GCC." }
       ]
     }
   ]

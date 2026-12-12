@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.4 Quiz — The string.h Toolkit · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Chapter 4 of 5 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../5-chapter-multidimensional-arrays/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C4+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "`char name[30] = \"Grace\";`. What do `strlen(name)` and `sizeof(name)` give?",
+      "options": [
+        {
+          "text": "30 and 30",
+          "correct": false,
+          "why": "`strlen` counts only the text, not the room around it."
+        },
+        {
+          "text": "5 and 30",
+          "correct": true,
+          "why": "Right. Five letters of text, in an array with room for 30."
+        },
+        {
+          "text": "6 and 30",
+          "correct": false,
+          "why": "`strlen` does not count the marker."
+        }
+      ]
+    },
+    {
+      "q": "What does `strcmp(\"cat\", \"cat\")` return?",
+      "options": [
+        {
+          "text": "1, because they match",
+          "correct": false,
+          "why": "It is easy to expect that. But `strcmp` measures the difference, and there is none."
+        },
+        {
+          "text": "0, because there is no difference",
+          "correct": true,
+          "why": "Right. That is why you always write `== 0`."
+        },
+        {
+          "text": "3, because three letters match",
+          "correct": false,
+          "why": "It does not count matching letters."
+        }
+      ]
+    },
+    {
+      "q": "Why is `strcpy(small, from_user)` dangerous?",
+      "options": [
+        {
+          "text": "It copies until the marker, even past the end of `small`",
+          "correct": true,
+          "why": "Right. It does not know how much room there is, so long text overwrites other memory."
+        },
+        {
+          "text": "It deletes the text it copied from",
+          "correct": false,
+          "why": "The original is left alone. The danger is at the other end."
+        },
+        {
+          "text": "It leaves out the `'\\0'` at the end",
+          "correct": false,
+          "why": "It does copy the marker. `strncpy` is the one that can leave it out."
+        }
+      ]
+    },
+    {
+      "q": "You call `strncpy(to, from, 8)`, and `from` has 20 letters. What do you have to do next?",
+      "options": [
+        {
+          "text": "Nothing, since it stopped at 8",
+          "correct": false,
+          "why": "It stopped in time, but it had no room left for a marker, so it did not write one."
+        },
+        {
+          "text": "Call it two more times for the other 12 letters",
+          "correct": false,
+          "why": "You asked for at most 8. The rest is meant to be cut off."
+        },
+        {
+          "text": "Put a `'\\0'` in the last box yourself",
+          "correct": true,
+          "why": "Right. When the text is too long, `strncpy` does not add one."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

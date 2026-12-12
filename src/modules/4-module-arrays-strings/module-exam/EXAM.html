@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 4 Exam — Arrays &amp; Strings · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 4 · Exam</p>
+    <h1>Module 4 exam: Arrays &amp; Strings</h1>
+  </header>
+
+  <p>This covers every chapter in the module. Pick an answer and you find out right away. If you
+  miss one, read why and pick again. Then go back to that chapter before moving on.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="../module-project/PROJECT.html">← Back to the project</a>
+    <a href="../../5-module-pointers/1-chapter-what-a-pointer-is/CONTENT.html">Next module →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4+Exam%5D+">
+      Something wrong with this exam?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "section": "Chapter 1: Arrays",
+      "q": "`int a[6] = {1, 2};`. What is `a[5]`?",
+      "options": [
+        {
+          "text": "2",
+          "correct": false,
+          "why": "That is `a[1]`. The rest are filled in with something else."
+        },
+        {
+          "text": "0",
+          "correct": true,
+          "why": "Right. Elements you leave out of the list become 0."
+        },
+        {
+          "text": "It is out of bounds",
+          "correct": false,
+          "why": "Six elements are numbered 0 to 5, so 5 is the last real one."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Arrays",
+      "q": "Which index is out of bounds for `int a[100]`?",
+      "options": [
+        {
+          "text": "0",
+          "correct": false,
+          "why": "That is the first element."
+        },
+        {
+          "text": "99",
+          "correct": false,
+          "why": "That is the last element."
+        },
+        {
+          "text": "100",
+          "correct": true,
+          "why": "Right. The indexes stop at 99."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 1: Arrays",
+      "q": "Your program reads `a[50]` from a 10-element array. It prints a number and carries on. What can you say about it?",
+      "options": [
+        {
+          "text": "It has a bug, even though it looked fine",
+          "correct": true,
+          "why": "Right. It read memory that is not part of the array. Next time it may crash or print something else."
+        },
+        {
+          "text": "It is correct, because it did not crash",
+          "correct": false,
+          "why": "C does not check, so \"no crash\" proves nothing."
+        },
+        {
+          "text": "The array grew to 51 elements",
+          "correct": false,
+          "why": "Arrays never grow."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Arrays and Loops",
+      "q": "What does this return? `for (int i = 0; i < size; i++) { if (a[i] == x) { return i; } } return -1;`",
+      "options": [
+        {
+          "text": "How many times `x` appears",
+          "correct": false,
+          "why": "It stops at the first match, so it never counts."
+        },
+        {
+          "text": "The position of the first `x`, or -1",
+          "correct": true,
+          "why": "Right. This is the search pattern."
+        },
+        {
+          "text": "1 if `x` is there, and -1 if it is not",
+          "correct": false,
+          "why": "It returns `i`, the position, which could be any index."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Arrays and Loops",
+      "q": "`sizeof(a) / sizeof(a[0])` gives the number of elements. Where does it work?",
+      "options": [
+        {
+          "text": "In the function where the array was made",
+          "correct": true,
+          "why": "Right. In any other function, it gives a wrong answer."
+        },
+        {
+          "text": "Anywhere the array can be used",
+          "correct": false,
+          "why": "When an array is passed to a function, its size is lost. Pass the size too."
+        },
+        {
+          "text": "Only in `main`",
+          "correct": false,
+          "why": "Any function can make an array, and it works there."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 2: Arrays and Loops",
+      "q": "An array has room for 50 names, and 12 are filled in. What should your loop's limit be?",
+      "options": [
+        {
+          "text": "50, since that is the size of the array",
+          "correct": false,
+          "why": "The other 38 boxes hold nothing useful."
+        },
+        {
+          "text": "11, since indexes start at 0",
+          "correct": false,
+          "why": "With `i < 11` you would miss the last name."
+        },
+        {
+          "text": "12, kept in a separate count",
+          "correct": true,
+          "why": "Right. Loop over the boxes in use, not over all the room."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Strings Are Arrays",
+      "q": "What is stored at the end of every string in C?",
+      "options": [
+        {
+          "text": "`'\\0'`",
+          "correct": true,
+          "why": "Right. It marks the end for every function that reads the string."
+        },
+        {
+          "text": "`'\\n'`",
+          "correct": false,
+          "why": "That is a new line. A string may have one, but it does not mark the end."
+        },
+        {
+          "text": "The length of the string",
+          "correct": false,
+          "why": "C does not store the length. It has to be counted."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Strings Are Arrays",
+      "q": "`char s[] = \"stop\"; s[2] = '\\0';`. What does `printf(\"%s\", s)` show?",
+      "options": [
+        {
+          "text": "stop",
+          "correct": false,
+          "why": "Printing ends at the first `'\\0'`, and that is now in the middle."
+        },
+        {
+          "text": "st",
+          "correct": true,
+          "why": "Right. Two letters, then the marker."
+        },
+        {
+          "text": "st p",
+          "correct": false,
+          "why": "The marker does not show as a space. It ends the text."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 3: Strings Are Arrays",
+      "q": "You want to store a word of up to 15 letters. How big should the array be?",
+      "options": [
+        {
+          "text": "15",
+          "correct": false,
+          "why": "A 15-letter word would leave no room for the marker."
+        },
+        {
+          "text": "14",
+          "correct": false,
+          "why": "The extra box is added, not taken away."
+        },
+        {
+          "text": "16",
+          "correct": true,
+          "why": "Right. 15 letters and the marker."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: The string.h Toolkit",
+      "q": "How do you check that `a` and `b` hold the same text?",
+      "options": [
+        {
+          "text": "`if (a == b)`",
+          "correct": false,
+          "why": "That asks whether they are the same array, not the same text."
+        },
+        {
+          "text": "`if (strcmp(a, b))`",
+          "correct": false,
+          "why": "That is true when they are different, because 0 means equal."
+        },
+        {
+          "text": "`if (strcmp(a, b) == 0)`",
+          "correct": true,
+          "why": "Right. 0 means there is no difference."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: The string.h Toolkit",
+      "q": "`char to[8];`. Which text can you safely copy into it with `strcpy`?",
+      "options": [
+        {
+          "text": "`\"morning\"`",
+          "correct": true,
+          "why": "Right. 7 letters and the marker make 8."
+        },
+        {
+          "text": "`\"tomorrow\"`",
+          "correct": false,
+          "why": "8 letters and a marker need 9 boxes."
+        },
+        {
+          "text": "Anything, because `strcpy` stops when `to` is full",
+          "correct": false,
+          "why": "`strcpy` does not know how big `to` is."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 4: The string.h Toolkit",
+      "q": "What is the trap in `strncpy`?",
+      "options": [
+        {
+          "text": "It is slower than a loop you write yourself",
+          "correct": false,
+          "why": "Speed is not the problem."
+        },
+        {
+          "text": "It may leave out the `'\\0'` when the text is too long",
+          "correct": true,
+          "why": "Right. Put the marker in the last box yourself."
+        },
+        {
+          "text": "It copies one letter more than you ask for",
+          "correct": false,
+          "why": "It never copies more than `n`. The trouble is what is missing."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Multi-dimensional Arrays",
+      "q": "Which one is the value in the second row, third column of `g`?",
+      "options": [
+        {
+          "text": "`g[2][3]`",
+          "correct": false,
+          "why": "Both numbers are one too high. Counting starts at 0."
+        },
+        {
+          "text": "`g[1][2]`",
+          "correct": true,
+          "why": "Right. The second row is 1, and the third column is 2."
+        },
+        {
+          "text": "`g[2][1]`",
+          "correct": false,
+          "why": "That is the third row, second column."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Multi-dimensional Arrays",
+      "q": "In a nested loop, the outer variable is `r` and the inner one is `c`. Which changes faster?",
+      "options": [
+        {
+          "text": "`c`, because the inner loop runs fully for each `r`",
+          "correct": true,
+          "why": "Right. `r` waits until the inner loop is done."
+        },
+        {
+          "text": "`r`, because the outer loop starts first",
+          "correct": false,
+          "why": "It starts first, but then it waits for the whole inner loop."
+        },
+        {
+          "text": "They change together, one step each",
+          "correct": false,
+          "why": "That would visit only the diagonal. The inner loop runs all the way through every time."
+        }
+      ]
+    },
+    {
+      "section": "Chapter 5: Multi-dimensional Arrays",
+      "q": "`int g[3][4]`. Where is `g[1][0]` in memory?",
+      "options": [
+        {
+          "text": "Right after `g[0][0]`",
+          "correct": false,
+          "why": "`g[0][1]` is there. The whole first row comes first."
+        },
+        {
+          "text": "In a separate place from row 0",
+          "correct": false,
+          "why": "The rows are in one unbroken line."
+        },
+        {
+          "text": "Right after `g[0][3]`",
+          "correct": true,
+          "why": "Right. Row 1 starts where row 0 ends."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

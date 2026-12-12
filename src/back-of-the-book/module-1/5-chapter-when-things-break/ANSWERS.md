@@ -28,7 +28,7 @@ time it gets there. Inside a loop, this means one pause per iteration.
 to your source file. Without it, a debugger can still run the program, but it only sees raw
 instructions.
 
-**A program writes one slot past the end of a 5-slot heap array, then runs and prints five
+**A program writes one slot past the end of a 5-slot array, then runs and prints five
 correct-looking numbers with no crash. What does this show?**
 Writing one slot past the end is undefined behavior — the program may look fine and still have
 written to memory it never should have touched. A buffer overflow does not have to crash to be

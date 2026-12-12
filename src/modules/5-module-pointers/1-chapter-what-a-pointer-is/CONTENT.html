@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.1 — What a Pointer Is · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 5 · Chapter 1 of 5</p>
+    <h1>What a Pointer Is</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why you would want to hold a place, not a value</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#addresses">Addresses and <code>&amp;</code></a></li>
+            <li><a href="#declaring">Declaring a pointer, and reading it out loud</a></li>
+            <li><a href="#following">Following a pointer with <code>*</code></a></li>
+            <li><a href="#null"><code>NULL</code></a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from one arrow to a reason for it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you built grids and saw how rows sit end to end in memory. All through
+    Module 4, C found each value by working out <strong>where</strong> it was. This chapter
+    gives that "where" a name, and lets you store it.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why you would want to hold a place, not a value</h2>
+    <p>Suppose a friend wants to read a long book you own. You could copy out every page for
+    them. Or you could tell them which shelf it is on.</p>
+
+    <p>The second way is faster, and it has one more use. If they know the shelf, they can write
+    a note in <strong>your</strong> book, not in a copy.</p>
+
+    <p>C lets you do this with any variable. Instead of passing a value around, you can pass
+    where it lives. That one ability is behind shared data, growing lists, and nearly everything
+    in the rest of this course.</p>
+
+    <p>Pointers have a scary name. The idea is small: <strong>a variable that holds a
+    place.</strong> Take this chapter slowly, use the pictures, and step through the code more
+    than once.</p>
+  </section>
+
+  <section class="core-idea">
+    A pointer is a variable whose value is the address of another variable.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="addresses">Addresses and <code>&amp;</code></h3>
+    <p>Memory is one long row of bytes, and each byte has a number. That number is its <span
+    class="vocab">address</span>. Think of houses on a very long street.</p>
+
+    <p>When you write <code>int age = 9;</code>, C picks a free spot for <code>age</code> and
+    puts 9 there. Now <code>age</code> has two facts about it: <strong>what</strong> it holds
+    and <strong>where</strong> it is.</p>
+
+    <p>Put <code>&amp;</code> in front of a name to get the "where". Say it as "address of".</p>
+
+    <div class="code" data-file="where.c" data-check="varies">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int age = 9;
+
+    printf("%d\n", age);
+    printf("%p\n", (void *) &amp;age);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./where
+9
+0x7ff7b1d0c8ac</pre>
+    </div>
+
+    <p><code>%p</code> prints an address. It wants its value marked with <code>(void *)</code>,
+    so write it that way for now. The <code>0x</code> means the number is written in a special
+    way that also uses the letters a to f. You never have to do sums with it.</p>
+
+    <p>Your address will be different, and it may change every time you run. That is fine. You
+    care <strong>that</strong> it has an address, not which one. The pictures on this page use
+    short, made-up addresses such as 1000.</p>
+
+    <p>You have used <code>&amp;</code> already: <code>scanf("%d", &amp;age)</code>. Now you can
+    see why. <code>scanf</code> does not need to know that <code>age</code> is 9. It needs to
+    know where to put the new number.</p>
+
+    <h3 id="declaring">Declaring a pointer, and reading it out loud</h3>
+    <p>A <span class="vocab">pointer</span> is a variable that holds an address. Here is how to
+    make one:</p>
+
+    <div class="code" data-file="make_a_pointer.c">
+<pre><code>int age = 9;
+int *p = &amp;age;</code></pre>
+    </div>
+
+    <p>Read <code>int *p</code> from right to left: "<code>p</code> is a pointer to an
+    <code>int</code>". The <code>*</code> is what makes it a pointer. The <code>int</code> says
+    what you will find when you get there.</p>
+
+    <p><code>&amp;age</code> is the address of <code>age</code>, and that is what goes in the
+    box called <code>p</code>. We say "<code>p</code> points to <code>age</code>".</p>
+
+    <figure>
+      <svg viewBox="0 0 304 146" role="img" aria-label="age holds 9 at address 1000; p holds 1000 at address 2000; an arrow goes from p to age." style="max-width:100%;height:auto;max-height:146px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <defs><marker id="fa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">age</text><text x="68" y="58" font-size="17">9</text><text x="68" y="92" font-size="13">1000</text>
+        <rect x="180" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="236" y="20">p</text><text x="236" y="58" font-size="17">1000</text><text x="236" y="92" font-size="13">2000</text>
+        <path d="M236 100C236 144 68 144 68 102" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fa1)"/>
+      </svg>
+      <figcaption>Figure 1 — The value in <code>p</code> is the address of <code>age</code>. The arrow is how we draw that.</figcaption>
+    </figure>
+
+    <p>Look at the picture closely. <code>p</code> is an ordinary box. It has its own address,
+    2000. What is special is the kind of number inside it: the 1000 in <code>p</code>
+    <strong>is</strong> the address of <code>age</code>. The arrow means nothing more than
+    that.</p>
+
+    <div class="gotcha">
+      <p>The <code>*</code> belongs to the name, not to the type. <code>int *a, b;</code> makes
+      one pointer, <code>a</code>, and one plain <code>int</code>, <code>b</code>. To stay out
+      of trouble, make one variable per line.</p>
+    </div>
+
+    <details class="predict">
+      <summary>How would you declare a pointer to a <code>double</code> called
+      <code>price</code>, and name it <code>where</code>?</summary>
+      <p><code>double *where = &amp;price;</code>. The type in front matches what is at the
+      other end.</p>
+    </details>
+
+    <h3 id="following">Following a pointer with <code>*</code></h3>
+    <p>Holding an address is only useful if you can go there. Put <code>*</code> in front of a
+    pointer to mean "the thing it points to". This is called <span
+    class="vocab">dereferencing</span>. Say <code>*p</code> as "what <code>p</code> points
+    to".</p>
+
+    <p>Here is a whole program. Watch the two boxes, and watch which one changes.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="follow.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int age = 9;
+    int *p = &amp;age;
+
+    printf("%d\n", *p);
+    *p = 10;
+    printf("%d\n", age);
+    age = 11;
+    printf("%d\n", *p);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"age": {"value": "9", "at": "1000"}}, "out": "", "say": "A box called `age` at address 1000. It holds 9."},
+  {"line": 5, "vars": {"age": {"value": "9", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "", "say": "A box called `p`. It holds 1000, the address of `age`. So it points to `age`."},
+  {"line": 7, "vars": {"age": {"value": "9", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "9\n", "say": "`*p` means: look in `p`, find 1000, go to 1000, and take what is there. That is 9.", "ask": {"q": "Line 8 says *p = 10. Which box changes?", "options": [{"text": "age", "correct": true, "why": "`*p` is the thing `p` points to, and that is `age`. `p` itself still holds 1000."}, {"text": "p", "correct": false, "why": "That would be `p = ...` with no star. The star means \"go to the place p points to\"."}, {"text": "Both", "correct": false, "why": "Only one box is written to. `p` keeps the same address the whole time."}]}},
+  {"line": 8, "vars": {"age": {"value": "10", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "9\n", "say": "C follows the arrow and writes 10 there. `age` changed, and the name `age` is not on this line."},
+  {"line": 9, "vars": {"age": {"value": "10", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "9\n10\n", "say": "`age` really is 10."},
+  {"line": 10, "vars": {"age": {"value": "11", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "9\n10\n", "say": "Now change `age` the normal way.", "ask": {"q": "What will *p give on line 11?", "options": [{"text": "11", "correct": true, "why": "`p` does not hold a copy of the number. It holds the place, so it always sees what is there now."}, {"text": "10", "correct": false, "why": "That would be true if `p` had kept a copy of the 10. It keeps only the address."}]}},
+  {"line": 11, "vars": {"age": {"value": "11", "at": "1000"}, "p": {"value": "1000", "at": "2000", "to": "age"}}, "out": "9\n10\n11\n", "say": "`age` and `*p` are two names for one box."}
+] }
+      </script>
+    </div>
+
+    <p>That last step is the heart of it. While <code>p</code> points to <code>age</code>,
+    <code>*p</code> and <code>age</code> are the same box.</p>
+
+    <p>The star has two jobs, and that confuses nearly everyone at first:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Where you see it</th><th>What it means</th></tr></thead>
+      <tbody>
+          <tr><td><code>int *p</code> when <strong>making</strong> a variable</td><td>"<code>p</code> is a pointer"</td></tr>
+          <tr><td><code>*p</code> <strong>anywhere else</strong></td><td>"go to the place <code>p</code> points to"</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><code>&amp;</code> and <code>*</code> undo each other. <code>&amp;</code> goes from a box
+    to its address. <code>*</code> goes from an address to its box. So <code>*&amp;age</code> is
+    the long way to write <code>age</code>.</p>
+
+    <p>You can also point <code>p</code> somewhere else. <code>p = &amp;height;</code> has no
+    star, so it changes the arrow and leaves <code>age</code> alone.</p>
+
+    <details class="predict">
+      <summary>After <code>int a = 1; int b = 2; int *p = &amp;a; p = &amp;b; *p = 7;</code>,
+      what are <code>a</code> and <code>b</code>?</summary>
+      <p><code>a</code> is 1, and <code>b</code> is 7. The arrow moved to <code>b</code> first.
+      Then the 7 went to where the arrow points.</p>
+    </details>
+
+    <h3 id="null"><code>NULL</code></h3>
+    <p>Sometimes there is nothing to point to. You searched for something, and it was not there.
+    For that, C has a special pointer value, <code>NULL</code>. It means "points to
+    nothing".</p>
+
+    <p>You may hold <code>NULL</code>, and you may compare with it. You may not follow it. There
+    is nothing at the other end.</p>
+
+    <div class="code" data-file="null_crash.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int *p = NULL;
+
+    printf("%d\n", *p);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./null_crash
+Segmentation fault</pre>
+    </div>
+
+    <p>A <span class="vocab">segmentation fault</span> means your program touched memory it may
+    not touch. The system stops it on the spot. It looks alarming, but it is the kind way to
+    fail. You find out right away.</p>
+
+    <p>So check before you follow:</p>
+
+    <div class="code" data-file="check_first.c">
+<pre><code>if (p != NULL) {
+    printf("%d\n", *p);
+}</code></pre>
+    </div>
+
+    <div class="gotcha">
+      <p>A pointer with no starting value is worse than <code>NULL</code>. <code>int *p;</code>
+      holds leftover junk, so it points to some random place. Following it may crash, or may
+      quietly damage another variable. If you do not have an address yet, write <code>int *p =
+      NULL;</code>.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write three functions and one program. Draw the boxes and the arrow before you
+    type. Everyone who is good at pointers did this at the start.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/1-chapter-what-a-pointer-is</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from one arrow to a reason for it</h2>
+    <p>You now have the whole idea. An address is a place. A pointer holds one.
+    <code>&amp;</code> gets it, and <code>*</code> follows it. Everything else in this module
+    uses only those pieces.</p>
+
+    <p>It may still feel like a long way around. Why write <code>*p = 10</code> when <code>age =
+    10</code> works? Because sometimes the name <code>age</code> is out of reach. Next chapter,
+    <strong>Pointers and Functions</strong>, shows the first real use: a function that changes a
+    variable it cannot see.</p>
+  </section>
+
+  <p>Go deeper: learn-c.org's <a href="https://www.learn-c.org/en/Pointers">Pointers lesson</a>
+  runs in your browser. <a href="https://cs50.harvard.edu/x/weeks/4/">CS50x, Week 4</a> explains
+  memory and addresses on video, free.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../4-module-arrays-strings/5-chapter-multidimensional-arrays/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

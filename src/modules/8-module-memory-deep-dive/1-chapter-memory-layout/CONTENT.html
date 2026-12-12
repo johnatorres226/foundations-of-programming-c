@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.1 — How Memory Is Laid Out · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 8 · Chapter 1 of 4</p>
+    <h1>How Memory Is Laid Out</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why it helps to know where things live</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#regions">The four regions</a></li>
+            <li><a href="#cleanup">Stack and heap: who cleans up</a></li>
+            <li><a href="#where">Where does this variable live?</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from where things live to how they are packed</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 7 taught you to ask for memory, own it, and give it back. It ended with leaks and
+    use-after-free, and the tools that find them. You know about two areas of memory, the stack
+    and the heap. This chapter shows you the whole map.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why it helps to know where things live</h2>
+    <p>Two variables can look the same in your code and behave very differently. One is gone
+    when its function ends. Another keeps its value from call to call. A third can be read but
+    not changed. Nothing in their names tells you.</p>
+
+    <p>The difference is <strong>where they live</strong>. Your program's memory is split into
+    regions, and each region has its own rules. Learn the four, and you can look at any variable
+    and say how long it lasts, who cleans it up, and what could go wrong.</p>
+  </section>
+
+  <section class="core-idea">
+    A running program's memory has four regions, and the region a variable lives in decides how
+    long it lasts.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="regions">The four regions</h3>
+    <p>When you run a program, the system sets up its memory in four parts:</p>
+
+    <figure>
+      <svg viewBox="0 0 584 88" role="img" aria-label="text holds your code; static holds globals; heap holds malloc; stack holds locals." style="max-width:100%;height:auto;max-height:88px" font-family="inherit" font-size="15" fill="currentColor" text-anchor="middle">
+        <rect x="12" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="68" y="20">text</text><text x="68" y="58" font-size="17">your code</text>
+        <rect x="124" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="20">static</text><text x="180" y="58" font-size="17">globals</text>
+        <rect x="292" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="348" y="20">heap</text><text x="348" y="58" font-size="17">malloc</text>
+        <rect x="460" y="30" width="112" height="44" fill="none" stroke="currentColor" stroke-width="2"/><text x="516" y="20">stack</text><text x="516" y="58" font-size="17">locals</text>
+      </svg>
+      <figcaption>Figure 1 — The four regions. The stack and the heap grow while the program runs. The other two are fixed in size.</figcaption>
+    </figure>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Region</th><th>What is in it</th><th>How long it lasts</th></tr></thead>
+      <tbody>
+          <tr><td><span class="vocab">Text</span></td><td>the machine code of your program</td><td>the whole run</td></tr>
+          <tr><td><span class="vocab">Static</span></td><td>globals, <code>static</code> variables, and text in quotes</td><td>the whole run</td></tr>
+          <tr><td><strong>Heap</strong></td><td>what you get from <code>malloc</code></td><td>until you free it</td></tr>
+          <tr><td><strong>Stack</strong></td><td>local variables and parameters</td><td>until the function ends</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Text in quotes, such as <code>"hello"</code>, is a special case. It lives in a part of
+    the static region that may only be <strong>read</strong>. Writing to it is a bug, and on
+    most computers it crashes:</p>
+
+    <div class="code" data-file="read_only.c" data-check="crashes">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char *word = "cat";
+
+    word[0] = 'b';
+    printf("%s\n", word);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Compare that with <code>char word[] = "cat";</code>. The <code>[]</code> makes an array
+    of your own on the stack, and copies the letters into it. You may change that one.</p>
+
+    <div class="gotcha">
+      <p>Write <code>const char *word = "cat";</code> for text you do not plan to change. Then
+      the compiler catches the mistake, and you never see the crash.</p>
+    </div>
+
+    <h3 id="cleanup">Stack and heap: who cleans up</h3>
+    <p>The stack and the heap both change while the program runs. They differ in who is in
+    charge.</p>
+
+    <div class="stepper">
+      <div class="code" data-file="regions.c">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int total = 100;
+
+int *make(int value) {
+    int *box = malloc(sizeof(*box));
+    if (box == NULL) {
+        exit(1);
+    }
+    *box = value;
+    return box;
+}
+
+int main(void) {
+    int *p = make(7);
+
+    total += *p;
+    printf("%d\n", total);
+    free(p);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"static: total": "100"}, "out": "", "say": "Before `main` starts, `total` already exists. It is in the static region.", "trace": false},
+  {"line": 7, "vars": {"static: total": "100", "heap: block": {"value": "?", "at": "5000"}, "stack: value": "7", "stack: box": {"value": "5000", "to": "heap: block"}}, "out": "", "say": "`make` has two things on the stack: `value` and `box`. `malloc` made a block on the heap.", "trace": false},
+  {"line": 11, "vars": {"static: total": "100", "heap: block": {"value": "7", "at": "5000"}, "stack: value": "7", "stack: box": {"value": "5000", "to": "heap: block"}}, "out": "", "say": "The 7 goes onto the heap.", "trace": false, "ask": {"q": "make is about to return. Which of these go away?", "options": [{"text": "value and box", "correct": true, "why": "They are on the stack, and C removes them when the function ends."}, {"text": "value, box, and the block", "correct": false, "why": "C does not touch the heap. Only `free` removes the block."}, {"text": "Only value", "correct": false, "why": "`box` is a local variable too. A pointer gets no special treatment."}]}},
+  {"line": 16, "vars": {"static: total": "100", "heap: block": {"value": "7", "at": "5000"}, "stack: p": {"value": "5000", "to": "heap: block"}}, "out": "", "say": "The frame for `make` is gone. The block is still there, and `p` has its address.", "trace": false},
+  {"line": 18, "vars": {"static: total": "107", "heap: block": {"value": "7", "at": "5000"}, "stack: p": {"value": "5000", "to": "heap: block"}}, "out": "", "say": "`total` can be changed from any function.", "trace": false},
+  {"line": 20, "vars": {"static: total": "107", "stack: p": {"value": "5000", "to": ""}}, "out": "", "say": "You freed the block. On the heap, that is always your job.", "trace": false},
+  {"line": 21, "vars": {"static: total": "107", "stack: p": {"value": "5000", "to": ""}}, "out": "107\n", "say": "When `main` ends, the rest goes."}
+] }
+      </script>
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th></th><th>Stack</th><th>Heap</th></tr></thead>
+      <tbody>
+          <tr><td>Cleaned up by</td><td>C, when the function ends</td><td>you, with <code>free</code></td></tr>
+          <tr><td>The usual mistake</td><td>keeping an address for too long</td><td>forgetting to free, or freeing twice</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="where">Where does this variable live?</h3>
+    <p>Ask these questions in order. Stop at the first "yes".</p>
+
+    <ol>
+      <li>Is it text in quotes, or outside every function, or marked <code>static</code>? Then
+      it is <strong>static</strong>.</li>
+      <li>Is it a local variable or a parameter? Then it is on the <strong>stack</strong>.</li>
+      <li>Did it come from <code>malloc</code>, <code>calloc</code>, or <code>realloc</code>?
+      Then it is on the <strong>heap</strong>.</li>
+    </ol>
+
+    <p>Be careful with pointers. The pointer and the thing it points to are two things, and they
+    may live in two places. In <code>int *p = malloc(40);</code>, <code>p</code> is on the
+    stack. The 40 bytes are on the heap.</p>
+
+    <details class="predict">
+      <summary><code>static char *name = NULL;</code> is inside a function, and later <code>name
+      = malloc(20);</code>. Where is <code>name</code>, and where are the 20 bytes?</summary>
+      <p><code>name</code> is static, so it keeps its value from call to call. The 20 bytes are
+      on the heap.</p>
+    </details>
+
+    <details class="predict">
+      <summary>Where does the parameter <code>a</code> live in <code>void fill(int a[], int
+      size)</code>? And the array?</summary>
+      <p><code>a</code> is a pointer, and it is on the stack of <code>fill</code>. The array is
+      wherever the caller made it.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will name some regions, write a function that uses the static one, and fix a program
+    that writes where it may not.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/1-chapter-memory-layout</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from where things live to how they are packed</h2>
+    <p>You can now look at any variable and say where it lives, how long it lasts, and who
+    cleans it up. Many bugs turn out to be a wrong answer to one of these three questions.</p>
+
+    <p>Next we zoom in. Inside a region, how are the parts of a struct laid out? You might
+    expect them to be packed tight. They are not. Next chapter, <strong>Alignment and
+    Padding</strong>, shows the gaps.</p>
+  </section>
+
+  <p>Go deeper: cppreference's <a
+  href="https://en.cppreference.com/w/c/language/storage_duration">storage duration</a> page
+  covers how long each kind of variable lasts.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../7-module-dynamic-memory/4-chapter-leaks-and-use-after-free/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

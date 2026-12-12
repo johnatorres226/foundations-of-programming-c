@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.5 Homework — Writing a Makefile · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 10 · Chapter 5 of 5 · Homework</p>
+    <h1>Homework: Writing a Makefile</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three projects. The C code is finished, and only the <code>Makefile</code> needs work.
+    The check runs <code>make</code> for you and looks at what happens.</p>
+  </section>
+
+  <section>
+    <h2 id="first-makefile"><code>exercises/01_first_makefile/</code></h2>
+    <p>Write a <a href="../CONTENT.html#rules">rule</a> for <code>app</code>, one for
+    <code>main.o</code>, and one for <code>shapes.o</code>. Do not forget the header in the
+    lists. <code>app</code> has to come first, so that <code>make</code> alone builds it.</p>
+
+    <p>When you type <code>make</code> twice, the second run should do nothing.</p>
+  </section>
+
+  <section>
+    <h2 id="stale-build"><code>exercises/02_stale_build/</code></h2>
+    <p>This project builds. But change <code>PRICE</code> in <code>price.h</code>, and type
+    <code>make</code> again. It says that everything is up to date, and the program still shows
+    the old price.</p>
+
+    <p>Something is missing from <a href="../CONTENT.html#rebuild">one of the lists</a>. Find
+    it.</p>
+  </section>
+
+  <section>
+    <h2 id="pattern-rule"><code>exercises/03_pattern_rule/</code></h2>
+    <p>This project has three <code>.c</code> files, and its makefile repeats itself three
+    times. Write it again with <code>CC</code>, <code>CFLAGS</code>, one <a
+    href="../CONTENT.html#patterns">pattern rule</a>, and a <code>clean</code> target that
+    removes <code>app</code> and every <code>.o</code> file.</p>
+
+    <p>The check builds it, cleans it, and adds a file called <code>clean</code> to see whether
+    you thought of <code>.PHONY</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/5-chapter-writing-a-makefile</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C5-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

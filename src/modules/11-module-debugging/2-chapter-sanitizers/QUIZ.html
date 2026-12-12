@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M11.2 Quiz — Sanitizers in Depth · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 11 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-valgrind/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM11C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "In an AddressSanitizer report, where do you find the line of your code that made the mistake?",
+      "options": [
+        {
+          "text": "In the block of \"Shadow bytes\"",
+          "correct": false,
+          "why": "That is a map of memory, and you can skip it."
+        },
+        {
+          "text": "In the first line of the list that names your file",
+          "correct": true,
+          "why": "Right. Lines above it belong to functions that yours called."
+        },
+        {
+          "text": "On the last line of the report",
+          "correct": false,
+          "why": "That is a short summary, or the end of the map."
+        }
+      ]
+    },
+    {
+      "q": "A report says \"freed by thread T0 here\", and gives a line. What kind of bug is it?",
+      "options": [
+        {
+          "text": "A leak",
+          "correct": false,
+          "why": "A leak is memory that nobody freed."
+        },
+        {
+          "text": "An index that is too big",
+          "correct": false,
+          "why": "Then nothing would be said about freeing."
+        },
+        {
+          "text": "Use after free",
+          "correct": true,
+          "why": "Right. Something used the block after that line had freed it."
+        }
+      ]
+    },
+    {
+      "q": "UBSan reports an overflow, and then the program prints a number and ends normally. What should you think?",
+      "options": [
+        {
+          "text": "The number cannot be trusted",
+          "correct": true,
+          "why": "Right. By default, UBSan reports and goes on."
+        },
+        {
+          "text": "It was only a warning, and the answer is right",
+          "correct": false,
+          "why": "It may look right. The rules no longer promise that."
+        },
+        {
+          "text": "UBSan made a mistake, or the program would have stopped",
+          "correct": false,
+          "why": "It does not stop, unless you ask it to."
+        }
+      ]
+    },
+    {
+      "q": "Which bug will a sanitizer never report?",
+      "options": [
+        {
+          "text": "Reading one past the end of an array",
+          "correct": false,
+          "why": "AddressSanitizer is at its best there."
+        },
+        {
+          "text": "Adding up the wrong column of a table",
+          "correct": true,
+          "why": "Right. No rule of C is broken. The program does what you wrote, and not what you meant."
+        },
+        {
+          "text": "Shifting an `int` by 40",
+          "correct": false,
+          "why": "UBSan reports that."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

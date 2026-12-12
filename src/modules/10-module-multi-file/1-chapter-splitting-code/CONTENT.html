@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10.1 — Splitting Code Into Files · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 10 · Chapter 1 of 5</p>
+    <h1>Splitting Code Into Files</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why a program gets more than one file</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#too-many">When one file is too many lines</a></li>
+            <li><a href="#belongs">What belongs together</a></li>
+            <li><a href="#across">Calling across files</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from a promise in each file to a promise in one place</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Module 9 ended with files of data: opening them, checking for errors, and saving without
+    doing harm. This module is about files of <strong>code</strong>. Your programs have outgrown
+    a single one.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why a program gets more than one file</h2>
+    <p>Your last project was more than a hundred lines. To find one function, you had to scroll.
+    Now think of a program with ten thousand lines. Nobody could work in that.</p>
+
+    <p>The answer is the one you already know from functions. Break a big thing into parts, and
+    give each part a name. A function has one job. A file has one <strong>subject</strong>.</p>
+  </section>
+
+  <section class="core-idea">
+    Split a program into files so that each file is about one subject.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="too-many">When one file is too many lines</h3>
+    <p>There is no magic number. Watch for these signs:</p>
+
+    <ul>
+      <li>You scroll up and down to find things.</li>
+      <li>You can see groups: these functions are about the list, and those are about
+      printing.</li>
+      <li>You want to use some of the code in another program.</li>
+    </ul>
+
+    <p>You may have noticed the last sign already. In Module 9's project, you copied
+    <code>write_entries</code> into three programs. If it had a bug, you would have to fix it
+    three times. With a file of its own, it exists <strong>once</strong>.</p>
+
+    <p>Do not split too early. A program of 60 lines is fine in one file. Splitting costs
+    something too, because the reader has to jump around.</p>
+
+    <h3 id="belongs">What belongs together</h3>
+    <p>Group the code by <strong>what it is about</strong>, and not by what kind of code it is.
+    Here is a phone book, split by subject:</p>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>File</th><th>What is in it</th></tr></thead>
+      <tbody>
+          <tr><td><code>book.c</code></td><td>adding an entry, finding one, removing one</td></tr>
+          <tr><td><code>storage.c</code></td><td>loading and saving</td></tr>
+          <tr><td><code>main.c</code></td><td><code>main</code>, and reading commands</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>A good test: say what the file is about, in a few words. "The list of entries" is good.
+    "Various helpers" is not, and neither is "the loading code and also the menu".</p>
+
+    <p>Another test: think of a change. "Save in a different format" touches only
+    <code>storage.c</code>. If each likely change stays inside one file, you split well.</p>
+
+    <details class="predict">
+      <summary>A game has a function that moves the player, one that draws the map, and one that
+      checks whether the player hit a wall. Which two belong together?</summary>
+      <p>Moving and hitting a wall. Both are about where the player is. Drawing is a subject of
+      its own.</p>
+    </details>
+
+    <h3 id="across">Calling across files</h3>
+    <p>Each file is compiled <strong>on its own</strong>. While the compiler reads
+    <code>main.c</code>, it does not know that <code>shapes.c</code> exists. So how can
+    <code>main</code> call a function that is over there?</p>
+
+    <p>With a prototype. It tells the compiler the name, the parameters, and the return type.
+    That is all it needs.</p>
+
+    <div class="code" data-file="shapes.c">
+<pre><code>int area(int width, int height) {
+    return width * height;
+}</code></pre>
+    </div>
+
+    <div class="code" data-file="main.c" data-with="shapes.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int area(int width, int height);
+
+int main(void) {
+    printf("%d\n", area(4, 5));
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>To build, name both files:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror main.c shapes.c -o main
+<span class="prompt">$</span> ./main
+20</pre>
+    </div>
+
+    <p>The prototype is a promise: "this function exists somewhere". The linker, the last step
+    of the build, finds it and connects the call. You met it in chapter 1.2.</p>
+
+    <details class="predict">
+      <summary>What happens if you leave <code>shapes.c</code> out of the command?</summary>
+      <p>The compiler is happy with <code>main.c</code>. Then the linker looks for
+      <code>area</code>, and cannot find it. It says <code>Undefined symbols</code>, or
+      <code>undefined reference</code> on Linux.</p>
+    </details>
+
+    <div class="gotcha">
+      <p>Never write <code>#include "shapes.c"</code>. It would paste all of that file's code
+      into this one. Name the <code>.c</code> files in the command instead.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>From here on, some exercises are <strong>folders</strong> with several files. You will
+    finish one, split one, and fix one that does not link.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=10-module-multi-file/1-chapter-splitting-code</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from a promise in each file to a promise in one place</h2>
+    <p>You can now divide a program by subject, and call from one file into another.</p>
+
+    <p>There is something clumsy about it, though. If five files call <code>area</code>, each
+    needs its own copy of the prototype. Change the function, and you have six places to fix. C
+    has a tidy answer. Next chapter, <strong>Header Files</strong>, puts the promise in one
+    place.</p>
+  </section>
+
+  <p>Go deeper: <a href="https://beej.us/guide/bgc/html/split/multifile-projects.html">Beej's
+  Guide to C</a> has a chapter on projects with several files.</p>
+
+  <nav class="chapter-nav">
+    <a href="../../9-module-files-io/4-chapter-io-errors/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM10C1%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5.4 Homework — Pointers and Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 5 · Chapter 4 of 5 · Homework</p>
+    <h1>Homework: Pointers and Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions and one repair. Use whichever way of writing you like, unless the
+    exercise says otherwise.</p>
+  </section>
+
+  <section>
+    <h2 id="element-address"><code>exercises/01_element_address.c</code></h2>
+    <p>Write <code>int *element_address(int *a, int size, int index)</code>. Return the
+    <strong>address</strong> of element <code>index</code>. If the index is out of bounds,
+    return <code>NULL</code>.</p>
+
+    <p>There are two good ways to write it: one with <code>&amp;</code> and brackets, and one
+    with a <a href="../CONTENT.html#brackets">plus</a>. Try both.</p>
+  </section>
+
+  <section>
+    <h2 id="total-inside"><code>exercises/02_total_inside.c</code></h2>
+    <p>Write <code>int total(const int *a, int size)</code>, which adds up an array. Then write
+    <code>int total_inside(const int *a, int size)</code>, which adds up everything
+    <strong>except</strong> the first and last elements.</p>
+
+    <p><code>total_inside</code> should have no loop. It calls <code>total</code> with a <a
+    href="../CONTENT.html#brackets">different start</a> and a different size. With fewer than 3
+    elements, the answer is 0.</p>
+  </section>
+
+  <section>
+    <h2 id="lost-size"><code>exercises/03_lost_size.c</code></h2>
+    <p>This program does not build. The function tries to work out the array's size by itself,
+    and <a href="../CONTENT.html#sizeof-trap">that cannot work</a>. Change the function and the
+    call so that the size is passed in. The output should be <code>Sum: 150</code>.</p>
+  </section>
+
+  <section>
+    <h2 id="join-arrays"><code>exercises/04_join_arrays.c</code></h2>
+    <p>Write <code>int join_arrays(int *to, const int *a, int a_size, const int *b, int
+    b_size)</code>. Copy all of <code>a</code> into <code>to</code>, and then all of
+    <code>b</code> right after it. Return how many elements you copied. <code>to</code> is
+    always big enough.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p>Write a small helper that copies one array. Where in <code>to</code> does the second
+      copy start?</p>
+    </details>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=5-module-pointers/4-chapter-pointers-and-arrays</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM5C4-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

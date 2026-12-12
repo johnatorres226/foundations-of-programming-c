@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 Project — A Cash Machine · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 2 · Project</p>
+    <h1>Project: A Cash Machine</h1>
+  </header>
+
+  <section class="homework-intro">
+    <p>Build a cash machine. It shows a balance, takes money in, pays money out, and keeps going
+    until the person is done. It uses Modules 1 and 2: input, choices, and loops.</p>
+  </section>
+
+  <section>
+    <h2>What you are building</h2>
+    <p>The person types a number to pick a choice. Here is one run:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./cash_machine
+1 balance, 2 deposit, 3 withdraw, 4 quit
+&gt; 1
+Balance: 100
+&gt; 2
+Amount: 50
+Balance: 150
+&gt; 3
+Amount: 500
+You do not have enough.
+&gt; 4
+Bye!</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The plan</h2>
+    <ol>
+      <li>Write the two functions that do the thinking. They are easy to check.</li>
+      <li>Write a loop that reads a choice and stops at 4. Print nothing else yet.</li>
+      <li>Add a <code>switch</code> with one case. Run it. Then add the next case.</li>
+    </ol>
+
+    <p>Small steps are faster than one big one, because you always know which line broke it.</p>
+  </section>
+
+  <section>
+    <h2>The pieces, one by one</h2>
+    <p><strong><code>01_can_withdraw.c</code></strong> holds <code>int can_withdraw(int balance,
+    int amount)</code>. Return <code>1</code> if the amount is more than 0 and the balance
+    covers it. Return <code>0</code> if not.</p>
+
+    <p><strong><code>02_bills_needed.c</code></strong> holds <code>int bills_needed(int
+    amount)</code>. The machine pays with bills of 50, 20, 10, 5, and 1. Return the smallest
+    number of bills. 87 is 50 + 20 + 10 + 5 + 1 + 1, so the answer is <code>6</code>.</p>
+
+    <p><strong><code>03_cash_machine.c</code></strong> is the whole program. It starts with a
+    balance of 100.</p>
+  </section>
+
+  <section>
+    <h2>The exact words</h2>
+    <ul>
+      <li>Show the menu line once, at the start.</li>
+      <li>Print <code>&gt; </code> before reading each choice, and <code>Amount: </code> before
+      reading an amount. Neither has a new line.</li>
+      <li>After a deposit or a withdrawal that works, print the balance.</li>
+      <li>When there is not enough money, or the amount is not more than 0, print <code>You do
+      not have enough.</code></li>
+      <li>For any choice that is not 1 to 4, print <code>Pick 1 to 4.</code></li>
+      <li>At the end, print <code>Bye!</code></li>
+    </ul>
+
+    <div class="gotcha">
+      <p><code>break</code> inside the <code>switch</code> leaves only the <code>switch</code>.
+      Your loop needs its own way to stop. A variable such as <code>running</code> works
+      well.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>When it works</h2>
+    <p>Let the machine stop after three bad choices. Or print which bills it pays out.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Your files are in <code>src/modules/2-module-control-flow/module-project/exercises/</code>. Check them with
+    <code>make check-mine CHAPTER=2-module-control-flow/module-project</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../4-chapter-choosing-many-paths/CONTENT.html">← Back to the last chapter</a>
+    <a href="../module-exam/EXAM.html">Next: the module exam →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM2+Project%5D+">
+      Something wrong with this project?</a>
+  </footer>
+
+</article>
+</body>
+</html>

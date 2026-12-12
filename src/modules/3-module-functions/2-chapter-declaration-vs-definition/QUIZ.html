@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M3.2 Quiz — Declaration vs Definition · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 3 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-scope-and-lifetime/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM3C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "Why does C complain when you call a function that is defined further down the file?",
+      "options": [
+        {
+          "text": "Functions must be listed in alphabetical order",
+          "correct": false,
+          "why": "C does not care about the alphabet. It cares whether it has met the name yet."
+        },
+        {
+          "text": "It reads top to bottom and has not met that name yet",
+          "correct": true,
+          "why": "Right. The compiler makes one pass, so each name must be known before it is used."
+        },
+        {
+          "text": "A function can only be called after main has finished",
+          "correct": false,
+          "why": "Calls happen while `main` runs. The complaint comes from the compiler, before anything runs."
+        }
+      ]
+    },
+    {
+      "q": "Which of these is a prototype?",
+      "options": [
+        {
+          "text": "`int add(int a, int b);`",
+          "correct": true,
+          "why": "Right. It gives the name, what goes in, and what comes out, and it ends with a semicolon."
+        },
+        {
+          "text": "`add(3, 4);`",
+          "correct": false,
+          "why": "That is a call. It runs the function. It does not describe it."
+        },
+        {
+          "text": "`int add(int a, int b) { return a + b; }`",
+          "correct": false,
+          "why": "That is the definition. It holds the steps, so it is more than a promise."
+        }
+      ]
+    },
+    {
+      "q": "You wrote a prototype for `add` but never wrote `add` itself. What happens when you build?",
+      "options": [
+        {
+          "text": "The compiler stops and says `add` was never declared",
+          "correct": false,
+          "why": "The prototype is the declaration, so the compiler is satisfied."
+        },
+        {
+          "text": "It builds, and every call to `add` gives back 0",
+          "correct": false,
+          "why": "C does not fill in missing functions. The build fails."
+        },
+        {
+          "text": "It compiles, and then the linker cannot find `add`",
+          "correct": true,
+          "why": "Right. The compiler trusts the promise. The linker has to find the real code, and there is none."
+        }
+      ]
+    },
+    {
+      "q": "What does `#include <stdio.h>` give the compiler so that it accepts `printf`?",
+      "options": [
+        {
+          "text": "The full source code of `printf`",
+          "correct": false,
+          "why": "The code was compiled long ago and lives in the library. The header does not contain it."
+        },
+        {
+          "text": "A prototype for `printf`",
+          "correct": true,
+          "why": "Right. Header files are mostly declarations. The linker connects the real function later."
+        },
+        {
+          "text": "Permission from the system to write on the screen",
+          "correct": false,
+          "why": "No permission is involved. The compiler only needs to know what `printf` looks like."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>

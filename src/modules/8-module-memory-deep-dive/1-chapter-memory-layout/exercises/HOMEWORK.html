@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.1 Homework — How Memory Is Laid Out · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 8 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: How Memory Is Laid Out</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three exercises about the four regions. The last one is broken on purpose.</p>
+  </section>
+
+  <section>
+    <h2 id="region-of"><code>exercises/01_region_of.c</code></h2>
+    <p>Read the program in the comment at the top of the file. For each thing in it, return the
+    <a href="../CONTENT.html#where">region</a> where it lives.</p>
+
+    <p>Write this as a <code>switch</code>. Watch out for <code>copy</code> and the block it
+    points to. They are two things.</p>
+  </section>
+
+  <section>
+    <h2 id="next-code"><code>exercises/02_next_code.c</code></h2>
+    <p>Write <code>const char *next_code(void)</code>. The first call returns
+    <code>"T-1"</code>, the next returns <code>"T-2"</code>, and so on. Use no
+    <code>malloc</code>, so the caller has nothing to free.</p>
+
+    <p>You need two things that outlive the call: a counter and some room for the text. Which <a
+    href="../CONTENT.html#regions">region</a> lasts the whole run?</p>
+
+    <div class="gotcha">
+      <p>There is only one buffer. Each call writes over the last code. That is the price of
+      this design.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="read-only-text"><code>exercises/03_read_only_text.c</code></h2>
+    <p>This program compiles, and then it crashes. It tries to write to memory that may <a
+    href="../CONTENT.html#regions">only be read</a>. Change one line, so that <code>word</code>
+    is an array of its own. The output should be <code>bat</code>.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=8-module-memory-deep-dive/1-chapter-memory-layout</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM8C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

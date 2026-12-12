@@ -25,6 +25,6 @@ Yes. In a for loop, `continue` jumps to the increment expression, not past it â€
 increment still runs, then the condition is checked again.
 
 **Why mark a deliberate fall-through with a comment like `/* fallthrough */` instead of
-just leaving out the `break`?**
+leaving out the `break` with no comment at all?**
 It tells the next reader the missing break was a choice, not a mistake â€” a case with real
 code and no break otherwise looks identical to the classic missing-break bug.

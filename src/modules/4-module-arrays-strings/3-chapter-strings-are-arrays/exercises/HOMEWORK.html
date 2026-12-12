@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4.3 Homework — Strings Are Arrays · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 4 · Chapter 3 of 5 · Homework</p>
+    <h1>Homework: Strings Are Arrays</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Four functions that walk through text until they meet the marker. <code>const char
+    s[]</code> means text comes in, and you may not change it.</p>
+  </section>
+
+  <section>
+    <h2 id="my-length"><code>exercises/01_my_length.c</code></h2>
+    <p>Write <code>int my_length(const char s[])</code>. Return how many characters come before
+    the <code>'\0'</code>. <code>my_length("cat")</code> gives <code>3</code>, and
+    <code>my_length("")</code> gives <code>0</code>. Do not use <code>strlen</code>.</p>
+
+    <p>The <a href="../CONTENT.html#walking">stepper</a> did this. Now write it yourself.</p>
+  </section>
+
+  <section>
+    <h2 id="count-char"><code>exercises/02_count_char.c</code></h2>
+    <p>Write <code>int count_char(const char s[], char wanted)</code>.
+    <code>count_char("banana", 'a')</code> gives <code>3</code>.</p>
+
+    <p>It is the <a href="../CONTENT.html#walking">each-letter loop</a> with an <code>if</code>
+    inside. What should it return for an empty string?</p>
+  </section>
+
+  <section>
+    <h2 id="shout"><code>exercises/03_shout.c</code></h2>
+    <p>Write <code>void shout(char s[])</code>. Change the text itself. <code>"Hi, Bo!"</code>
+    becomes <code>"HI, BO!"</code>. Leave everything that is not a lowercase letter alone.</p>
+
+    <details class="solution">
+      <summary>Stuck? A hint</summary>
+      <p><code>toupper(c)</code> from <code>&lt;ctype.h&gt;</code> gives back a capital. Or work
+      it out: <code>'A'</code> to <code>'Z'</code> and <code>'a'</code> to <code>'z'</code> are
+      each in a row.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2 id="first-word"><code>exercises/04_first_word.c</code></h2>
+    <p>Write <code>void first_word(char out[], const char line[])</code>. Copy <code>line</code>
+    into <code>out</code>, up to the first space or the end. <code>"good morning"</code> gives
+    <code>"good"</code>. <code>out</code> is always big enough.</p>
+
+    <div class="gotcha">
+      <p>You are filling the boxes yourself, so C does not <a href="../CONTENT.html#room">add
+      the marker</a> for you.</p>
+    </div>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=4-module-arrays-strings/3-chapter-strings-are-arrays</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM4C3-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

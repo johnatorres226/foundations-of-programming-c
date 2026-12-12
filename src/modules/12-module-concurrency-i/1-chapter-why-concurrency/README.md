@@ -1,6 +1,6 @@
 # 12.1 — Why Concurrency
 
-**Status:** 🚧 Not yet written · **Module 12 — Concurrency I** · **Exercises:** 3
+**Status:** ✅ Written · **Module 12 — Concurrency I** · **Exercises:** 3
 
 ## Outcome
 
