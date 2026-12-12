@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.3 — Race Conditions · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 3 of 4</p>
+    <h1>Race Conditions</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why sharing goes wrong</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#wrong-answer">A program that gives a wrong answer</a></li>
+            <li><a href="#three-steps">Why <code>count++</code> is three steps</a></li>
+            <li><a href="#overlap">How two threads overlap</a></li>
+            <li><a href="#tsan">Detecting it with ThreadSanitizer</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from seeing the race to stopping it</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you started threads, gave each one a struct of its own, and joined them all.
+    None of them touched what another one was using. This chapter lets two threads change the
+    same variable, and looks at the damage.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why sharing goes wrong</h2>
+    <p>Two people share a bank account with 100 in it. Both look at the same moment, and both
+    see 100. One puts in 10, and writes down 110. The other puts in 20, and writes down 120. The
+    balance is now 120. It should be 130. Ten has vanished.</p>
+
+    <p>Neither of them made a mistake. Each did the right steps, in the right order. The trouble
+    is that the steps of one were <strong>mixed</strong> with the steps of the other.</p>
+
+    <p>This is called a <span class="vocab">race condition</span>. Who wins depends on timing,
+    and timing changes from run to run.</p>
+  </section>
+
+  <section class="core-idea">
+    When two threads use the same memory at the same time, and at least one of them writes, the
+    result cannot be trusted.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="wrong-answer">A program that gives a wrong answer</h3>
+    <div class="code" data-file="race.c" data-check="varies">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static int count = 0;
+
+static void *add_many(void *arg) {
+    (void) arg;
+    for (int i = 0; i &lt; 1000000; i++) {
+        count++;
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a;
+    pthread_t b;
+
+    if (pthread_create(&amp;a, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    if (pthread_create(&amp;b, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%d\n", count);
+    return 0;
+}</code></pre>
+    </div>
+
+    <p>Two threads add 1 a million times each. The answer should be 2000000. Run it three
+    times:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> ./race
+1048213
+<span class="prompt">$</span> ./race
+1127406
+<span class="prompt">$</span> ./race
+1003915</pre>
+    </div>
+
+    <p>It is wrong every time, and wrong in a new way each time. Yours will show other numbers.
+    The program has no loop that stops too early, and no bad index. Reading the code over and
+    over will not help you.</p>
+
+    <h3 id="three-steps">Why <code>count++</code> is three steps</h3>
+    <p><code>count++</code> looks like one thing. To the computer, it is three:</p>
+
+    <ol>
+      <li><strong>Read</strong> <code>count</code> from memory into the CPU.</li>
+      <li><strong>Add</strong> 1 to it there.</li>
+      <li><strong>Write</strong> the result back to memory.</li>
+    </ol>
+
+    <p>Each thread does its adding in its own part of the CPU. Between step 1 and step 3, the
+    other thread can do anything at all.</p>
+
+    <h3 id="overlap">How two threads overlap</h3>
+    <p>Here are the three steps written out, for two threads, A and B. The program plays both
+    parts by itself, so that you can watch one unlucky order:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="overlap.c">
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int count = 5;
+
+    int a = count; /* A reads */
+    int b = count; /* B reads */
+    a = a + 1;     /* A adds */
+    count = a;     /* A writes */
+    b = b + 1;     /* B adds */
+    count = b;     /* B writes */
+    printf("%d\n", count);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 4, "vars": {"count": "5"}, "out": "", "say": "The shared variable holds 5. Each thread wants to add 1, so it should end at 7."},
+  {"line": 6, "vars": {"count": "5", "a": "5"}, "out": "", "say": "Thread A reads the 5 into its own part of the CPU."},
+  {"line": 7, "vars": {"count": "5", "a": "5", "b": "5"}, "out": "", "say": "Before A is done, B reads too. It also gets 5."},
+  {"line": 8, "vars": {"count": "5", "a": "6", "b": "5"}, "out": "", "say": "A adds 1 to its own copy. In memory, there is still a 5."},
+  {"line": 9, "vars": {"count": "6", "a": "6", "b": "5"}, "out": "", "say": "A writes its 6 back. So far, so good.", "ask": {"q": "B has a 5 in its hand. What will be in count when B has finished?", "options": [{"text": "7, because A has already added 1", "correct": false, "why": "B does not know that. It read `count` before A wrote."}, {"text": "6", "correct": true, "why": "B adds 1 to the 5 that it read long ago, and writes that."}, {"text": "5", "correct": false, "why": "B does add 1. But it adds it to an old value."}]}},
+  {"line": 10, "vars": {"count": "6", "a": "6", "b": "6"}, "out": "", "say": "B adds 1 to its old 5. That makes 6."},
+  {"line": 11, "vars": {"count": "6", "a": "6", "b": "6"}, "out": "", "say": "B writes 6 over A's 6. One of the two additions is lost."},
+  {"line": 12, "vars": {"count": "6", "a": "6", "b": "6"}, "out": "6\n", "say": "Two threads added 1, and `count` went up by only 1."}
+] }
+      </script>
+    </div>
+
+    <p>If A had finished all three steps before B began, the answer would be 7. That happens
+    most of the time. Every so often it does not, and with a million tries, "every so often" is
+    a lot.</p>
+
+    <p>That makes races nasty. With ten tries, the program is right nearly always. Your tests
+    pass. Then it goes wrong once a week, on somebody else's computer.</p>
+
+    <details class="predict">
+      <summary>Two threads only <strong>read</strong> the same array, and no one changes it. Is
+      that a race?</summary>
+      <p>No. If nobody writes, every order gives the same result. You need at least one
+      writer.</p>
+    </details>
+
+    <h3 id="tsan">Detecting it with ThreadSanitizer</h3>
+    <p>You cannot find races by looking at the output. <span
+    class="vocab">ThreadSanitizer</span> watches every use of memory, by every thread:</p>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror -g -fsanitize=thread race.c -o race
+<span class="prompt">$</span> ./race
+WARNING: ThreadSanitizer: data race (pid=4711)
+  Write of size 4 at 0x000104b0c000 by thread T2:
+    #0 add_many race.c:9
+  Previous write of size 4 at 0x000104b0c000 by thread T1:
+    #0 add_many race.c:9
+  Location is global 'count' at 0x000104b0c000</pre>
+    </div>
+
+    <p>(We left out some lines.) It reads like the reports you know. <strong>What?</strong> A
+    data race. <strong>Where?</strong> Two places, one for each thread, and here they are the
+    same line. <strong>Whose memory?</strong> The global <code>count</code>.</p>
+
+    <p>It can report a race even in a run where the answer happened to be right. It looks at
+    whether the two <strong>could</strong> have collided.</p>
+
+    <p>You cannot use it together with AddressSanitizer. Build twice: once with each.</p>
+
+    <div class="gotcha">
+      <p>Adding a <code>printf</code> or a short wait often makes the wrong answer go away. The
+      race is still there. You have only changed the timing.</p>
+    </div>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>You will write the three steps by hand, hunt for a shared variable, and repair two
+    programs without any new tools. Often the best cure is <strong>not to share</strong>.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/3-chapter-race-conditions</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from seeing the race to stopping it</h2>
+    <p>You can now say why <code>count++</code> goes wrong, and you have a tool that finds it.
+    The cure you have so far is the best one: give each thread its own, and join the results at
+    the end.</p>
+
+    <p>Sometimes they really must share. Then you need a way to say: "wait, I am not finished".
+    Next chapter, <strong>Mutexes and Condition Variables</strong>, gives you that.</p>
+  </section>
+
+  <p>Go deeper: Clang's page on <a
+  href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../2-chapter-creating-threads/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C3%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

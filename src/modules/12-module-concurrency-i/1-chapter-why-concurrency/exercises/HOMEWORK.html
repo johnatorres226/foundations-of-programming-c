@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.1 Homework — Why Concurrency · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../../index.html">Course map</a> · Module 12 · Chapter 1 of 4 · Homework</p>
+    <h1>Homework: Why Concurrency</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="../CONTENT.html">1. Read</a></li>
+      <li><a href="HOMEWORK.html" aria-current="page">2. Practice</a></li>
+      <li><a href="../QUIZ.html">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <section class="homework-intro">
+    <p>Three functions, and not a single thread. You will use the first one again in the next
+    chapter.</p>
+  </section>
+
+  <section>
+    <h2 id="my-share"><code>exercises/01_my_share.c</code></h2>
+    <p>Write <code>int share_start(int count, int workers, int me)</code>. Split
+    <code>count</code> items into parts that are as equal as possible, and return where part
+    number <code>me</code> begins. Part <code>me</code> ends where part <code>me + 1</code>
+    begins.</p>
+
+    <p>For 10 items and 4 workers, the starts are 0, 2, 5, 7, and the end is 10. The sum is
+    <code>count * me / workers</code>. Make sure that it does not <a
+    href="../CONTENT.html#helps">overflow</a> when <code>count</code> is two billion.</p>
+  </section>
+
+  <section>
+    <h2 id="split-sum"><code>exercises/02_split_sum.c</code></h2>
+    <p>Write <code>long split_sum(const int *a, int count, int workers)</code>. Work out the sum
+    of each part on its own, and then add up the parts. Use your <code>share_start</code>. There
+    can be up to 16 workers.</p>
+
+    <p>Write a helper that adds up <strong>one</strong> part: <code>static long part_sum(const
+    int *a, int from, int to)</code>. In the next chapter, each thread will run something like
+    it.</p>
+  </section>
+
+  <section>
+    <h2 id="best-time"><code>exercises/03_best_time.c</code></h2>
+    <p>Write <code>double best_time(double splits, double alone, int threads)</code>. The first
+    number is the seconds of work that can be <a href="../CONTENT.html#not-help">split</a>. The
+    second is the work that cannot. Return the best possible time.</p>
+
+    <p>Then write <code>int worth_it(double splits, double alone, int threads, double
+    start_cost)</code>. Each thread costs <code>start_cost</code> seconds to start. Return
+    <code>1</code> if the job is still faster than with no threads at all.</p>
+  </section>
+
+  <section class="try-it">
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/1-chapter-why-concurrency</code>.</p>
+  </section>
+
+  <nav class="chapter-nav">
+    <a href="../CONTENT.html">← Back to the chapter</a>
+    <a href="../QUIZ.html">Next: take the quiz →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C1-HW%5D+">
+      Something wrong with this homework?</a>
+  </footer>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.4 — Mutexes and Condition Variables · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 4 of 4</p>
+    <h1>Mutexes and Condition Variables</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html" aria-current="page">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html">3. Quiz</a></li>
+    </ol>
+    <nav class="chapter-toc" aria-label="Chapter contents">
+      <p>In this chapter</p>
+      <ol>
+        <li><a href="#big-picture">Big picture: why threads need to take turns</a></li>
+        <li><a href="#how">How it works</a>
+          <ol>
+            <li><a href="#lock">Lock and unlock</a></li>
+            <li><a href="#what">What to protect</a></li>
+            <li><a href="#waiting">Waiting on a condition variable</a></li>
+            <li><a href="#waking">Waking another thread</a></li>
+            <li><a href="#loop">Why the wait sits in a loop</a></li>
+          </ol>
+        </li>
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#zoom-out">Zooming out: from taking turns to what the machine really does</a></li>
+        <li><a href="exercises/HOMEWORK.html">Homework →</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="recap">
+    <p>Last chapter you saw two threads lose an addition, because their steps were mixed up. The
+    best cure was not to share at all. This chapter is for the times when threads have to
+    share.</p>
+  </section>
+
+  <section class="big-picture" id="big-picture">
+    <h2>Big picture: why threads need to take turns</h2>
+    <p>A small café has one bathroom, and the key hangs on a hook. You take the key, go in, and
+    bring it back. If the hook is empty, you wait. Nobody has to know who else is in the café.
+    One key and one rule are enough.</p>
+
+    <p>A <strong>mutex</strong> is that key. It belongs to some data. Whoever wants to use the
+    data takes the key first. Everyone else waits. The three steps of <code>count++</code> can
+    no longer be mixed, because only one thread at a time is inside.</p>
+  </section>
+
+  <section class="core-idea">
+    A mutex lets only one thread at a time use the shared data, and a condition variable lets a
+    thread sleep until something has changed.
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+
+    <h3 id="lock">Lock and unlock</h3>
+    <p><span class="vocab">Mutex</span> is short for "mutual exclusion".</p>
+
+    <div class="code" data-file="safe_count.c">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static int count = 0;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void *add_many(void *arg) {
+    (void) arg;
+    for (int i = 0; i &lt; 100000; i++) {
+        pthread_mutex_lock(&amp;lock);
+        count++;
+        pthread_mutex_unlock(&amp;lock);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a;
+    pthread_t b;
+
+    if (pthread_create(&amp;a, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    if (pthread_create(&amp;b, NULL, add_many, NULL) != 0) {
+        return 1;
+    }
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%d\n", count);
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="terminal">
+<pre><span class="prompt">$</span> cc -std=c17 -Wall -Wextra -Werror safe_count.c -o safe_count
+<span class="prompt">$</span> ./safe_count
+200000</pre>
+    </div>
+
+    <p>It is right, every time. If one thread holds the lock, the other one waits in
+    <code>pthread_mutex_lock</code> until it is free. The code between the two calls is the
+    <span class="vocab">critical section</span>.</p>
+
+    <p>Inside a struct, use <code>pthread_mutex_init(&amp;s-&gt;lock, NULL)</code> to set it up,
+    and <code>pthread_mutex_destroy(&amp;s-&gt;lock)</code> when you are done.</p>
+
+    <h3 id="what">What to protect</h3>
+    <p>A lock does not know which data it belongs to. <strong>You</strong> decide, and you have
+    to keep to it everywhere:</p>
+
+    <ul>
+      <li><strong>Every</strong> use of the data needs the lock. Reading counts too. One place
+      without it, and the race is back.</li>
+      <li>Protect things that belong together with <strong>one</strong> lock. If
+      <code>count</code> and <code>total</code> must match, change both inside the same critical
+      section.</li>
+      <li>Keep it <strong>short</strong>. While you hold the lock, everyone else waits. Do the
+      slow work before or after.</li>
+      <li>Unlock on <strong>every</strong> way out. A <code>return</code> in the middle leaves
+      the door locked forever.</li>
+    </ul>
+
+    <details class="predict">
+      <summary>A function checks <code>if (balance &gt;= price)</code> with the lock, unlocks,
+      locks again, and takes the money. Is it safe?</summary>
+      <p>No. Between the two, another thread may have spent the money. The check and the change
+      belong together, in one critical section.</p>
+    </details>
+
+    <h3 id="waiting">Waiting on a condition variable</h3>
+    <p>Sometimes a thread needs to wait until there is <strong>something to do</strong>. Say one
+    thread puts orders on a counter, and another takes them. What does the taker do when the
+    counter is empty?</p>
+
+    <p>It could look again and again. That keeps a whole core busy with nothing. It is better to
+    <strong>sleep</strong> until someone calls. That is a <span class="vocab">condition
+    variable</span>:</p>
+
+    <div class="code" data-file="the taker">
+<pre><code>pthread_mutex_lock(&amp;lock);
+while (orders == 0) {
+    pthread_cond_wait(&amp;has_order, &amp;lock);
+}
+orders--;
+pthread_mutex_unlock(&amp;lock);</code></pre>
+    </div>
+
+    <p><code>pthread_cond_wait</code> does three things. It <strong>gives back the
+    lock</strong>, it <strong>sleeps</strong>, and when it is woken, it <strong>takes the lock
+    again</strong> before it returns. The first is important. If it slept with the key in its
+    pocket, nobody could ever bring an order.</p>
+
+    <h3 id="waking">Waking another thread</h3>
+    <p>The other side makes a change, and then calls:</p>
+
+    <div class="code" data-file="the giver">
+<pre><code>pthread_mutex_lock(&amp;lock);
+orders++;
+pthread_cond_signal(&amp;has_order);
+pthread_mutex_unlock(&amp;lock);</code></pre>
+    </div>
+
+    <div class="scroll-x">
+    <table>
+      <thead><tr><th>Call</th><th>Who wakes up</th></tr></thead>
+      <tbody>
+          <tr><td><code>pthread_cond_signal</code></td><td>one thread that is waiting</td></tr>
+          <tr><td><code>pthread_cond_broadcast</code></td><td>all that are waiting</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>If nobody is waiting, the call does nothing. It is <strong>not</strong> remembered. That
+    is fine here, because the taker checks <code>orders</code> before it goes to sleep.</p>
+
+    <p>Here are both sides in one program:</p>
+
+    <div class="stepper">
+      <div class="code" data-file="cafe.c">
+<pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static int orders = 0;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t has_order = PTHREAD_COND_INITIALIZER;
+
+static void *cook(void *arg) {
+    (void) arg;
+    pthread_mutex_lock(&amp;lock);
+    while (orders == 0) {
+        pthread_cond_wait(&amp;has_order, &amp;lock);
+    }
+    orders--;
+    pthread_mutex_unlock(&amp;lock);
+    printf("cook: done\n");
+    return NULL;
+}
+
+int main(void) {
+    pthread_t thread;
+
+    if (pthread_create(&amp;thread, NULL, cook, NULL) != 0) {
+        return 1;
+    }
+    pthread_mutex_lock(&amp;lock);
+    orders++;
+    pthread_cond_signal(&amp;has_order);
+    pthread_mutex_unlock(&amp;lock);
+    pthread_join(thread, NULL);
+    return 0;
+}</code></pre>
+      </div>
+      <script type="application/json">
+{ "steps": [
+  {"line": 23, "vars": {"orders": "0", "the lock": "free"}, "out": "", "say": "`main` starts the cook. From here on, two threads are running. This is one order in which it may go.", "trace": false},
+  {"line": 10, "vars": {"orders": "0", "the lock": "cook"}, "out": "", "say": "The cook is quick, and takes the lock.", "trace": false},
+  {"line": 11, "vars": {"orders": "0", "the lock": "cook"}, "out": "", "say": "There are no orders.", "trace": false},
+  {"line": 12, "vars": {"orders": "0", "the lock": "free", "cook": "asleep"}, "out": "", "say": "`pthread_cond_wait` gives the lock back, and the cook sleeps.", "trace": false},
+  {"line": 26, "vars": {"orders": "0", "the lock": "main", "cook": "asleep"}, "out": "", "say": "The lock is free, so `main` can take it.", "trace": false},
+  {"line": 27, "vars": {"orders": "1", "the lock": "main", "cook": "asleep"}, "out": "", "say": "It adds an order.", "trace": false},
+  {"line": 28, "vars": {"orders": "1", "the lock": "main", "cook": "awake, waiting"}, "out": "", "say": "It calls. The cook wakes up.", "trace": false, "ask": {"q": "Can the cook go on right away?", "options": [{"text": "Yes, because it has been called", "correct": false, "why": "`pthread_cond_wait` has to take the lock again before it returns."}, {"text": "Not yet, because main still has the lock", "correct": true, "why": "The cook has to wait for the key, like anyone else."}, {"text": "No, it has to be called twice", "correct": false, "why": "One call is enough to wake it."}]}},
+  {"line": 29, "vars": {"orders": "1", "the lock": "cook", "cook": "awake"}, "out": "", "say": "`main` unlocks. Now the cook has the lock, and `pthread_cond_wait` returns.", "trace": false},
+  {"line": 11, "vars": {"orders": "1", "the lock": "cook"}, "out": "", "say": "The `while` checks again. There is an order now, so the loop ends.", "trace": false},
+  {"line": 14, "vars": {"orders": "0", "the lock": "cook"}, "out": "", "say": "The cook takes the order.", "trace": false},
+  {"line": 15, "vars": {"orders": "0", "the lock": "free"}, "out": "", "say": "It gives the lock back, before the slow work.", "trace": false},
+  {"line": 16, "vars": {"orders": "0", "the lock": "free"}, "out": "cook: done\n", "say": "Cooking and printing need no lock."},
+  {"line": 30, "vars": {"orders": "0", "the lock": "free"}, "out": "cook: done\n", "say": "`main` was waiting here for the cook to finish.", "trace": false}
+] }
+      </script>
+    </div>
+
+    <h3 id="loop">Why the wait sits in a loop</h3>
+    <p>Why <code>while</code>, and not <code>if</code>? There are two reasons.</p>
+
+    <p><strong>Someone was faster.</strong> Two cooks are asleep, and one order comes in. Both
+    may be woken. The first takes the order. When the second gets the lock, there is nothing
+    left. With an <code>if</code>, it would go on anyway, and <code>orders</code> would become
+    -1.</p>
+
+    <p><strong>It may wake up for no reason.</strong> The system is allowed to wake a thread
+    even though nobody called. It is rare, and it does happen.</p>
+
+    <p>So being woken means only "have a look". The <code>while</code> does the looking.
+    <strong>Always put the wait in a <code>while</code>.</strong></p>
+
+    <details class="predict">
+      <summary>What goes wrong if the giver signals, but forgets to add the order
+      first?</summary>
+      <p>The cook wakes, sees that <code>orders</code> is still 0, and goes back to sleep.
+      Change the data first, and then call.</p>
+    </details>
+  </section>
+
+  <section class="try-it" id="try-it">
+    <p>Protect a counter, then something with two parts that must match. After that, build a
+    waiting room where threads sleep until there is work.</p>
+    <p><a href="exercises/HOMEWORK.html">Open your homework →</a></p>
+    <p>Check your work with
+    <code>make check-mine CHAPTER=12-module-concurrency-i/4-chapter-mutexes</code>.</p>
+  </section>
+
+  <section class="zoom-out" id="zoom-out">
+    <h2>Zooming out: from taking turns to what the machine really does</h2>
+    <p>That completes Module 12. You can start threads, see a race coming, protect what is
+    shared, and let threads wait without wasting time. With these tools, you can write most
+    programs that need threads.</p>
+
+    <p>Module 13 goes a level deeper. What exactly does one thread see of what another has
+    written? The answer is stranger than you think. It begins with <strong>The Memory
+    Model</strong>.</p>
+  </section>
+
+  <p>Go deeper: the Linux manual pages for <a
+  href="https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html">pthread_mutex_lock</a>
+  and <a
+  href="https://man7.org/linux/man-pages/man3/pthread_cond_wait.3p.html">pthread_cond_wait</a>.</p>
+
+  <nav class="chapter-nav">
+    <a href="../3-chapter-race-conditions/CONTENT.html">← Previous chapter</a>
+    <a href="exercises/HOMEWORK.html">Next: practice →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C4%5D+">
+      Something wrong with this chapter?</a>
+  </footer>
+
+</article>
+
+<script src="../../../../assets/stepper.js"></script>
+</body>
+</html>

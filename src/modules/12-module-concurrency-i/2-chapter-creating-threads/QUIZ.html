@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12.2 Quiz — Creating Threads with pthreads · Foundations of Programming: C</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<article class="chapter">
+  <header class="chapter-head">
+    <p class="crumb"><a href="../../../../index.html">Course map</a> · Module 12 · Chapter 2 of 4 · Quiz</p>
+    <h1>Check your understanding</h1>
+    <ol class="journey" aria-label="Steps in this chapter">
+      <li><a href="CONTENT.html">1. Read</a></li>
+      <li><a href="exercises/HOMEWORK.html">2. Practice</a></li>
+      <li><a href="QUIZ.html" aria-current="page">3. Quiz</a></li>
+    </ol>
+  </header>
+
+  <p>Pick an answer and you find out right away. Miss one, and you can read why and pick
+  again. The wrong answers are where most of the learning is.</p>
+
+  <div id="quiz"></div>
+
+  <nav class="chapter-nav">
+    <a href="exercises/HOMEWORK.html">← Back to practice</a>
+    <a href="../3-chapter-race-conditions/CONTENT.html">Next chapter →</a>
+  </nav>
+
+  <footer class="chapter-foot">
+    <a href="https://github.com/johnatorres226/foundations-of-programming-c/issues/new?template=chapter-feedback.yml&title=%5BM12C2+Quiz%5D+">
+      Something wrong with this quiz?</a>
+  </footer>
+
+</article>
+
+<script type="application/json" id="quiz-data">
+{
+  "questions": [
+    {
+      "q": "What does `pthread_join` do?",
+      "options": [
+        {
+          "text": "It starts the thread",
+          "correct": false,
+          "why": "`pthread_create` does that."
+        },
+        {
+          "text": "It stops the thread at once",
+          "correct": false,
+          "why": "It never interrupts. It is patient."
+        },
+        {
+          "text": "It waits until the thread has finished",
+          "correct": true,
+          "why": "Right. After that, you may read what it made."
+        }
+      ]
+    },
+    {
+      "q": "How do you pass three values to a thread?",
+      "options": [
+        {
+          "text": "Put them in a struct, and pass its address",
+          "correct": true,
+          "why": "Right. A thread function has only one parameter."
+        },
+        {
+          "text": "Give `pthread_create` three more arguments",
+          "correct": false,
+          "why": "It takes exactly four, and only the last is for you."
+        },
+        {
+          "text": "Put them in global variables, one set for each thread",
+          "correct": false,
+          "why": "That gets out of hand quickly. A struct for each thread is simpler."
+        }
+      ]
+    },
+    {
+      "q": "Why is it wrong to pass `&i` from the loop that starts the threads?",
+      "options": [
+        {
+          "text": "A thread cannot read an `int` through a pointer",
+          "correct": false,
+          "why": "It can, if you pass it the right address."
+        },
+        {
+          "text": "All get the address of one variable",
+          "correct": true,
+          "why": "Right. Give each one its own copy."
+        },
+        {
+          "text": "`i` is too small for an address",
+          "correct": false,
+          "why": "You pass the address of `i`. Nothing is stored in it."
+        }
+      ]
+    },
+    {
+      "q": "`main` starts a thread and returns without joining it. What happens?",
+      "options": [
+        {
+          "text": "The program waits for the thread by itself",
+          "correct": false,
+          "why": "It does not. You have to ask for that."
+        },
+        {
+          "text": "The thread goes on after the program has ended",
+          "correct": false,
+          "why": "A thread cannot live without its process."
+        },
+        {
+          "text": "The thread is cut off",
+          "correct": true,
+          "why": "Right. When `main` returns, everything ends."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="../../../../assets/quiz.js"></script>
+</body>
+</html>
